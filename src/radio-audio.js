@@ -8,7 +8,7 @@
  * end, a stall without progress, a connection that never comes) and reconnects by itself with
  * growing pauses, as long as it is switched on. See _docs/radio.md.
  */
-import { getAudioContext, getMasterNode } from "./audio.js";
+import { getAudioContext, getMasterNode, takePrimedElement } from "./audio.js";
 import {
   RADIO_VOLUME,
   RADIO_REF_DISTANCE,
@@ -96,7 +96,7 @@ export class RadioAudio {
     this.closeConnection();
     if (!this.wanted) return;
     const crossOrigin = !this.plainOnly;
-    const audio = new Audio();
+    const audio = takePrimedElement() ?? new Audio();
     audio.crossOrigin = crossOrigin ? "anonymous" : null;
     audio.preload = "none";
     audio.src = this.url;
@@ -122,7 +122,10 @@ export class RadioAudio {
     audio.volume = this.spatial ? 1 : 0;
     audio.play().catch((e) => {
       if (this.element !== audio) return;
-      if (e?.name === "NotAllowedError") this.setState("waiting"); // no gesture yet: the first click starts it
+      if (e?.name === "NotAllowedError") {
+        this.setState("waiting"); // the browser wants a gesture: the next click starts it
+        document.addEventListener("click", () => this.reconnectIfDown(), { once: true, capture: true });
+      }
       else if (e?.name !== "AbortError") this.dropped(audio, "play");
     });
     this.startWatchdog();

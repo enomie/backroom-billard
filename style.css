@@ -2035,6 +2035,25 @@ html {
   display: inline-block;
 }
 
+/* The mode buttons: while the game is downloaded, the spinner and "Loading" stand in place of the name */
+.welcome__loading,
+.start__confirm.is-busy .welcome__label {
+  display: none;
+}
+
+.start__confirm.is-busy .welcome__loading {
+  display: inline;
+}
+
+.welcome__modes .start__confirm.is-busy:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+.welcome__modes--big .welcome__spinner {
+  margin: 0 0.6em 0 0;
+}
+
 @keyframes welcome-spin {
   to {
     transform: rotate(360deg);

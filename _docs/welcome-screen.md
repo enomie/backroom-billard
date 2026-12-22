@@ -2,7 +2,7 @@
 
 > **Status: umgesetzt.** Dieser Screen kommt **nach dem Startscreen** (Alterbestätigung, siehe README) und **vor dem Spiel**, bei jedem Besuch. Der Umbau ist in [`konto-umbau.md`](konto-umbau.md) beschrieben, die Regeln für das Geld in [`multiplayer.md`](multiplayer.md).
 
-Das Spiel lädt wie beim Startscreen im Hintergrund weiter; der Screen blendet aus, wenn das Spiel gestartet ist (bei Mehrspieler erst, wenn der Raum eingerichtet ist). Alle Texte laufen durch `src/i18n` (Englisch und Deutsch).
+Das Spiel wird **erst beim Klick auf die Spielart** heruntergeladen: Der gedrückte Knopf zeigt so lange Spinner und **Loading** (de: Laden), beide Knöpfe sind gesperrt; schlägt das fehl, bittet eine Meldung, die Seite neu zu laden. Der Screen blendet aus, wenn das Spiel gestartet ist (bei Mehrspieler erst, wenn der Raum eingerichtet ist). Alle Texte laufen durch `src/i18n` (Englisch und Deutsch).
 
 ## Ablauf
 

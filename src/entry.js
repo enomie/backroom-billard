@@ -1,12 +1,10 @@
 /**
- * npm entry point: Three.js first, then Rapier, then the game scripts.
+ * npm entry point: the start and welcome screens. The game (Three.js, Rapier, the game scripts) is only downloaded once a
+ * mode is chosen.
  */
-import * as THREE from "three";
-import { initI18n, t } from "./i18n/index.js";
+import { initI18n } from "./i18n/index.js";
 import { waitForConfirmation, removeStartScreen, introDone } from "./start-screen.js";
 import { showWelcome, hideWelcome } from "./welcome-screen.js";
-
-window.THREE = THREE;
 
 initI18n();
 
@@ -30,35 +28,33 @@ async function fontsReady() {
 
 async function boot() {
   try {
-    const fonts = fontsReady(); // loads while Rapier and the table are loaded
-    // Rapier first (colliders are built from the table geometry)
+    const fonts = fontsReady(); // loads while the game is downloaded
+    // Three.js first (the game scripts read it from the window)
+    window.THREE = await import("three");
+    // then Rapier (colliders are built from the table geometry)
     const mod = await import("@dimforge/rapier3d-simd");
     window.RAPIER = mod.default;
     await import("./table-blueprint.js");
     await fonts;
     return await import("./billard.js");
   } catch (err) {
-    console.error("[Backroom Billard] Boot fehlgeschlagen:", err);
-    const txt = document.getElementById("status-text");
-    if (txt) txt.textContent = t("boot.failed");
-    const dot = document.getElementById("status-dot");
-    if (dot) dot.className = "status-dot status-dot--moving";
-    return null;
+    console.error("[Backroom Billard] boot failed:", err);
+    throw err;
   }
 }
 
 /**
- * The way in: the start screen (age) → the welcome screen (name, country, face, first drink and first pack, single or
- * multiplayer) → the game. The game loads in the background from the first moment; the choices of the welcome screen are
- * handed to it when it is ready.
+ * The way in: the start screen (age) → the welcome screen (mode, account, first drink and first pack) → the game. Nothing
+ * of the game is downloaded before a mode is chosen; the choices of the welcome screen are handed to it when it is ready.
  */
 async function enter() {
-  const game = boot();
-  await waitForConfirmation(game); // a spinner on the button while the game is still loading
-  // the choice (single or multi) is applied to the game when it is ready; multiplayer waits for the room
+  await waitForConfirmation();
+  let game = null;
+  const load = () => (game ??= boot());
   const welcome = showWelcome({
-    login: async (spec) => (await game).loginMulti(spec), // multiplayer: log in (the game has to be loaded for the connection)
-    start: async (choice) => (await game)?.startGame(choice),
+    load,
+    login: async (spec) => (await load()).loginMulti(spec), // multiplayer: log in
+    start: async (choice) => (await load()).startGame(choice),
   }); // appears over the start screen
   removeStartScreen();
   await welcome;
