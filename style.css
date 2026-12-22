@@ -2121,3 +2121,17 @@ html {
 body.is-spectator [data-game] {
   display: none !important;
 }
+
+.edge-dock--leave {
+  top: 75%;
+}
+
+.match__own {
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.match__stake[hidden] {
+  display: none;
+}

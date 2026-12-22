@@ -238,6 +238,7 @@
           <span class="match__second"></span>
           <div id="match-balls-2" class="match__side match__second"></div>
         </div>
+        <div id="match-own" class="match__own" hidden></div>
         <div data-game="billiard" id="pocketed-balls" class="pocketed-balls" data-i18n-aria-label="pocketed.aria" aria-label="Pocketed balls"></div>
       </div>
 
@@ -290,6 +291,14 @@
         <button id="btn-coinbox" type="button" class="btn-key">
           <span class="btn-key__cap" aria-hidden="true">F</span>
           <span id="coinbox-label" class="btn-key__label" data-i18n="coinbox.join">Join the table</span>
+        </button>
+      </div>
+
+      <!-- Get up from the table (multiplayer, seated) -->
+      <div id="standup-dock" class="edge-dock edge-dock--leave interactive" hidden>
+        <button id="btn-standup" type="button" class="btn-key">
+          <span class="btn-key__cap" aria-hidden="true">⌫</span>
+          <span class="btn-key__label" data-i18n="standup.button">Get up</span>
         </button>
       </div>
 
@@ -397,8 +406,8 @@
             <li data-i18n="help.smoke">T, hold: draw on the cigarette, release: exhale.</li>
             <li data-i18n="help.camera">C: switch between the player camera and the free camera.</li>
             <li data-i18n="help.free">Free camera: W A S D (or the arrow keys) move, Space up, Shift down, drag the mouse to look around.</li>
-            <li data-i18n="help.piano">Piano (free camera, close to it: F sits you down, Esc gets you up): the keys play it.</li>
-            <li data-i18n="help.coinbox">Multiplayer: go to the coin box on the table (F or the button) to join or to bet.</li>
+            <li data-i18n="help.piano">Piano (free camera, close to it: F sits you down, Backspace gets you up): the keys play it.</li>
+            <li data-i18n="help.coinbox">Multiplayer: go to the coin box on the table (F or the button) to join or to bet; Backspace gets you up from the table.</li>
             <li data-i18n="help.rerack">N: new rack.</li>
           </ul>
         </div>

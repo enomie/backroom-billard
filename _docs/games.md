@@ -1,6 +1,6 @@
 # Mehrere Spiele im Backroom (Plan)
 
-> **Status: Plan; umgesetzt ist nur Schritt 1.** Heute gibt es nur Billard.
+> **Status: Plan; umgesetzt sind Schritt 1, Aufstehen und die Anzeige oben.** Heute gibt es nur Billard.
 
 ## Ziel
 
@@ -38,18 +38,17 @@ Gemeinsam bleiben Konto, Geld, Einsatz und Tischwette, Trinken, Rauchen und Chat
 
 Nach Schritt 1 und 2 spielt sich Billard wie heute. Prüfen: Einzelspiel, Mehrspieler als Zuschauer und als Spieler, Handy.
 
-## Hinsetzen und Aufstehen (Plan, nicht umgesetzt)
+## Hinsetzen und Aufstehen (umgesetzt)
 
 Zwei Tasten für alle Spiele und das Klavier:
 
 | Taste | Bedeutung | Wo |
 |-------|-----------|----|
 | `F` | hinsetzen, mitspielen | vor der Münzbox, vor dem Klavier |
-| `#` | aufstehen | am Spiel, am Klavier |
+| `⌫` (Rücktaste) | aufstehen | am Spiel, am Klavier |
 
-- Geprüft wird das **Zeichen** `#`, nicht die Tastenposition. Auf der US-Tastatur ist es `Shift`+`3`; dann darf die `3` am Klavier keinen Ton spielen.
-- `F` kann nicht zum Verlassen dienen (Note am Klavier), `Esc` auch nicht (beendet das Vollbild). `Esc` schließt nur noch Fenster.
-- Am Handy und am PC gibt es dazu links den Knopf **Aufstehen**.
+- `F` kann nicht zum Verlassen dienen und kein anderer Buchstabe: am Klavier sind das Noten. `Esc` beendet das Vollbild und schließt nur noch Fenster.
+- Dazu gibt es links den Knopf **Aufstehen** (am Klavier **Klavier verlassen**).
 
 | Lage am Billardtisch | Beim Aufstehen |
 |----------------------|----------------|
@@ -58,15 +57,15 @@ Zwei Tasten für alle Spiele und das Klavier:
 | Mehrspieler, laufendes Spiel | Rückfrage; Spiel und Einsatz sind verloren |
 | Einzelspiel | kein Aufstehen |
 
-## Anzeige oben (Plan, nicht umgesetzt)
+## Anzeige oben (umgesetzt)
 
 | Wer | Was er sieht |
 |-----|--------------|
 | Zuschauer, niemand sitzt | nur eigenen Namen und Geld, klein |
-| Zuschauer, jemand sitzt | das Panel zum Zuschauen |
+| Zuschauer, jemand sitzt | das Panel zum Zuschauen, darunter eigener Name und Geld |
 | Spieler | das Panel wie heute |
 
-„Einsatz $ 0“ erscheint nicht; der Einsatz steht erst ab einem echten Betrag da (heute überdeckt er „GEGEN“).
+Der Einsatz steht erst ab einem echten Betrag da.
 
 ## Entschieden
 

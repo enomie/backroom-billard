@@ -1103,19 +1103,20 @@ function setupControls() {
     if (dy !== 0) elevationGlide = false; // the player tilts the camera: his choice wins
   });
 
-  // The piano: F (or the button) sits down at it when the free camera is close, Esc (or the button) gets up; seated, the keys play it.
+  // The piano: F (or the button) sits down at it when the free camera is close, Backspace (or the button) gets up; seated, the keys play it.
   // This runs before the game keys and takes all keys while seated.
   document.addEventListener(
     "keydown",
     (e) => {
       if (!piano || settings.isOpen() || isStartScreenOpen() || drinkMenu.isOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target.closest?.("input")) return; // typing (the chat)
       const seated = camMode === "piano";
       if (!seated && e.code === "KeyF" && camMode === "free" && !cameraMove.active && piano.isNear(camera)) {
         if (!e.repeat) enterPiano(); // F sits down; once seated it is only a key (Esc or the button gets up)
       } else if (!seated) {
         return;
-      } else if (e.code === "Escape") {
-        leavePiano();
+      } else if (e.code === "Backspace") {
+        leavePiano(); // (Backspace gets up: it is no note, and Escape would also end the full screen)
       } else if (!cameraMove.active) {
         piano.keyDown(e.code, e.repeat);
       }
@@ -1138,6 +1139,11 @@ function setupControls() {
   window.addEventListener("keydown", (e) => {
     if (settings.isOpen() || isStartScreenOpen()) return; // the settings or the start screen are up: the game keys do nothing
     heldKeys.add(e.code);
+    if (e.code === "Backspace" && !e.repeat && !e.target.closest?.("input") && canStandUp()) {
+      e.preventDefault();
+      standUp();
+      return;
+    }
     if (e.code === "KeyF" && !e.repeat && nearCoinBox()) {
       useCoinBox();
       return;
@@ -1247,6 +1253,7 @@ function setupControls() {
   // Header Buttons
   document.getElementById("btn-camera").addEventListener("click", toggleCamera);
   document.getElementById("btn-coinbox").addEventListener("click", useCoinBox);
+  document.getElementById("btn-standup").addEventListener("click", standUp);
 
   // Drink button: pressing and holding it is the same as holding R
   const drinkButton = document.getElementById("btn-drink");
@@ -1391,7 +1398,7 @@ function renderPianoButton() {
   const dock = document.getElementById("piano-dock");
   const show = seated || (camMode === "free" && !!piano && piano.isNear(camera));
   if (dock.hidden === show) dock.hidden = !show;
-  const cap = seated ? "Esc" : "F"; // F sits down, Esc (or the button) gets up
+  const cap = seated ? "⌫" : "F"; // F sits down, Backspace (or the button) gets up
   const capElement = document.getElementById("piano-cap");
   if (capElement.textContent !== cap) capElement.textContent = cap;
   const taken = !seated && !!pianoSitter;
@@ -1501,6 +1508,16 @@ function useCoinBox() {
   if (!nearCoinBox()) return;
   if (seatFree) multiplayer.takeSeat();
   else stakeWindow.openBet();
+}
+
+/** May this guest get up from the table (multiplayer, seated)? */
+const canStandUp = () => mpMode && mySideNow !== null && camMode !== "piano";
+
+/** Get up from the table; a game that runs would be lost, so it is asked first. */
+function standUp() {
+  if (!canStandUp()) return;
+  if (mpGame.running) settings.askLeave();
+  else multiplayer.leaveTable();
 }
 
 /** The button of the coin box: only for a spectator who stands at it. */
@@ -2083,6 +2100,8 @@ function gameLoop(currentTime) {
   updateCamera(frameSeconds);
   renderPianoButton();
   renderCoinBoxButton();
+  const standUpDock = document.getElementById("standup-dock");
+  if (standUpDock.hidden === canStandUp()) standUpDock.hidden = !canStandUp();
   if (mpWantCamera) {
     if (camMode === mpWantCamera) mpWantCamera = null;
     else if (camMode !== "piano" && !cameraMove.active) toggleCamera(); // the turn changed: to the cue view when it is mine, else free
@@ -2258,7 +2277,13 @@ function renderMatch() {
   if (matchMode === null) return;
   const two = matchMode === "multi" && !!(matchNames[0].name && matchNames[1].name);
   const alone = matchMode === "multi" && !two;
-  panel.classList.toggle("match--single", matchMode === "single");
+  const seatedNames = matchNames.filter((p) => p.name);
+  const nobody = matchMode === "multi" && !seatedNames.length; // nobody at the table: only my own name and money
+  const watching = matchMode === "multi" && mySideNow === null && !nobody;
+  panel.classList.toggle("match--single", matchMode === "single" || nobody);
+  const own = document.getElementById("match-own"); // (a spectator keeps seeing what he has)
+  own.hidden = !watching;
+  if (watching) own.textContent = `${matchMe.name} · ${money(myBalance)}`;
   panel.classList.toggle("match--two", two);
   document.getElementById("pocketed-balls").hidden = two; // (the common list for one player; two have one each)
   const stake = document.getElementById("match-stake");
@@ -2267,8 +2292,9 @@ function renderMatch() {
   // who stands where: (name, country, money) of the left and of the right one
   const mySeat = mySideNow === 1 ? 1 : mySideNow === 0 ? 2 : 0;
   const entry = (seat) => ({ ...matchNames[seat - 1], money: seat === mySeat ? myBalance : matchNames[seat - 1].money });
-  const left = two ? entry(1) : { ...matchMe, name: matchMode === "single" ? t("mode.single") : matchMe.name, money: myBalance };
-  const right = two ? entry(2) : alone ? { name: t("room.waiting"), country: "", money: null } : null;
+  const me = { ...matchMe, name: matchMode === "single" ? t("mode.single") : matchMe.name, money: myBalance };
+  const left = two ? entry(1) : watching ? seatedNames[0] : me;
+  const right = two ? entry(2) : alone && !nobody ? { name: t("room.waiting"), country: "", money: null } : null;
   [left, right].forEach((who, i) => {
     const n = i + 1;
     document.getElementById(`match-name-${n}`).textContent = who?.name ?? "";

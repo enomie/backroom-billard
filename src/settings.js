@@ -83,5 +83,11 @@ export function createSettings(onRerack, getInfo, table) {
     onRerack();
   });
 
-  return { isOpen: () => open };
+  /** Open the panel with the question whether to leave the table (a game runs: it would be lost). */
+  const askLeave = () => {
+    if (!open) show();
+    leaveButton.click();
+  };
+
+  return { isOpen: () => open, askLeave };
 }
