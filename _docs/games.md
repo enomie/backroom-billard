@@ -38,6 +38,36 @@ Gemeinsam bleiben Konto, Geld, Einsatz und Tischwette, Trinken, Rauchen und Chat
 
 Nach Schritt 1 und 2 spielt sich Billard wie heute. Prüfen: Einzelspiel, Mehrspieler als Zuschauer und als Spieler, Handy.
 
+## Hinsetzen und Aufstehen (Plan, nicht umgesetzt)
+
+Zwei Tasten für alle Spiele und das Klavier:
+
+| Taste | Bedeutung | Wo |
+|-------|-----------|----|
+| `F` | hinsetzen, mitspielen | vor der Münzbox, vor dem Klavier |
+| `#` | aufstehen | am Spiel, am Klavier |
+
+- Geprüft wird das **Zeichen** `#`, nicht die Tastenposition. Auf der US-Tastatur ist es `Shift`+`3`; dann darf die `3` am Klavier keinen Ton spielen.
+- `F` kann nicht zum Verlassen dienen (Note am Klavier), `Esc` auch nicht (beendet das Vollbild). `Esc` schließt nur noch Fenster.
+- Am Handy und am PC gibt es dazu links den Knopf **Aufstehen**.
+
+| Lage am Billardtisch | Beim Aufstehen |
+|----------------------|----------------|
+| Mehrspieler, allein | sofort Zuschauer |
+| Mehrspieler, Einsatz-Fenster offen | sofort Zuschauer, noch nichts bezahlt |
+| Mehrspieler, laufendes Spiel | Rückfrage; Spiel und Einsatz sind verloren |
+| Einzelspiel | kein Aufstehen |
+
+## Anzeige oben (Plan, nicht umgesetzt)
+
+| Wer | Was er sieht |
+|-----|--------------|
+| Zuschauer, niemand sitzt | nur eigenen Namen und Geld, klein |
+| Zuschauer, jemand sitzt | das Panel zum Zuschauen |
+| Spieler | das Panel wie heute |
+
+„Einsatz $ 0“ erscheint nicht; der Einsatz steht erst ab einem echten Betrag da (heute überdeckt er „GEGEN“).
+
 ## Entschieden
 
 - **Nur ein Spiel zugleich:** Wer an einem Spiel angemeldet ist, kann sich an keinem anderen anmelden; erst aufstehen.
