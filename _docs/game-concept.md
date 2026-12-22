@@ -53,6 +53,10 @@ Das Geld steht oben in der Mitte **unter dem Namen** (im Feld „Name und Geld�
 - **Spieler** dürfen mit ihrer freien Kamera (`C`) dicht an den Tisch. Den Kamera-Knopf sehen nur Spieler.
 - Heute gibt es keine Rollen: Der Kamera-Knopf ist für alle da, und die zwei Plätze am Billardtisch (Aschenbecher, Glas, Packung, Feuerzeug links, Seite nach Kamera-z) sind fest.
 
+### Anmelden an der Münzbox
+
+Im Mehrspieler betritt man den Raum als Zuschauer und meldet sich erst an der Münzbox am Tisch zum Spielen oder Bieten an: [`multiplayer.md`](multiplayer.md), „Geplant (nicht umgesetzt): Anmelden an der Münzbox“.
+
 ### Tischwette (wer spielt als Nächstes)
 
 1. Wer als Nächstes spielen will, platziert eine **Tischwette** (auch während ein Spiel läuft).

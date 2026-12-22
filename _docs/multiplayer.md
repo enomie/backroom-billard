@@ -1,6 +1,6 @@
 # Multiplayer (Konzept)
 
-> **Status: Idee, nichts davon ist umgesetzt.** Nur ein Entwurf, wie zwei Spieler (und Zuschauer) mit SpacetimeDB dasselbe sehen, ohne dass etwas ruckelt. Oberstes Ziel: **Die Physik bleibt wie sie ist** (Rapier, feste 240 Hz, echte Spitze); das Netz darf sie nie verbiegen.
+> **Status:** Zum großen Teil umgesetzt (die Abschnitte sagen, was gebaut ist). Oberstes Ziel: **Die Physik bleibt wie sie ist** (Rapier, feste 240 Hz, echte Spitze); das Netz darf sie nie verbiegen.
 
 ## Rahmen: Server nur mit HTML und PHP
 
@@ -81,6 +81,21 @@ Es gibt **einen** Raum für alle Besucher und **einen** Tisch. **Jeder kommt zue
 Dafür fehlen im Modul noch Aktionen wie `sit_down` (Platz nehmen) und `stand_up` (aufstehen) und die Anzeige im Spiel (Knöpfe, Liste, Hinweis).
 
 Meldungen gibt es nur über das, was **nach** dem eigenen Beitritt geschieht: Wer schon vor dir da war, löst keine „joined“-Meldung aus, und das Ende eines Spiels, das du nie gesehen hast (Reste, die beim Aufräumen enden), wird einem Zuschauer nicht gemeldet (nur den zwei Spielern und Zuschauern, die einen Stoß gesehen haben).
+
+## Geplant (nicht umgesetzt): Anmelden an der Münzbox
+
+> Beschlossenes Konzept, noch nicht gebaut. Gilt **nur im Mehrspieler**; das Einzelspiel bleibt, wie es ist. Wird es gebaut, ersetzt es das automatische Hinsetzen der ersten zwei Gäste und den Knopf **Tischwette** unter der Anzeige.
+
+1. **Betreten:** Jeder kommt als **Zuschauer** in den Raum, niemand wird automatisch an den Tisch gesetzt.
+2. **Abstand:** Zuschauer halten rundherum **2 m** Abstand zur Tischkante. Nur **vor der Münzbox** (Radio-Seite) gibt es einen Zugang ganz heran.
+3. **Box:** Wer nah genug steht, bekommt einen Hinweis mit Knopf (Taste `F`, wie beim Klavier). Die Box ist der **einzige Ort** zum Anmelden und Bieten.
+4. **Platz frei:** „Mitspielen“ gibt einen Platz und den Satz am Tisch.
+5. **Allein am Tisch:** Der Platz bleibt, solange man im Raum ist. Man darf allein üben und jederzeit aufstehen.
+6. **Gegner kommt:** Er meldet sich an der Box an, dann öffnet sich das Einsatz-Fenster.
+7. **Beide Plätze besetzt:** An der Box gibt man die **Tischwette** ab.
+8. **Nach dem Spiel:** Liegt ein Gebot vor, bleibt der Sieger und der Höchstbietende rückt nach; ohne Gebot bleiben beide sitzen.
+
+Zu bauen: kein automatisches Hinsetzen mehr im Modul (danach neu veröffentlichen); Nähe-Erkennung an der Box mit Hinweis und Fenster (Texte in allen Sprachen); der 2-m-Abstand mit dem Zugang an der Box.
 
 ## Gesicht als Kugel im Raum (als Vorschau umgesetzt)
 
