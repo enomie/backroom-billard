@@ -38,8 +38,12 @@ Gemeinsam bleiben Konto, Geld, Einsatz und Tischwette, Trinken, Rauchen und Chat
 
 Nach Schritt 1 und 2 spielt sich Billard wie heute. Prüfen: Einzelspiel, Mehrspieler als Zuschauer und als Spieler, Handy.
 
+## Entschieden
+
+- **Nur ein Spiel zugleich:** Wer an einem Spiel angemeldet ist, kann sich an keinem anderen anmelden; erst aufstehen.
+- **Dart** hat bis zu **4 Plätze**.
+- Der Name bleibt vorerst **Backroom Billard**.
+
 ## Offene Fragen
 
-- Darf man an zwei Spielen zugleich angemeldet sein?
-- Wie viele Plätze hat Dart?
-- Bleibt der Name „Backroom Billard“, oder heißt das Ganze dann nur „Backroom“?
+- Wie laufen Einsatz und Tischwette bei Dart mit 3 oder 4 Spielern?
