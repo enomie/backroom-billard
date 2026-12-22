@@ -306,11 +306,18 @@ export function createCigarettes(scene, ashtraySlots) {
     },
     /** The glowing cigarette in the ashtray of player `side` (0 or 1), or null. */
     playerCigarette(side) {
-      return cigarettes.find((c) => c.slot.onFrame && c.slot.side === side && c.state === "glowing" && c.burn < 1 && !c.landed && !c.fall) ?? null;
+      return this.glowingIn(frameSlots[side]);
+    },
+    /** The glowing cigarette lying in the ashtray `slot`, or null. */
+    glowingIn(slot) {
+      return cigarettes.find((c) => c.slot === slot && c.state === "glowing" && c.burn < 1 && !c.landed && !c.fall) ?? null;
     },
     /** A new, unlit cigarette for player `side`, lying in a free notch of his ashtray. */
     spawn(side) {
-      const slot = frameSlots[side];
+      return this.spawnIn(frameSlots[side]);
+    },
+    /** A new, unlit cigarette in a free notch of the ashtray `slot`, taken in the hand at once. */
+    spawnIn(slot) {
       const used = new Set(cigarettes.filter((c) => c.slot === slot && c.notch >= 0).map((c) => c.notch));
       const free = [...Array(ASHTRAY_NOTCHES).keys()].filter((n) => !used.has(n));
       const c = add(slot, free.length ? free[Math.floor(rnd() * free.length)] : 0, "unlit", 0);
@@ -339,6 +346,10 @@ export function createCigarettes(scene, ashtraySlots) {
       c.emberMat.dispose();
       c.glow.material.dispose();
       c.smoke?.material.dispose();
+    },
+    /** The ashtray `slot` goes, with everything lying in it. */
+    removeSlot(slot) {
+      for (const c of cigarettes.filter((c) => c.slot === slot)) this.removeCarried(c);
     },
     /** The cigarette starts to burn. */
     ignite(c) {

@@ -424,7 +424,19 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
         conn.db.turn.onUpdate((_ctx, _old, row) => tellClock(row));
         // the grand piano: who sits there and which keys are down (a guest who comes later gets the state at once)
         const tellPiano = (row) =>
-          onGame({ kind: "piano", sitter: row.sitter ? (roster.get(hex(row.sitter))?.name ?? "") : null, mine: !!row.sitter && hex(row.sitter) === myId, midis: decodeKeys(row.keys) });
+          onGame({ kind: "piano", sitter: row.sitter ? (roster.get(hex(row.sitter))?.name ?? "") : null, sitterId: row.sitter ? hex(row.sitter) : null, mine: !!row.sitter && hex(row.sitter) === myId, midis: decodeKeys(row.keys) });
+        // the chairs and bar stools that are taken: the whole list after each change
+        let placesQueued = false;
+        const tellPlaces = () => {
+          if (placesQueued) return;
+          placesQueued = true;
+          queueMicrotask(() => {
+            placesQueued = false;
+            onGame({ kind: "places", rows: [...conn.db.place.iter()].map((p) => ({ place: p.id, guest: hex(p.sitter), mine: hex(p.sitter) === myId })) });
+          });
+        };
+        conn.db.place.onInsert(() => looked && tellPlaces());
+        conn.db.place.onDelete(() => looked && tellPlaces());
         conn.db.piano.onInsert((_ctx, row) => looked && tellPiano(row));
         conn.db.piano.onUpdate((_ctx, _old, row) => looked && tellPiano(row));
         conn.db.pocket.onInsert(tellPockets);
@@ -442,6 +454,7 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
             tellTableNow();
             const piano = conn.db.piano.id.find(1);
             if (piano) tellPiano(piano);
+            tellPlaces();
             const turn = conn.db.turn.id.find(1);
             if (turn) tellClock(turn);
             const radio = conn.db.radio.id.find(1);
@@ -449,7 +462,7 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
             const game = conn.db.game.id.find(1);
             if (game?.state === 1) onGame({ kind: "init", myTurn: game.turnSeat === mySeat(), turnSeat: game.turnSeat });
           })
-          .subscribe([tables.player, tables.presence, tables.game, tables.ball, tables.aim, tables.shotChunk, tables.hand, tables.kit, tables.pocket, tables.stake, tables.bid, tables.piano, tables.lobby, tables.ranking, tables.standing, tables.turn, tables.radio, tables.chat]);
+          .subscribe([tables.player, tables.presence, tables.game, tables.ball, tables.aim, tables.shotChunk, tables.hand, tables.kit, tables.pocket, tables.stake, tables.bid, tables.piano, tables.lobby, tables.ranking, tables.standing, tables.turn, tables.radio, tables.chat, tables.place]);
         runLogin(conn); // (also after a lost connection: log in again, and come back into the room if he was in it)
         console.info("[Backroom Billard] multiplayer: connected as", myId.slice(0, 8));
       })
@@ -546,6 +559,18 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
     /** A piece of the recording of my shot. */
     pushChunk(index, data, shotSeq) {
       call(() => connection?.reducers.pushChunk({ shotSeq, index, data }));
+    },
+    /** Sit down on a chair or bar stool (one guest per place, not the one who is up at the table). */
+    sitPlace(id) {
+      call(() => connection?.reducers.sitPlace({ id }));
+    },
+    /** Get up from the chair or bar stool. */
+    leavePlace() {
+      call(() => connection?.reducers.leavePlace());
+    },
+    /** The seat of a guest at the billard table (1 or 2), 0: a spectator. */
+    seatOf(id) {
+      return roster.get(id)?.seat ?? 0;
     },
     /** Sit down at the grand piano (the database lets only one sit there, and not the one who is up at the table). */
     sitPiano() {

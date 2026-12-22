@@ -620,7 +620,17 @@ export function createGlasses(scene, taken) {
       carried.push(state);
       return state;
     },
-    /** A guest with a glass in the hand leaves. */
+    /** The glass of a chair or stool, standing at (x, y, z). */
+    makePlacedGlass(kind, x, y, z) {
+      const glass = build(kind);
+      glass.group.position.set(x, y, z);
+      group.add(glass.group);
+      const state = makePlayerGlass(glass);
+      state.side = -1;
+      carried.push(state); // (updated like the others that are not at the billard table)
+      return state;
+    },
+    /** A glass that is not the frame's goes (a guest with one in the hand leaves, or gets up). */
     removeCarriedGlass(state) {
       group.remove(state.group);
       carried.splice(carried.indexOf(state), 1);

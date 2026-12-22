@@ -4,6 +4,7 @@
  * made up. See _docs/cigarettes.md.
  */
 import * as THREE from "three";
+import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { FURNITURE_TABLES, FURNITURE_TABLE_HEIGHT, FURNITURE_TABLE_RADIUS } from "./furniture-constants.js";
 import { PLAY_W, TABLE_H, CUSHION_NOSE_TO_BED, CUSHION_PROFILE_WIDTH, RAIL_WOOD_DEPTH } from "./table-constants.js";
@@ -254,21 +255,30 @@ export function createCigarettePacks(scene, taken) {
   const frameX = -(PLAY_W / 2 + CUSHION_PROFILE_WIDTH + RAIL_WOOD_DEPTH / 2);
   const frameTop = TABLE_H + CUSHION_NOSE_TO_BED + 0.01;
   const order = Math.random() < 0.5 ? [0, 1] : [1, 0]; // the two players smoke different brands
-  const packs = [-1, 1].map((sz, side) => {
-    const pack = buildPack(Math.random() < PACK_OPEN_SHARE, order[side], true);
-    const holder = lay(pack, frameX, frameTop, sz * PACK_FRAME_Z, Math.PI / 2 + (Math.random() - 0.5) * 2 * PACK_FRAME_TURN); // across the frame, a little askew
+  /** A pack whose cigarettes can be taken out: lying with its middle at (x, z) on a surface at y, the top pointing along `yaw`. */
+  const makeState = (design, x, y, z, yaw) => {
+    const pack = buildPack(Math.random() < PACK_OPEN_SHARE, design, true);
     const state = {
-      side,
-      group: holder,
-      design: order[side],
+      group: lay(pack, x, y, z, yaw),
+      design,
       count: PACK_SIZE,
       /** The pack holds `n` cigarettes: the others are gone from it. */
       setCount(n) {
         state.count = n;
         for (const instances of pack.userData.instances) instances.count = n;
       },
+      /** This design with this many cigarettes. */
+      set(nextDesign, count) {
+        if (state.design !== nextDesign) redress(state, nextDesign);
+        state.setCount(count);
+      },
     };
     return state;
+  };
+
+  const packs = [-1, 1].map((sz, side) => {
+    const turn = Math.PI / 2 + (Math.random() - 0.5) * 2 * PACK_FRAME_TURN; // across the frame, a little askew
+    return Object.assign(makeState(order[side], frameX, frameTop, sz * PACK_FRAME_Z, turn), { side });
   });
 
   /** Put the pack in the other design: its three card materials are swapped. */
@@ -281,6 +291,7 @@ export function createCigarettePacks(scene, taken) {
     state.design = design;
   };
 
+  receiveWallLampsDeep(group); // the lamps over the bar and at the walls (packs made later share these materials)
   scene.add(group);
   return {
     group,
@@ -291,8 +302,15 @@ export function createCigarettePacks(scene, taken) {
     },
     /** The pack of a seat (`side` 0 on the −z half, 1 on the +z half) in a design, with this many cigarettes. */
     setSeatPack(side, design, count) {
-      if (packs[side].design !== design) redress(packs[side], design);
-      packs[side].setCount(count);
+      packs[side].set(design, count);
+    },
+    /** The pack of a chair or stool. */
+    makePack(design, x, y, z, yaw) {
+      return makeState(design, x, y, z, yaw);
+    },
+    removePack(state) {
+      group.remove(state.group);
+      state.group.traverse((o) => o.isMesh && o.geometry.dispose());
     },
   };
 }

@@ -46,6 +46,7 @@ const RATE_MAX = 100;
 const MAX_CHUNK_BYTES = 32_768; // a piece of a shot recording is about 7 kB
 const MAX_CHUNK_INDEX = 1_000; // at 10 pieces per second that is more than a minute of one shot
 const BALLS = 16; // the white ball (0) and the 15 coloured ones
+const PLACES = 26; // chairs and bar stools a guest can sit at (ids 1…26, the same as in src/places.js: change both)
 
 const spacetimedb = schema({
   /** Everybody who is in the room (players and spectators). `face` is the JSON of face.js. */
@@ -299,6 +300,15 @@ const spacetimedb = schema({
     }
   ),
 
+  /** The chairs and bar stools that are taken (one guest each, one place per guest). */
+  place: table(
+    { public: true },
+    {
+      id: t.u8().primaryKey(),
+      sitter: t.identity().unique(),
+    }
+  ),
+
   /** The offers in the stake window of the two seated players, live: the stake is the smaller of the two, the game begins when both are ready. */
   stake: table(
     { public: true },
@@ -394,6 +404,9 @@ function freePiano(ctx: Ctx) {
   if (piano.sitter) ctx.db.piano.id.update({ ...piano, sitter: undefined, keys: new Uint8Array(PIANO_KEY_BYTES) });
 }
 
+/** The guest gets up from his chair or stool. */
+const freePlace = (ctx: Ctx, identity: Ctx['sender']) => ctx.db.place.sitter.delete(identity);
+
 /** A turn begins (a game starts, a shot ended and somebody is up): the countdown starts again. */
 function markTurn(ctx: Ctx, running = false) {
   const row = { id: 1, startedAt: ctx.timestamp, running };
@@ -407,6 +420,8 @@ function standUpIfUp(ctx: Ctx) {
   const sitter = thePiano(ctx).sitter;
   const player = sitter && ctx.db.player.identity.find(sitter);
   if (player && game.state === GAME_PLAYING && player.seat === game.turnSeat) freePiano(ctx);
+  if (game.state !== GAME_PLAYING) return;
+  for (const p of [...ctx.db.player.iter()]) if (p.seat === game.turnSeat) freePlace(ctx, p.identity);
 }
 
 /** Sit down at the piano: only one at a time, and not for the one who is up at the table. */
@@ -418,7 +433,29 @@ export const sit_piano = spacetimedb.reducer((ctx) => {
   const piano = thePiano(ctx);
   const sitter = piano.sitter && ctx.db.player.identity.find(piano.sitter);
   if (piano.sitter && sitter?.connected && piano.sitter.toHexString() !== ctx.sender.toHexString()) throw new SenderError('somebody sits at the piano');
+  freePlace(ctx, ctx.sender);
   ctx.db.piano.id.update({ ...piano, sitter: ctx.sender, keys: new Uint8Array(PIANO_KEY_BYTES) });
+});
+
+/** Sit down on a chair or bar stool: one guest per place, and not for the one who is up at the table. */
+export const sit_place = spacetimedb.reducer({ id: t.u8() }, (ctx, { id }) => {
+  if (limited(ctx)) return;
+  const player = me(ctx);
+  const game = theGame(ctx);
+  if (game.state === GAME_PLAYING && player.seat === game.turnSeat) throw new SenderError('you are up: the table');
+  if (id < 1 || id > PLACES) throw new SenderError('no such place');
+  const taken = ctx.db.place.id.find(id);
+  if (taken && taken.sitter.toHexString() !== ctx.sender.toHexString() && ctx.db.player.identity.find(taken.sitter)?.connected) throw new SenderError('the place is taken');
+  if (taken) ctx.db.place.id.delete(id);
+  freePlace(ctx, ctx.sender);
+  const piano = thePiano(ctx);
+  if (piano.sitter && piano.sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
+  ctx.db.place.insert({ id, sitter: ctx.sender });
+});
+
+/** Get up from the chair or bar stool. */
+export const leave_place = spacetimedb.reducer((ctx) => {
+  freePlace(ctx, ctx.sender);
 });
 
 /** Get up from the piano. */
@@ -443,6 +480,7 @@ export const onDisconnect = spacetimedb.clientDisconnected((ctx) => {
   ctx.db.lobby.identity.delete(ctx.sender);
   ctx.db.chat.identity.delete(ctx.sender); // his message goes with him
   ctx.db.presence.identity.delete(ctx.sender); // the face goes away with the guest
+  freePlace(ctx, ctx.sender);
   ctx.db.hand.identity.delete(ctx.sender);
   ctx.db.kit.identity.delete(ctx.sender);
   tidyTable(ctx); // (does nothing while a game runs: the 10 s of check_timeouts decide then)
@@ -662,6 +700,7 @@ function dropGuest(ctx: Ctx, identity: Parameters<typeof ctx.db.player.identity.
   ctx.db.rate.identity.delete(identity);
   ctx.db.lobby.identity.delete(identity);
   ctx.db.chat.identity.delete(identity);
+  freePlace(ctx, identity);
   const piano = thePiano(ctx);
   if (piano.sitter && piano.sitter.toHexString() === identity.toHexString()) freePiano(ctx);
 }

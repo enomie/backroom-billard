@@ -27,6 +27,7 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `rate` | (privat) Aufrufe je Gast in der laufenden Sekunde, höchstens 100 |
 | `turn` | wann der Zug des Spielers, der dran ist, begann (der Countdown, 3 Minuten) und ob sein Stoß läuft |
 | `piano` | der Flügel: wer am Hocker sitzt (nur einer) und welche Tasten gedrückt sind (88 Bits) |
+| `place` | belegte Sessel und Barhocker: Nummer des Platzes und wer dort sitzt |
 | `stake` | das Einsatz-Fenster der zwei Spieler, live: Angebot und Bereit je Spieler (Einsatz = das kleinere Angebot) |
 | `bid` | die Tischwetten der Zuschauer (ein Gebot je Zuschauer) |
 
@@ -44,6 +45,7 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `heartbeat`, `check_timeouts` | Lebenszeichen alle 2 s; wer als Spieler 10 s fehlt, hat verloren |
 | `place_bid`, `withdraw_bid` | Tischwette der Zuschauer: Vielfache von 10, mindestens 100, höchstens das Geld (wer weniger als 100 hat: alles); jederzeit änderbar oder zurückziehbar |
 | `set_aim`, `take_shot`, `push_chunk`, `end_shot` | Zielen, Schuss (nur wer dran ist und kein Stoß läuft), Häppchen der Aufnahme, Ende des Stoßes mit Ergebnis |
+| `sit_place`, `leave_place` | auf einen Sessel oder Barhocker setzen (einer je Platz, nicht wer am Tisch dran ist) und aufstehen |
 | `sit_piano`, `leave_piano`, `play_keys` | Flügel: hinsetzen (nur einer, nicht wer am Tisch dran ist; wer dran kommt, steht auf), aufstehen, gedrückte Tasten senden; ohne Verbindung oder nach 10 s Stille wird der Hocker frei |
 | `set_stake`, `set_ready` | Einsatz-Fenster: das eigene Angebot (gleiche Grenzen wie die Wette); Bereit. Wer sein eigenes Angebot ändert, muss neu „Bereit“ drücken; sinkt der gültige Einsatz, ist Bereit bei beiden zurückgesetzt (steigt er, bleibt es); sind beide bereit, beginnt das Spiel (der Verlierer stößt zuerst) |
 

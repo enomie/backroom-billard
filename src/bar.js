@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { woodTexture } from "./wood.js";
 import { DRINK_KINDS } from "./glasses.js";
+import { BAR_RESERVED } from "./places.js";
 import { ICE_MELT_SECONDS } from "./glasses-constants.js";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import { ROOM_WIDTH, WAINSCOT_PROTRUSION } from "./room-constants.js";
@@ -195,7 +196,7 @@ export function createBar(scene, glasses, bottles) {
     return seed / 2147483647;
   };
   const kinds = DRINK_KINDS;
-  const placed = [];
+  const placed = [...BAR_RESERVED]; // (the places of the stools stay free)
   const place = (object, radius) => {
     for (let attempt = 0; attempt < 30; attempt++) {
       const x = (rnd() - 0.5) * (BAR_WIDTH - 2 * BAR_DRINKS_MARGIN);
