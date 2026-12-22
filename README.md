@@ -116,6 +116,7 @@ Die Oberfläche ist Englisch (Standard) und Deutsch; in den Einstellungen (Symbo
 
 - [`_docs/table.md`](_docs/table.md) — Maße und Geometrie von Tisch, Bande und Taschen
 - [`_docs/physics.md`](_docs/physics.md) — Physik-Modell und Stellschrauben
+- [`_docs/games.md`](_docs/games.md) — Plan (nicht umgesetzt): mehrere Spiele im Backroom (Billard, später Schach, Dart), Interface in Raum, Gast und Spiel getrennt
 - [`_docs/game-concept.md`](_docs/game-concept.md) — Spielkonzept: Zustand (Balken), Trinken, Rauchen, Geld; Ideen (Mehrspieler, Wette)
 - [`_docs/sound.md`](_docs/sound.md) — Klänge: Stoß, Kugeln, Bande, Rollen, Becher
 - [`_docs/shot-animation.md`](_docs/shot-animation.md) — Stoß-Animation mit Zurückziehen, Vorschnalzen und physischer Cue-Spitze
