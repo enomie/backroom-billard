@@ -110,6 +110,7 @@ export default {
   "room.gameStart": "The game starts: {name} shoots first",
   "welcome.single": "Singleplayer",
   "welcome.multi": "Multiplayer",
+  "welcome.loading": "Loading",
   "welcome.multiFailed": "The room could not be set up (no connection?). Try again or play alone.",
   "settings.buyMoney": "Buy play money",
   "settings.changeProfile": "Change name or face",
@@ -174,5 +175,5 @@ export default {
   "piano.taken": "Piano taken ({name})",
   "help.coinbox": "Multiplayer: go to the coin box on the table (F or the button) to join or to bet.",
   "help.rerack": "N: new rack.",
-  "boot.failed": "Start failed – check the console",
+  "boot.failed": "Loading failed. Please reload the page.",
 };

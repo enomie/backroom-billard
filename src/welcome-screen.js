@@ -23,9 +23,10 @@ const STEPS = ["mode", "account", "key", "menu"];
 /**
  * Show the screen; resolves when the game has started.
  * @param {{
+ *   load: () => Promise<unknown>,
  *   login: (spec: { key?: string, create?: { name: string, country: string, face: string } }) => Promise<{ name: string, country: string, face: string, money: number, key: string }>,
  *   start: (choice: object) => Promise<void>,
- * }} game — `login`: multiplayer log in (a new account or a key); `start`: the mode and what was chosen at the bar (see startGame in billard.js)
+ * }} game — `load`: download the game; `login`: multiplayer log in (a new account or a key); `start`: the mode and what was chosen at the bar (see startGame in billard.js)
  * @returns {Promise<void>}
  */
 export function showWelcome(game) {
@@ -44,12 +45,19 @@ export function showWelcome(game) {
   let pack = DEFAULT_PACK;
   let busy = false;
 
+  /** The mode button that was pressed shows "Loading" (null: none); no other click meanwhile. */
+  const setLoading = (pressed) => {
+    for (const id of ["welcome-single", "welcome-multi"]) {
+      $(id).classList.toggle("is-busy", id === pressed);
+      $(id).disabled = pressed !== null;
+    }
+  };
+
   const show = (step) => {
     for (const name of STEPS) $(`welcome-step-${name}`).hidden = name !== step;
     $("welcome-error").hidden = true;
     busy = false;
-    $("welcome-multi").classList.remove("is-busy");
-    $("welcome-single").disabled = $("welcome-multi").disabled = false;
+    setLoading(null);
   };
 
   /* ---- 4. What'll it be? ------------------------------------------------------------------------------------------ */
@@ -309,17 +317,27 @@ export function showWelcome(game) {
   $("welcome-key-ok").addEventListener("click", openMenu);
 
   /* ---- 1. The mode ---------------------------------------------------------------------------------------------------- */
-  $("welcome-single").addEventListener("click", () => {
+  /** Download the game for the chosen mode; false if that did not work (only a reload of the page helps then). */
+  const loadGame = async (pressed) => {
+    $("welcome-error").hidden = true;
+    setLoading(pressed);
+    try {
+      await game.load();
+      return true;
+    } catch {
+      setLoading(null);
+      $("welcome-load-error").hidden = false;
+      return false;
+    }
+  };
+  $("welcome-single").addEventListener("click", async () => {
     mode = "single";
-    openMenu();
+    if (await loadGame("welcome-single")) openMenu();
   });
   $("welcome-multi").addEventListener("click", async () => {
     mode = "multi";
+    if (!(await loadGame("welcome-multi"))) return;
     if (!loadKey()) return openAccount("new");
-    busy = true;
-    $("welcome-error").hidden = true;
-    $("welcome-multi").classList.add("is-busy");
-    $("welcome-single").disabled = $("welcome-multi").disabled = true;
     try {
       account = await game.login({}); // this browser's account
       openMenu();

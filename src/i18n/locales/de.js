@@ -110,6 +110,7 @@ export default {
   "room.gameStart": "Das Spiel beginnt: {name} stößt zuerst",
   "welcome.single": "Einzelspieler",
   "welcome.multi": "Mehrspieler",
+  "welcome.loading": "Laden",
   "welcome.multiFailed": "Der Raum konnte nicht eingerichtet werden (keine Verbindung?). Versuche es noch einmal oder spiele allein.",
   "settings.buyMoney": "Spielgeld kaufen",
   "settings.changeProfile": "Name oder Gesicht ändern",
@@ -174,5 +175,5 @@ export default {
   "piano.leave": "Klavier verlassen",
   "help.coinbox": "Mehrspieler: An der Münzbox am Tisch (F oder der Knopf) mitspielen oder wetten.",
   "help.rerack": "N: neu aufbauen.",
-  "boot.failed": "Start fehlgeschlagen – Konsole prüfen",
+  "boot.failed": "Laden fehlgeschlagen. Bitte die Seite neu laden.",
 };

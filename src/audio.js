@@ -20,10 +20,22 @@ let master = null;
 let unlocked = false;
 const unlockListeners = new Set();
 
+/** The radio's first player, made inside that click: the radio itself is downloaded later, and Safari is strict about who may play. */
+let primed = null;
+
+/** The player made in the click, once; null afterwards. */
+export function takePrimedElement() {
+  const element = primed;
+  primed = null;
+  return element;
+}
+
 /** Call from the click on the start screen's button. */
 export function unlockAudio() {
   unlocked = true;
   getAudioContext(); // created and woken up inside the gesture
+  primed = new Audio();
+  primed.load(); // no source yet: nothing is downloaded
   unlockListeners.forEach((fn) => fn());
   unlockListeners.clear();
 }
