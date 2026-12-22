@@ -2375,7 +2375,7 @@ function onMultiplayerGame(e) {
     radio.setToggleHandler(null); // the radio is his own again
     chatBox.setEnabled(false);
     matchMode = "single";
-    document.getElementById("btn-camera").hidden = false;
+    document.body.classList.remove("is-spectator");
     mpGame.running = false;
     mpGame.myTurn = false;
     mpWantCamera = null;
@@ -2641,7 +2641,7 @@ function applySeats(taken, mySide) {
   const satDown = mySideNow === null && mySide !== null;
   mySideNow = mySide;
   if (!mpMode) return;
-  document.getElementById("btn-camera").hidden = !canPlay(); // only players switch to the cue
+  document.body.classList.toggle("is-spectator", !canPlay()); // (without a seat the interface of the game is away)
   if (!canPlay()) {
     if (camMode === "cue") setCamMode("free");
     confineFreeCamera(); // (who got up next to the table steps back)

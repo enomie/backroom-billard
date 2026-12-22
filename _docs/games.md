@@ -1,6 +1,6 @@
 # Mehrere Spiele im Backroom (Plan)
 
-> **Status: Plan, nicht umgesetzt.** Heute gibt es nur Billard, und sein Interface ist mit dem des Raums vermischt.
+> **Status: Plan; umgesetzt ist nur Schritt 1.** Heute gibt es nur Billard.
 
 ## Ziel
 
@@ -32,7 +32,7 @@ Gemeinsam bleiben Konto, Geld, Einsatz und Tischwette, Trinken, Rauchen und Chat
 
 ## Schritte
 
-1. **Interface trennen:** die Billard-Teile in `index.html` und `style.css` in einem Block zusammenfassen und nur zeigen, wenn man am Tisch sitzt. Sichtbare Folge: Zuschauer sehen kein Shoot, keine Kraft und keinen Billard-Status mehr.
+1. **Interface trennen (umgesetzt):** Die Billard-Teile tragen in `index.html` `data-game="billiard"`; ohne Platz hat `body` die Klasse `is-spectator` und sie sind weg (`applySeats` in `billard.js`). Zuschauer sehen kein Shoot, keine Kraft, keinen Status und kein Re-rack mehr.
 2. **Billard als Spiel-Modul:** Bedienung und Tasten aus `billard.js` hinter `enter()` / `leave()` legen; der Raum fragt nicht mehr direkt nach Billard.
 3. **Erst mit dem zweiten Spiel:** Datenbank je Spiel (`game`, `stake`, `bid`, Plätze gibt es heute nur einmal) und eine Stelle zum Anmelden je Spiel. Vorher wäre es Raten.
 
