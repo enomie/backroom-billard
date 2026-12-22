@@ -2,7 +2,7 @@
  * The stake window (two at the table, before every game) and the table bet (spectators). Both are one panel:
  * - Players: each sets his own offer with −100 −10 +10 +100, live for the other one; the stake is the smaller of the two
  *   offers; the game begins when both press Ready (the database does that). Changing the stake takes the Ready back.
- * - Spectators: the "Table bet" button opens the same panel with their bid and the list of all bids; the highest bid
+ * - Spectators: the coin box opens the same panel with their bid and the list of all bids; the highest bid
  *   challenges the winner of the last game. See _docs/multiplayer.md.
  */
 import { t } from "./i18n/index.js";
@@ -22,7 +22,6 @@ export function createStakeWindow(actions) {
   const steps = document.getElementById("stake-steps");
   const main = document.getElementById("stake-main");
   const close = document.getElementById("stake-close");
-  const betButton = document.getElementById("bet-open");
 
   let table = { staking: false, offers: [null, null], stake: 0, bids: [] };
   let me = { seat: 0, balance: 0, players: [{ name: "" }, { name: "" }] }; // seat 0: spectator
@@ -70,12 +69,6 @@ export function createStakeWindow(actions) {
     betOpen = false;
     render();
   });
-  betButton.addEventListener("click", () => {
-    betOpen = true;
-    draft = myBid()?.amount ?? range().lo;
-    render();
-  });
-
   const row = (who, value, mark) => {
     const el = document.createElement("div");
     el.className = "stake__row";
@@ -97,8 +90,6 @@ export function createStakeWindow(actions) {
 
   function render() {
     if (players()) betOpen = false; // (he got a seat: the bet is done)
-    // the button of the spectators: next to the match panel, when two sit at the table
-    betButton.hidden = players() || !(me.players[0].name && me.players[1].name);
     const show = (players() && table.staking && !blocked) || betting();
     panel.hidden = !show;
     if (!show) return;
@@ -141,6 +132,12 @@ export function createStakeWindow(actions) {
     /** The game-over panel is up: the window waits behind it. */
     setBlocked(value) {
       blocked = value;
+      render();
+    },
+    /** A spectator at the coin box places (or changes) his bet. */
+    openBet() {
+      betOpen = true;
+      draft = myBid()?.amount ?? range().lo;
       render();
     },
     /** The window is in the way of the game (a player's stake window is open). */

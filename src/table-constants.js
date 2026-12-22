@@ -67,12 +67,16 @@ export const LEG_CUP_GAP = 0.02;
 export const LEG_RADIUS_TOP = 0.075;
 export const LEG_RADIUS_BOTTOM = 0.055;
 
+/** Half the outer size of the table (to the outer edge of the wooden frame): across (x) and along (z). */
+export const TABLE_OUTER_X = PLAY_W / 2 + CUSHION_PROFILE_WIDTH + RAIL_WOOD_DEPTH;
+export const TABLE_OUTER_Z = PLAY_L / 2 + CUSHION_PROFILE_WIDTH + RAIL_WOOD_DEPTH;
+
 /** Apron boards around the table (hide the pocket cups): thickness and height; top edge = bottom of the wooden frame. */
 export const SKIRT_THICKNESS = 0.02;
 export const SKIRT_HEIGHT = 0.4;
 
 /**
- * Coin box (only looks, no function yet): a small metal box on the apron of the long side facing the radio, in the middle
+ * Coin box (the sign-up for the table in multiplayer): a small metal box on the apron of the long side facing the radio, in the middle
  * (z = 0, below the side pocket). Size, how far its top is below the frame, and the red push button on its face.
  */
 export const COIN_BOX_WIDTH = 0.24; // along the table (z)

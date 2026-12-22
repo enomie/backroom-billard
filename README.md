@@ -26,7 +26,8 @@ Beim Öffnen steht zuerst ein schlichter Startscreen auf `#1c1c1a`, zentriert: *
 | Zielen und Kamera drehen (auch während die Kugeln rollen) | Maus ziehen: links/rechts schwenken, hoch/runter kippen (11,5°–69° über dem Tisch, der Cue folgt; die Kamera schaut immer auf die weiße Kugel; jeder neue Zug beginnt wieder flach mit 16°); `A` / `D` oder Pfeile links/rechts |
 | Kraft (1 bis 100, in Einerschritten, ohne %-Zeichen) | Mausrad, `W` / `S` oder Pfeil hoch/runter, vertikaler farbiger Slider rechts (auch per Touch) |
 | Stoß | Klick, `E` oder der SHOOT-Button unten in der Mitte |
-| Kamera wechseln (Spieler-Kamera ↔ freie Kamera) | `C` oder der große Knopf „C · Player/Free Camera“ unten links |
+| Kamera wechseln (Spieler-Kamera ↔ freie Kamera; im Mehrspieler nur Spieler) | `C` oder der große Knopf „C · Player/Free Camera“ unten links |
+| Mehrspieler: an der Münzbox mitspielen oder wetten | `F` oder der Knopf links, wenn man als Zuschauer davorsteht |
 | Freie Kamera (nur beobachten, Start: Seitenansicht auf Tisch und Lampen) | Maus **ziehen** (Taste halten und bewegen) schaut um, die Maus wird nicht gefangen (ein Klick auf Radio, Gesicht oder Flügel nimmt die Mausposition), `WASD` bewegen, `Leertaste` hoch, `Shift` runter; am Handy mit einem Finger: seitlich wischen dreht, nach oben näher ran, nach unten weiter weg; nicht unter Tischhöhe, 1 m Abstand zu Wänden und Decke |
 | Trinken: antippen = ein Schluck, halten = Schluck für Schluck (5 pro Getränk) | `R` oder der Knopf „Drink“ unten links |
 | Leeres Glas: Getränkekarte, Klick auf ein Getränk kauft es | Maus oder Touch |

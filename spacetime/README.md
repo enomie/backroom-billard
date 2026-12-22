@@ -21,7 +21,7 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `ranking`, `standing` | die Weltrangliste (die ersten 100 nach Geld) und der Platz jedes angemeldeten Gastes (`refresh_ranking`, höchstens alle 5 s) |
 | `chat` | die letzte Nachricht jedes Gastes (eine Zeile je Gast, kein Verlauf; sie geht mit dem Gast) |
 | `radio` | das Radio des Raums: an oder aus, wer es zuletzt umgeschaltet hat (kein Eintrag: an; leer, wenn alle gegangen sind) |
-| `sitout` | (privat) wer selbst vom Tisch aufgestanden ist |
+| `sitout` | (privat) unbenutzt; bleibt, damit das Veröffentlichen keine Daten löschen muss |
 | `lobby` | (öffentlich) wer angemeldet ist, aber noch nicht im Raum (Wahl an der Bar): Name, Land, Gesicht, Geld; verschwindet mit `join_room` |
 | `account`, `link` | (privat) das Konto je Schlüssel (Geld, Name, Land, Gesicht) und welche Verbindung gerade angemeldet ist |
 | `rate` | (privat) Aufrufe je Gast in der laufenden Sekunde, höchstens 100 |
@@ -32,10 +32,10 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 
 | Reducer | Zweck |
 |---------|-------|
-| `create_account`, `enter`, `join_room` | Konto anlegen (der Browser würfelt den Schlüssel `XXXX-XXXX-XXXX-XXXX-XXXX`, Name, Land und Gesicht werden geprüft, 15.000 $) und mit einem Schlüssel anmelden (`enter`; nur angemeldet, noch nicht im Raum); `join_room` betritt den Raum. Es gibt **einen** Raum für alle, jeder kommt als Zuschauer; eine Verbindung je Konto (ein zweites Gerät loggt das erste aus); die ersten zwei Gäste setzen sich |
+| `create_account`, `enter`, `join_room` | Konto anlegen (der Browser würfelt den Schlüssel `XXXX-XXXX-XXXX-XXXX-XXXX`, Name, Land und Gesicht werden geprüft, 15.000 $) und mit einem Schlüssel anmelden (`enter`; nur angemeldet, noch nicht im Raum); `join_room` betritt den Raum. Es gibt **einen** Raum für alle, jeder kommt als Zuschauer; eine Verbindung je Konto (ein zweites Gerät loggt das erste aus); gesetzt wird nur mit `take_seat` oder einem Gebot |
 | `say`, `clear_say` | die eigene Chat-Nachricht setzen (1 bis 90 Zeichen, keine Steuer- oder Formatzeichen, mindestens 2 s nach der letzten) und löschen |
 | `set_radio` | das Radio für alle im Raum ein- oder ausschalten (höchstens alle 5 s, von wem auch immer) |
-| `leave_table`, `take_seat` | Vom Tisch aufstehen (ein laufendes Spiel ist verloren; wer selbst aufsteht, wird nicht von selbst wieder gesetzt) und sich wieder an einen freien Platz setzen |
+| `leave_table`, `take_seat` | Vom Tisch aufstehen (ein laufendes Spiel ist verloren) und sich an einen freien Platz setzen (Münzbox); niemand wird von selbst gesetzt |
 | `refresh_ranking` | die Weltrangliste und die Plätze neu berechnen (höchstens alle 5 s, wer immer fragt) |
 | `buy` | Getränk oder Packung kaufen: Preis aus dem Modul (`PRICES`), der Server zieht vom Konto ab oder lehnt ab; das Geld zählt nur der Server (`player.money` ist die Anzeige) |
 | `set_kit` | das Getränk oder die Zigaretten haben sich geändert (nur bei einer Änderung) |
@@ -46,13 +46,12 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `set_aim`, `take_shot`, `push_chunk`, `end_shot` | Zielen, Schuss (nur wer dran ist und kein Stoß läuft), Häppchen der Aufnahme, Ende des Stoßes mit Ergebnis |
 | `sit_piano`, `leave_piano`, `play_keys` | Flügel: hinsetzen (nur einer, nicht wer am Tisch dran ist; wer dran kommt, steht auf), aufstehen, gedrückte Tasten senden; ohne Verbindung oder nach 10 s Stille wird der Hocker frei |
 | `set_stake`, `set_ready` | Einsatz-Fenster: das eigene Angebot (gleiche Grenzen wie die Wette); Bereit. Wer sein eigenes Angebot ändert, muss neu „Bereit“ drücken; sinkt der gültige Einsatz, ist Bereit bei beiden zurückgesetzt (steigt er, bleibt es); sind beide bereit, beginnt das Spiel (der Verlierer stößt zuerst) |
-| `leave_table` | vom Tisch aufstehen (im Spiel: verloren) |
 
 Regeln im Modul: Foul oder zu früh versenkte schwarze 8 verliert der Schütze, die schwarze 8 als letzte Kugel gewinnt; wer eine Kugel versenkt (und die weiße nicht), stößt nochmal, sonst der andere; der Einsatz (das kleinere der beiden Angebote, von jedem gezahlt) gehört dem Sieger, der beide Beträge bekommt (die Clients buchen das Geld, das Spiel hält es lokal); der Sieger bleibt, der Verlierer wird Zuschauer, sobald jemand geboten hat (der Höchstbietende, bei Gleichstand der erste, rückt nach), sonst bleiben beide.
 
 ## Aufräumen von selbst
 
-Bleibt der Raum in einem seltsamen Zustand (ein Spiel läuft mit Spielern, die längst weg sind), räumt das Modul auf: Wer **10 Sekunden** nichts von sich hören lässt, verliert (`check_timeouts`); ein Schütze, der seinen Stoß **3 Minuten** lang nicht als beendet meldet, verliert ebenfalls (Grund `slow`); wer am Zug ist und **3 Minuten** lang nicht stößt, verliert auch (Grund `idle`); danach (und bei jedem Lebenszeichen, solange kein Spiel läuft, `seatTheFirstTwo`) werden Gäste, die **weg** sind, aus der Liste genommen (mit ihren Plätzen, Geboten und Zeilen), und freie Plätze gehen an die Gäste, die **wirklich da** sind (in der Reihenfolge des Kommens); wer sitzt, behält seinen Platz. Sitzen zwei, öffnet sich das Einsatz-Fenster (Zustand 2).
+Bleibt der Raum in einem seltsamen Zustand (ein Spiel läuft mit Spielern, die längst weg sind), räumt das Modul auf: Wer **10 Sekunden** nichts von sich hören lässt, verliert (`check_timeouts`); ein Schütze, der seinen Stoß **3 Minuten** lang nicht als beendet meldet, verliert ebenfalls (Grund `slow`); wer am Zug ist und **3 Minuten** lang nicht stößt, verliert auch (Grund `idle`); danach (und bei jedem Lebenszeichen, solange kein Spiel läuft, `tidyTable`) werden Gäste, die **weg** sind, aus der Liste genommen (mit ihren Plätzen, Geboten und Zeilen); wer sitzt, behält seinen Platz. Sitzen zwei, öffnet sich das Einsatz-Fenster (Zustand 2).
 
 ## Prüfen
 

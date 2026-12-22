@@ -162,6 +162,14 @@ export const FREE_CAM_SIDE = 0.8;
 export const FREE_CAM_UP = 0.5;
 export const FREE_CAM_PITCH = -0.35;
 export const FREE_CAM_HEAD_DISTANCE = 0.55;
+/**
+ * Multiplayer: a spectator keeps this distance (m) from the table. Only in front of the coin box (half the width of
+ * that way, along the table) he comes up to COIN_BOX_GAP from the table, and within COIN_BOX_REACH of it he can use it.
+ */
+export const SPECTATOR_TABLE_DISTANCE = 2;
+export const COIN_BOX_WAY = 0.6;
+export const COIN_BOX_GAP = 0.45;
+export const COIN_BOX_REACH = 1.2;
 /** Switching the camera (C) flies to the other view; the flight takes this long (s). */
 export const CAMERA_FLIGHT_SECONDS = 1.1;
 

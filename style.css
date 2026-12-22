@@ -1165,7 +1165,7 @@ html {
   }
 }
 
-/* The stake over the VS of the match panel, and the button of the spectators for the table bet */
+/* The stake over the VS of the match panel */
 .match__stake {
   margin-bottom: 0.15rem;
   font-size: 0.8rem;
@@ -1175,28 +1175,6 @@ html {
 }
 
 .match__stake[hidden],
-.match__bet[hidden] {
-  display: none;
-}
-
-.match__bet {
-  margin-top: 0.4rem;
-  padding: 0.2rem 0.8rem;
-  border: 1px solid rgba(253, 230, 138, 0.55);
-  border-radius: 999px;
-  background: rgba(20, 14, 10, 0.85);
-  font: inherit;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--amber-200);
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.match__bet:hover {
-  background: rgba(60, 40, 20, 0.9);
-}
-
 /* The stake window (two at the table, before each game) and the table bet */
 .stake {
   position: absolute;

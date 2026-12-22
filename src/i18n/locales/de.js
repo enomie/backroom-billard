@@ -86,6 +86,7 @@ export default {
   "stake.waiting": "Warte auf {name} …",
   "stake.close": "Schließen",
   "match.stake": "Einsatz {amount}",
+  "coinbox.join": "Mitspielen",
   "bet.open": "Tischwette",
   "bet.title": "Tischwette",
   "bet.note": "Die höchste Wette fordert den Sieger heraus.",
@@ -116,7 +117,6 @@ export default {
   "ranking.title": "Weltrangliste",
   "ranking.loading": "Lädt …",
   "settings.leaveTable": "Tisch verlassen",
-  "settings.sitTable": "Am Tisch sitzen",
   "settings.leaveAsk": "Den Tisch jetzt verlassen? Du verlierst das Spiel und deinen Einsatz.",
   "settings.leaveYes": "Verlassen",
   "settings.leaveNo": "Bleiben",
@@ -172,6 +172,7 @@ export default {
   "piano.play": "Klavier spielen",
   "piano.taken": "Klavier besetzt ({name})",
   "piano.leave": "Klavier verlassen",
+  "help.coinbox": "Mehrspieler: An der Münzbox am Tisch (F oder der Knopf) mitspielen oder wetten.",
   "help.rerack": "N: neu aufbauen.",
   "boot.failed": "Start fehlgeschlagen – Konsole prüfen",
 };

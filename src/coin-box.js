@@ -1,14 +1,12 @@
 /**
- * The coin box on the table (only looks, no function yet): a worn metal box on the apron of the long side facing the radio,
+ * The coin box on the table (the sign-up for the table in multiplayer, see billard.js): a worn metal box on the apron of the long side facing the radio,
  * in the middle, with a coin slot and a round red push button that glows a little. See _docs/table.md.
  */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
-  PLAY_W,
   TABLE_H,
-  CUSHION_PROFILE_WIDTH,
-  RAIL_WOOD_DEPTH,
+  TABLE_OUTER_X,
   COIN_BOX_WIDTH,
   COIN_BOX_HEIGHT,
   COIN_BOX_DEPTH,
@@ -73,9 +71,8 @@ export function createCoinBox(scene) {
   }
 
   // on the outer face of the apron (flush with the frame's outer edge), in the middle of the long side
-  const outerX = PLAY_W / 2 + CUSHION_PROFILE_WIDTH + RAIL_WOOD_DEPTH;
   group.rotation.y = (RADIO_WALL_SIDE * Math.PI) / 2; // local +z → the radio's side
-  group.position.set(RADIO_WALL_SIDE * outerX, TABLE_H - COIN_BOX_TOP_GAP - COIN_BOX_HEIGHT / 2, 0);
+  group.position.set(RADIO_WALL_SIDE * TABLE_OUTER_X, TABLE_H - COIN_BOX_TOP_GAP - COIN_BOX_HEIGHT / 2, 0);
   scene.add(group);
   return group;
 }

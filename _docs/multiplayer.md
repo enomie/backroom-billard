@@ -55,15 +55,15 @@ Es gibt **einen** Raum für alle Besucher und **einen** Tisch. **Jeder kommt zue
 
 1. **Der erste Besucher** im Multiplayer ist allein. Auf dem Bildschirm steht **„Waiting for another player“** (de: „Warte auf einen weiteren Spieler“). Wer allein spielen will, wählt auf dem Welcome-Screen **Singleplayer**; im Multiplayer wartet man auf jemanden.
 2. **Kommt ein Besucher dazu,** sieht der erste die Meldung **„Anna joined“** (de: „Anna ist beigetreten“), und beim Gehen „… left“. Die Meldung erscheint bei jedem Beitritt, auch wenn schon andere da sind.
-3. **Sind genau zwei online,** spielen die beiden: **kein Ablehnen, keine Anfrage**, das Spiel beginnt von selbst; wer zuerst da war, stößt zuerst. Eine Tischwette gibt es dabei nicht.
-4. **Der dritte und jeder weitere Besucher** ist **Zuschauer**: Er kann **bieten** (Tischwette, −100 −10 +10 +100, mindestens 100). Nach einem Spiel bleibt der Sieger am Tisch, und der **Höchstbietende** wird sein Herausforderer (automatisch, ohne Anfrage); der Sieger kann jederzeit aufhören (siehe „Entschieden“).
+3. **Niemand wird von selbst gesetzt:** Wer spielen will, meldet sich an der **Münzbox** an (siehe unten). Sitzen zwei, öffnet sich das Einsatz-Fenster.
+4. **Sind beide Plätze besetzt,** kann ein Zuschauer an der Box **bieten** (Tischwette, −100 −10 +10 +100, mindestens 100). Nach einem Spiel bleibt der Sieger am Tisch, und der **Höchstbietende** wird sein Herausforderer (automatisch, ohne Anfrage); der Sieger kann jederzeit aufhören (siehe „Entschieden“).
 5. **Sachen der Zuschauer:** Ein Zuschauer hat **keine Sachen am Tisch**. Sein Glas, seine Zigarette und sein Feuerzeug **sieht man nur, solange er trinkt, raucht oder anzündet** (sie erscheinen in der Hand und lösen sich danach auf).
 6. **Satz am Tisch** (Getränk, Zigaretten, Feuerzeug, Aschenbecher): gehört zu einem Platz und steht nur da, **solange der Platz besetzt ist**.
 
-**Umgesetzt** (`room-notices.js`, `multiplayer.js`, `applySeats` in `billard.js`): die Meldungen („Waiting for another player“ solange man allein ist, „… joined“ / „… left“ und „Das Spiel beginnt: … stößt zuerst“ als kurze Meldungen für 5 s, mehrere untereinander; Texte `room.*`, Deutsch und Englisch) und der **Satz am Tisch**: Es sitzen die ersten **zwei anwesenden Gäste** (in der Reihenfolge des Beitretens, **die Datenbank vergibt die Plätze**: Platz 1 auf der +z-Seite, Platz 2 auf der −z-Seite; nur solange kein Spiel läuft). Ein Satz steht nur an einem besetzten Platz, die Tasten R und T benutzen immer den eigenen Satz. Im Singleplayer steht der eine Satz auf der +z-Seite. Der Satz des zweiten Gastes zeigt noch ein **zufälliges** Getränk und eine zufällige Packung (seine Wahl wird noch nicht übertragen). Ein Zuschauer (ab dem dritten Gast) nutzt vorerst die Sätze des Tisches, bis seine Sachen „nur in der Hand“ gebaut sind.
+**Umgesetzt** (`room-notices.js`, `multiplayer.js`, `applySeats` in `billard.js`): die Meldungen („Waiting for another player“ solange man allein ist, „… joined“ / „… left“ und „Das Spiel beginnt: … stößt zuerst“ als kurze Meldungen für 5 s, mehrere untereinander; Texte `room.*`, Deutsch und Englisch) und der **Satz am Tisch**: **Die Datenbank vergibt die Plätze** an die, die sich anmelden (Platz 1 auf der +z-Seite, Platz 2 auf der −z-Seite; nur solange kein Spiel läuft). Ein Satz steht nur an einem besetzten Platz, die Tasten R und T benutzen immer den eigenen Satz. Im Singleplayer steht der eine Satz auf der +z-Seite. Der Satz des zweiten Gastes zeigt noch ein **zufälliges** Getränk und eine zufällige Packung (seine Wahl wird noch nicht übertragen). Die Sachen eines Zuschauers sind nur in seiner Hand.
 
-**Das Spiel startet von selbst,** sobald zwei Gäste sitzen (`seatTheFirstTwo` im Modul): Der Zustand in `game` wird „läuft“, der erste stößt zuerst, bei **beiden** erscheint „Das Spiel beginnt: Anna stößt zuerst“ und es wird **neu aufgebaut**. **Wer dran ist (umgesetzt):**
-- **Wer dran ist, schaut durch seinen Cue** (die Kamera wechselt von selbst in die Spielerkamera) und darf stoßen. **Der andere ist in der freien Kamera** und schaut zu: Er kann nicht stoßen, nicht in die Spielerkamera wechseln und auch den Tisch nicht neu aufbauen (`N`, Re-rack). Zuschauer (ab dem dritten Gast) sind immer in der freien Kamera.
+**Das Spiel startet von selbst,** sobald zwei Gäste sitzen und beide im Einsatz-Fenster bereit sind: Der Zustand in `game` wird „läuft“, der erste stößt zuerst, bei **beiden** erscheint „Das Spiel beginnt: Anna stößt zuerst“ und es wird **neu aufgebaut**. **Wer dran ist (umgesetzt):**
+- **Wer dran ist, schaut durch seinen Cue** (die Kamera wechselt von selbst in die Spielerkamera) und darf stoßen. **Der andere ist in der freien Kamera** und schaut zu: Er kann nicht stoßen, nicht in die Spielerkamera wechseln und auch den Tisch nicht neu aufbauen (`N`, Re-rack). Zuschauer sind immer in der freien Kamera.
 - Beginnt ein Stoß, sagt das Spiel es der Datenbank (`take_shot`). Liegen die Kugeln still (die weiße ist wieder aufgelegt), meldet der Schütze das Ergebnis (`end_shot`): welche Kugeln versenkt wurden, ob ein Foul war, ob die weiße weg war, und wo alle Kugeln liegen. **Die Datenbank wendet die Regeln an** (Foul, schwarze 8, wer dran ist) und sagt, wer als Nächstes stößt; bei allen folgt die Kamera, und in der Anzeige oben bekommt der, der dran ist, einen **abgerundeten Rahmen** (keine Meldung).
 - **Die anderen sehen das Zielen und den Stoß (umgesetzt, `src/shot-replay.js`):**
   - **Der Kopf:** Der Kopf (das Gesicht) eines Gastes hängt **dort, wo seine Kamera ist**: in der freien Kamera dort, in der Spielerkamera **hinter dem Cue** (der Kopf des Schützen beim Zielen).
@@ -76,26 +76,21 @@ Es gibt **einen** Raum für alle Besucher und **einen** Tisch. **Jeder kommt zue
   - **Ton (umgesetzt):** Die Töne des Stoßes werden im selben Strom mitgeschickt und beim Abspielen zur richtigen Zeit gespielt, an den Stellen, wo sie entstanden: Zurückziehen und Vorschnalzen des Cues, das „Tock“ der Spitze, Klacken der Kugeln, Banden, Rand und Boden der Löcher. Das Rollgeräusch wird beim Abspielen aus der Bewegung der Kugeln berechnet (nicht mitgeschickt). Ein Ton ist ein kleiner Eintrag (8 Zahlen: Zeit, Art, Stärke, Ort, Kugel).
 - **Spielende:** Entscheidet die Datenbank (Foul, schwarze 8, 10 Sekunden ohne Antwort, aufgestanden), erscheint bei allen „SPIEL VORBEI“ beziehungsweise GAME LOST / YOU WIN mit dem Grund und den Namen. Fehlt ein Spieler im laufenden Spiel länger als 10 Sekunden, hat er verloren (`check_timeouts`, das Spiel ruft es alle 2 s).
 - **Nochmal (umgesetzt):** Nach dem Spielende steht auf dem Bildschirm der Knopf **Nochmal** (de) / **Play again** (en), nur für die zwei Spieler. Er schließt die Spielende-Meldung, dahinter steht das **Einsatz-Fenster** (siehe unten); die nächste Runde beginnt, wenn beide dort **Bereit** drücken (neu aufgebaut, **der Verlierer stößt zuerst**). Nach einem Foul oder der schwarzen 8 bleiben **beide sitzen**, wenn kein Zuschauer geboten hat. Hat der Verlierer den Tisch verlassen oder war zehn Sekunden stumm, gibt es den Knopf nicht (er verliert seinen Platz; kommt jemand Neues, öffnet sich mit ihm das Einsatz-Fenster von selbst). Ein Zuschauer oder ein Spieler, dessen Partner weg ist (oder der allein im Raum ist), bekommt statt „Nochmal“ den Re-rack-Knopf und kann allein üben, bis jemand kommt (das Rack wird beim Spielende **sofort neu aufgebaut**; die Meldung steht darüber). Geht der andere **außerhalb eines laufenden Spiels** (im Einsatz-Fenster oder bei der Spielende-Meldung), baut sich das Rack ebenfalls **sofort neu auf**, und der Verbliebene übt allein, bis jemand kommt.
-- **Noch nicht gebaut:** die Tischwette (ab drei Online).
-
-Dafür fehlen im Modul noch Aktionen wie `sit_down` (Platz nehmen) und `stand_up` (aufstehen) und die Anzeige im Spiel (Knöpfe, Liste, Hinweis).
 
 Meldungen gibt es nur über das, was **nach** dem eigenen Beitritt geschieht: Wer schon vor dir da war, löst keine „joined“-Meldung aus, und das Ende eines Spiels, das du nie gesehen hast (Reste, die beim Aufräumen enden), wird einem Zuschauer nicht gemeldet (nur den zwei Spielern und Zuschauern, die einen Stoß gesehen haben).
 
-## Geplant (nicht umgesetzt): Anmelden an der Münzbox
+## Anmelden an der Münzbox (umgesetzt)
 
-> Beschlossenes Konzept, noch nicht gebaut. Gilt **nur im Mehrspieler**; das Einzelspiel bleibt, wie es ist. Wird es gebaut, ersetzt es das automatische Hinsetzen der ersten zwei Gäste und den Knopf **Tischwette** unter der Anzeige.
+Nur im Mehrspieler; das Einzelspiel hat keine Zuschauer.
 
-1. **Betreten:** Jeder kommt als **Zuschauer** in den Raum, niemand wird automatisch an den Tisch gesetzt.
-2. **Abstand:** Zuschauer halten rundherum **2 m** Abstand zur Tischkante. Nur **vor der Münzbox** (Radio-Seite) gibt es einen Zugang ganz heran.
-3. **Box:** Wer nah genug steht, bekommt einen Hinweis mit Knopf (Taste `F`, wie beim Klavier). Die Box ist der **einzige Ort** zum Anmelden und Bieten.
-4. **Platz frei:** „Mitspielen“ gibt einen Platz und den Satz am Tisch.
-5. **Allein am Tisch:** Der Platz bleibt, solange man im Raum ist. Man darf allein üben und jederzeit aufstehen.
+1. **Betreten:** Jeder kommt als **Zuschauer** in den Raum: freie Kamera, kein Cue, kein Kamera-Knopf, kein Re-rack.
+2. **Abstand:** Zuschauer halten **2 m** Abstand zum Tisch (`SPECTATOR_TABLE_DISTANCE`). Nur **vor der Münzbox** (Radio-Seite) führt ein Weg heran (`COIN_BOX_WAY`, `COIN_BOX_GAP`).
+3. **Box:** Wer nah genug steht (`COIN_BOX_REACH`), sieht links den Knopf (Taste `F`). Die Box ist der **einzige Ort** zum Anmelden und Bieten.
+4. **Platz frei:** „Mitspielen“ (`take_seat`) gibt einen Platz und den Satz am Tisch; die Kamera geht an den Cue.
+5. **Allein am Tisch:** Der Platz bleibt, solange man im Raum ist. Man darf allein üben und im Einstellungs-Panel aufstehen.
 6. **Gegner kommt:** Er meldet sich an der Box an, dann öffnet sich das Einsatz-Fenster.
-7. **Beide Plätze besetzt:** An der Box gibt man die **Tischwette** ab.
+7. **Beide Plätze besetzt:** Der Knopf an der Box heißt **Tischwette** und öffnet das Gebots-Fenster.
 8. **Nach dem Spiel:** Liegt ein Gebot vor, bleibt der Sieger und der Höchstbietende rückt nach; ohne Gebot bleiben beide sitzen.
-
-Zu bauen: kein automatisches Hinsetzen mehr im Modul (danach neu veröffentlichen); Nähe-Erkennung an der Box mit Hinweis und Fenster (Texte in allen Sprachen); der 2-m-Abstand mit dem Zugang an der Box.
 
 ## Gesicht als Kugel im Raum (als Vorschau umgesetzt)
 
@@ -160,8 +155,8 @@ Getränk, Zigaretten, Zustandsbalken und Geld gehören dem jeweiligen Spieler (s
   - Jeder stellt **seinen eigenen Betrag** mit **−100 −10 +10 +100** ein: **mindestens 100, höchstens sein Geld**. Hat jemand weniger als 100, darf er **alles, was er hat**, einsetzen.
   - **Der gültige Einsatz ist der kleinere der beiden Beträge.** Wer erhöht, wartet, ob der andere mitzieht.
   - **Ready:** Wer sein **eigenes** Angebot ändert, muss neu „Bereit“ drücken. Das Ready des anderen **bleibt**, wenn der gültige Einsatz **steigt** (er ist durch sein eigenes Angebot gedeckelt, so kann er **mitziehen**: Anna setzt 500 und ist bereit, Ben zieht auf 500 nach und drückt Bereit, es geht los). Es wird bei **beiden** zurückgesetzt, wenn der gültige Einsatz **sinkt** (das hat der andere so nicht gesehen). **Los geht es, wenn beide Ready gedrückt haben**; dann wird der Einsatz bei beiden abgezogen (Treuhand), und der **Sieger bekommt beide Beträge**.
-- **Tischwette (Zuschauer, ab dem dritten Gast):**
-  - **Umgesetzt** (`place_bid` / `withdraw_bid`, Knopf unter der Anzeige). Zuschauer haben einen Knopf **Tischwette** mit demselben +/−-Fenster (Mindestgebot 100, höchstens ihr Geld, bei weniger als 100 alles). Man kann **jederzeit** bieten, auch während ein Spiel läuft.
+- **Tischwette (Zuschauer, wenn beide Plätze besetzt sind):**
+  - **Umgesetzt** (`place_bid` / `withdraw_bid`, Knopf an der Münzbox). Zuschauer öffnen dort die **Tischwette** mit demselben +/−-Fenster (Mindestgebot 100, höchstens ihr Geld, bei weniger als 100 alles). Man kann **jederzeit** bieten, auch während ein Spiel läuft.
   - **Wer am meisten bietet, fordert den Sieger der letzten Runde**; bei gleich hohen Geboten gewinnt, wer zuerst geboten hat. Dann öffnet sich das Einsatz-Fenster für beide mit dem Gebot als Vorschlag; es gilt die Regel oben (kleinerer Betrag, beide Ready).
   - **Der Sieger der letzten Runde bleibt immer am Tisch,** der Verlierer wird Zuschauer, **sobald ein Gebot vorliegt** (ohne Gebot bleiben beide sitzen). Er kann aber freiwillig aufhören oder sich ausloggen.
   - **Gebote der anderen Zuschauer** bleiben für die nächste Runde stehen. Ein Gebot kann jederzeit **zurückgezogen** werden (das Geld ist sofort frei), solange der Bieter nicht Herausforderer des laufenden Spiels ist.
@@ -181,9 +176,9 @@ Am Flügel sitzt **immer nur einer**; was er spielt, hören und sehen alle.
 - **Hocker belegt:** Jeder sieht, wer sitzt (der Knopf zeigt „Klavier besetzt (Anna)“); eine Zeitgrenze für Stille gibt es nicht (nur die 10 Sekunden ohne Verbindung). Mit der Maus oder der Tastatur spielt im Mehrspieler nur, wer sitzt.
 - **Lautstärke:** dieselbe Kurve wie beim Radio (voll bis 2,5 m, danach leiser).
 
-## Tisch verlassen und wieder setzen (umgesetzt)
+## Tisch verlassen (umgesetzt)
 
-Im **Einstellungs-Panel** (nur Mehrspieler) steht, wer am Tisch sitzt, der Knopf **Tisch verlassen** (`leave_table`): Läuft ein Spiel, kommt erst eine Frage („Du verlierst das Spiel und deinen Einsatz“), und der andere gewinnt beide Einsätze (Grund `left`); sonst wird der Platz sofort frei, ein wartender Bieter rückt nach, und der Verbliebene bekommt ein frisches Rack zum Üben. Wer **selbst aufgestanden ist**, wird nicht von selbst wieder gesetzt (private Tabelle `sitout`); er setzt sich mit dem Knopf **Am Tisch sitzen** (`take_seat`, erscheint, solange ein Platz frei ist und kein Spiel läuft) oder mit einer Tischwette zurück.
+Im **Einstellungs-Panel** (nur Mehrspieler) steht, wer am Tisch sitzt, der Knopf **Tisch verlassen** (`leave_table`): Läuft ein Spiel, kommt erst eine Frage („Du verlierst das Spiel und deinen Einsatz“), und der andere gewinnt beide Einsätze (Grund `left`); sonst wird der Platz sofort frei, ein wartender Bieter rückt nach, und der Verbliebene bekommt ein frisches Rack zum Üben. Wieder setzen geht an der Münzbox (siehe oben).
 
 ## Aufräumliste (abdichten)
 
@@ -191,11 +186,11 @@ Beim Durchgehen des Moduls und des Clients gefunden; **offen** ist nur noch Punk
 
 **A. Geister im Raum (wahrscheinlichste Ursache für „andere online, obwohl keiner da ist“) – behoben, siehe unten**
 1. *(behoben)* Ein **Zuschauer, der still geworden ist**, wird nie entfernt: `check_timeouts` prüft nur Gäste mit Platz. Nach einem Neuveröffentlichen des Moduls oder einem Absturz bleiben so Zeilen mit `connected = true` und altem `lastSeen` stehen. Sie zählen als „andere im Raum“, nehmen freie Plätze nach Beitrittsreihenfolge (der Neue wird Zuschauer) und lösen Beitritts- und Austrittsmeldungen aus.
-2. *(behoben)* Das Aufräumen (`seatTheFirstTwo`) entfernt nur Gäste mit `connected = false`. **Vorschlag:** jeder Gast, der länger als 10 Sekunden nichts von sich hören ließ, gilt als weg (in `seatTheFirstTwo` und `check_timeouts`, für alle, nicht nur für Spieler).
+2. *(behoben)* Das Aufräumen (`tidyTable`, damals `tidyTable`) entfernt nur Gäste mit `connected = false`. **Vorschlag:** jeder Gast, der länger als 10 Sekunden nichts von sich hören ließ, gilt als weg (in `tidyTable` und `check_timeouts`, für alle, nicht nur für Spieler).
 3. *(behoben)* Beim Beitritt mit **derselben Identität** (Token im Browser) kommt man mit altem Platz und altem Spielzustand zurück; ein laufendes Spiel mit einem Geist als Gegner dauert bis zu 10 Sekunden, dann folgen Meldungen („hat nicht geantwortet“) und das Spielende. Beim Beitritt sollte ein Geist **sofort** erkannt und entfernt werden.
 4. Nach einem Neuveröffentlichen mit alten Zeilen: einmal `--delete-data` (siehe `spacetime/README.md`).
 
-*Umsetzung von A (`sweep` im Modul):* Ein Gast gilt als **weg**, wenn die Verbindung zu ist oder er **10 Sekunden** nichts von sich hören ließ (`isGone`); das gilt für Zuschauer und Spieler. `sweep` läuft bei **jedem Beitritt** und alle 2 s von den Clients (`check_timeouts`): weggegangene Zuschauer werden entfernt (mit allen Zeilen: Gebot, Angebot, Kit, Kopf, Flügel-Hocker), ein stiller Spieler im laufenden Spiel verliert, sonst räumt `seatTheFirstTwo` auf und füllt freie Plätze. Hat der Server einen Gast entfernt (Pause, gedrosselter Tab), meldet sich der Client von selbst neu an.
+*Umsetzung von A (`sweep` im Modul):* Ein Gast gilt als **weg**, wenn die Verbindung zu ist oder er **10 Sekunden** nichts von sich hören ließ (`isGone`); das gilt für Zuschauer und Spieler. `sweep` läuft bei **jedem Beitritt** und alle 2 s von den Clients (`check_timeouts`): weggegangene Zuschauer werden entfernt (mit allen Zeilen: Gebot, Angebot, Kit, Kopf, Flügel-Hocker), ein stiller Spieler im laufenden Spiel verliert, sonst räumt `tidyTable` auf und füllt freie Plätze. Hat der Server einen Gast entfernt (Pause, gedrosselter Tab), meldet sich der Client von selbst neu an.
 
 **B. Eingaben prüfen (die Datenbank vertraut dem Browser) – behoben, siehe unten**
 5. *(behoben)* `push_chunk`: keine Größengrenze (eine riesige Zeile füllt die Datenbank); Grenze je Häppchen und je Stoß setzen.

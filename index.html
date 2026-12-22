@@ -234,7 +234,6 @@
           <div id="match-balls-2" class="match__side match__second"></div>
         </div>
         <div id="pocketed-balls" class="pocketed-balls" data-i18n-aria-label="pocketed.aria" aria-label="Pocketed balls"></div>
-        <button id="bet-open" type="button" class="match__bet" data-i18n="bet.open" hidden>Table bet</button>
       </div>
 
       <!-- Condition: two bars, calm in the middle (the keys R and T that move the markers: buttons at the bottom) -->
@@ -278,6 +277,14 @@
         <button id="btn-piano" type="button" class="btn-key">
           <span id="piano-cap" class="btn-key__cap" aria-hidden="true">F</span>
           <span id="piano-label" class="btn-key__label" data-i18n="piano.play">Play piano</span>
+        </button>
+      </div>
+
+      <!-- Coin box: appears for a spectator in front of it (free camera): join or bet -->
+      <div id="coinbox-dock" class="edge-dock edge-dock--piano interactive" hidden>
+        <button id="btn-coinbox" type="button" class="btn-key">
+          <span class="btn-key__cap" aria-hidden="true">F</span>
+          <span id="coinbox-label" class="btn-key__label" data-i18n="coinbox.join">Join the table</span>
         </button>
       </div>
 
@@ -325,10 +332,9 @@
             <button id="settings-ranking" type="button" class="welcome__link" data-i18n="ranking.title">World ranking</button>
             <p id="settings-soon" class="settings__soon" data-i18n="settings.soon" hidden>Coming later.</p>
           </div>
-          <!-- Multiplayer: get up from the table, or sit down again -->
+          <!-- Multiplayer: get up from the table (sitting down: the coin box on the table) -->
           <div id="settings-table" class="settings__account" hidden>
             <button id="settings-leave" type="button" class="welcome__link" data-i18n="settings.leaveTable">Leave table</button>
-            <button id="settings-sit" type="button" class="welcome__link" data-i18n="settings.sitTable" hidden>Sit at the table</button>
             <span id="settings-leave-ask" class="settings__ask" hidden>
               <span data-i18n="settings.leaveAsk">Leave the table now? You lose the game and your stake.</span>
               <button id="settings-leave-yes" type="button" class="welcome__link welcome__link--danger" data-i18n="settings.leaveYes">Leave</button>
@@ -387,6 +393,7 @@
             <li data-i18n="help.camera">C: switch between the player camera and the free camera.</li>
             <li data-i18n="help.free">Free camera: W A S D (or the arrow keys) move, Space up, Shift down, drag the mouse to look around.</li>
             <li data-i18n="help.piano">Piano (free camera, close to it: F sits you down, Esc gets you up): the keys play it.</li>
+            <li data-i18n="help.coinbox">Multiplayer: go to the coin box on the table (F or the button) to join or to bet.</li>
             <li data-i18n="help.rerack">N: new rack.</li>
           </ul>
         </div>

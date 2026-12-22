@@ -10,6 +10,8 @@ import {
   CUSHION_PROFILE_WIDTH,
   RAIL_WOOD_DEPTH,
   FELT_BED_DEPTH,
+  TABLE_OUTER_X,
+  TABLE_OUTER_Z,
 } from "./table-constants.js";
 import { createPocketSpecs } from "./pocket-spec.js";
 import { createPhysicsWorld } from "./physics-world.js";
@@ -48,6 +50,7 @@ import { createDrinkMenu } from "./drink-menu.js";
 import { createWallLamps } from "./wall-lamps.js";
 import { createRadio } from "./radio.js";
 import { createCoinBox } from "./coin-box.js";
+import { RADIO_WALL_SIDE } from "./radio-constants.js";
 import { createBar } from "./bar.js";
 import { createBarLamps } from "./bar-lamps.js";
 import { createBackbar } from "./backbar.js";
@@ -105,6 +108,10 @@ import {
   FREE_CAM_UP,
   FREE_CAM_PITCH,
   FREE_CAM_HEAD_DISTANCE,
+  SPECTATOR_TABLE_DISTANCE,
+  COIN_BOX_WAY,
+  COIN_BOX_GAP,
+  COIN_BOX_REACH,
   FP_CAM_DISTANCE,
   FP_CAM_MIN_ELEVATION,
   FP_CAM_MAX_ELEVATION,
@@ -631,7 +638,7 @@ function poseCue(gap, relax = cueRelax, view = camera) {
 }
 
 function fireCueStrike() {
-  if (gameState !== "playing" || camMode !== "cue") return; // the free camera only observes
+  if (gameState !== "playing" || camMode !== "cue" || !canPlay()) return; // the free camera only observes
   if (mpGame.running && !mpGame.myTurn) return; // the other one is up
   if (stakeWindow.open) return; // the stake is being set
   if (shotInProgress) return; // wait until the table is still
@@ -1131,6 +1138,10 @@ function setupControls() {
   window.addEventListener("keydown", (e) => {
     if (settings.isOpen() || isStartScreenOpen()) return; // the settings or the start screen are up: the game keys do nothing
     heldKeys.add(e.code);
+    if (e.code === "KeyF" && !e.repeat && nearCoinBox()) {
+      useCoinBox();
+      return;
+    }
     if (e.code === "KeyC" && !e.repeat) {
       toggleCamera();
       return;
@@ -1149,7 +1160,7 @@ function setupControls() {
       return;
     }
     if (e.code === "KeyN" && !e.repeat) {
-      if (!mpGame.running) setupBalls(); // N = new rack (R is for drinking); in a multiplayer game the database starts the racks
+      if (!mpGame.running && canPlay()) setupBalls(); // N = new rack (R is for drinking); in a multiplayer game the database starts the racks
       return;
     }
     if (camMode !== "cue") {
@@ -1235,6 +1246,7 @@ function setupControls() {
 
   // Header Buttons
   document.getElementById("btn-camera").addEventListener("click", toggleCamera);
+  document.getElementById("btn-coinbox").addEventListener("click", useCoinBox);
 
   // Drink button: pressing and holding it is the same as holding R
   const drinkButton = document.getElementById("btn-drink");
@@ -1313,7 +1325,7 @@ function setupControls() {
   });
   settings = createSettings(
     () => {
-      if (mpGame.running) return;
+      if (mpGame.running || !canPlay()) return;
       setupBalls();
       updateStatusDisplay(false);
     },
@@ -1322,10 +1334,9 @@ function setupControls() {
       money: wallet.format(wallet.balance),
       multi: matchMode === "multi",
       seated: mySideNow !== null,
-      seatFree,
       running: mpGame.running,
     }),
-    { leave: () => multiplayer.leaveTable(), sit: () => multiplayer.takeSeat() }
+    { leave: () => multiplayer.leaveTable() }
   );
 
   window.addEventListener("resize", () => {
@@ -1472,7 +1483,56 @@ function setCamMode(mode) {
 function toggleCamera() {
   if (camMode === "piano") return; // sitting at the piano: first get up
   if (mpGame.running && !mpGame.myTurn && camMode === "free") return; // the other one is up: stay in the free camera and watch
+  if (camMode === "free" && !canPlay()) return; // a spectator has no cue
   setCamMode(camMode === "cue" ? "free" : "cue");
+}
+
+/** May this guest play (single player, or a seat at the table)? */
+const canPlay = () => !mpMode || mySideNow !== null;
+
+/** A spectator stands with the free camera at the coin box (the sign-up at the table). */
+function nearCoinBox() {
+  if (canPlay() || camMode !== "free" || cameraMove.active || stakeWindow.visible) return false;
+  return Math.hypot(camera.position.x - RADIO_WALL_SIDE * TABLE_OUTER_X, camera.position.z) < COIN_BOX_REACH;
+}
+
+/** At the coin box: take a free seat, or (both taken) open the table bet. */
+function useCoinBox() {
+  if (!nearCoinBox()) return;
+  if (seatFree) multiplayer.takeSeat();
+  else stakeWindow.openBet();
+}
+
+/** The button of the coin box: only for a spectator who stands at it. */
+function renderCoinBoxButton() {
+  const dock = document.getElementById("coinbox-dock");
+  const show = !!stakeWindow && nearCoinBox();
+  if (dock.hidden === show) dock.hidden = !show;
+  if (!show) return;
+  const label = t(seatFree ? "coinbox.join" : "bet.open");
+  const element = document.getElementById("coinbox-label");
+  if (element.textContent !== label) element.textContent = label;
+}
+
+/** Spectators keep their distance to the table; only the way to the coin box leads up to it. Nearest allowed place. */
+function keepFromTable(position) {
+  const dx = position.x - THREE.MathUtils.clamp(position.x, -TABLE_OUTER_X, TABLE_OUTER_X);
+  const dz = position.z - THREE.MathUtils.clamp(position.z, -TABLE_OUTER_Z, TABLE_OUTER_Z);
+  const distance = Math.hypot(dx, dz);
+  if (distance >= SPECTATOR_TABLE_DISTANCE) return;
+  // two ways out: back into the way to the box, or away from the table
+  const side = RADIO_WALL_SIDE * position.x;
+  const wayX = RADIO_WALL_SIDE * Math.max(side, TABLE_OUTER_X + COIN_BOX_GAP);
+  const wayZ = THREE.MathUtils.clamp(position.z, -COIN_BOX_WAY, COIN_BOX_WAY);
+  const toWay = side > 0 ? Math.hypot(wayX - position.x, wayZ - position.z) : Infinity;
+  if (toWay <= SPECTATOR_TABLE_DISTANCE - distance || distance < 1e-4) {
+    position.x = wayX;
+    position.z = wayZ;
+  } else {
+    const k = (SPECTATOR_TABLE_DISTANCE - distance) / distance;
+    position.x += dx * k;
+    position.z += dz * k;
+  }
 }
 
 /** The free camera starts back and up from the cue camera, to the side of the seat (the two seats go to different sides: not through the head of the other one). */
@@ -1519,6 +1579,7 @@ function confineFreeCamera() {
   freePosition.x = THREE.MathUtils.clamp(freePosition.x, -ROOM_WIDTH / 2 + m, ROOM_WIDTH / 2 - m);
   freePosition.z = THREE.MathUtils.clamp(freePosition.z, -ROOM_LENGTH / 2 + m, ROOM_LENGTH / 2 - m);
   freePosition.y = THREE.MathUtils.clamp(freePosition.y, FREE_CAM_MIN_Y, FREE_CAM_MAX_Y);
+  if (!canPlay()) keepFromTable(freePosition);
   // not into the head of another guest: pushed out (two heads never take the same place, and nobody sees through a head)
   for (const head of multiplayer?.heads() ?? []) {
     _freeMove.set(freePosition.x - head.x, freePosition.y - head.y, freePosition.z - head.z);
@@ -1584,6 +1645,7 @@ function renderGameOver() {
   const key = gameState === "won" ? "game.won" : gameState === "over" ? "game.over" : "game.lost";
   document.getElementById("game-over-title").textContent = t(`${key}.title`);
   document.getElementById("game-over-text").textContent = t(gameOverReason, gameOverParams);
+  document.getElementById("btn-restart").textContent = t(canPlay() ? "button.rerack" : "stake.close"); // (a spectator only closes it)
 }
 
 /** Re-render all dynamic (JS-generated) texts after a language change. */
@@ -1973,7 +2035,7 @@ function gameLoop(currentTime) {
       cueStickPivot.position.set(cueBall.pos.x, cueBall.pos.y, cueBall.pos.z);
       cueStickPivot.rotation.y = aimAngle + aimSway;
     }
-    cueStickPivot.visible = true; // also visible with the free camera (carried)
+    cueStickPivot.visible = canPlay() || remoteCue.active; // also visible with the free camera (carried); a spectator carries none
 
     // Aiming: the tip rests close to the ball; during a shot the stroke animation drives the gap
     cueGap = remoteCue.active ? remoteCue.gap : stroke ? stroke.gap : CUE_AIM_GAP;
@@ -2020,6 +2082,7 @@ function gameLoop(currentTime) {
   if (camMode === "free" && !cameraMove.active) updateFreeCamera(Math.min(frameSeconds, 0.1)); // real frame time, so the speed does not depend on the physics cap
   updateCamera(frameSeconds);
   renderPianoButton();
+  renderCoinBoxButton();
   if (mpWantCamera) {
     if (camMode === mpWantCamera) mpWantCamera = null;
     else if (camMode !== "piano" && !cameraMove.active) toggleCamera(); // the turn changed: to the cue view when it is mine, else free
@@ -2312,6 +2375,7 @@ function onMultiplayerGame(e) {
     radio.setToggleHandler(null); // the radio is his own again
     chatBox.setEnabled(false);
     matchMode = "single";
+    document.getElementById("btn-camera").hidden = false;
     mpGame.running = false;
     mpGame.myTurn = false;
     mpWantCamera = null;
@@ -2574,7 +2638,14 @@ function applySeats(taken, mySide) {
     // he sits (or sits elsewhere now): his kit stands at his seat as it is (an empty glass stays empty: only buying fills it)
     seats.set(mySide, myKit);
   }
+  const satDown = mySideNow === null && mySide !== null;
   mySideNow = mySide;
+  if (!mpMode) return;
+  document.getElementById("btn-camera").hidden = !canPlay(); // only players switch to the cue
+  if (!canPlay()) {
+    if (camMode === "cue") setCamMode("free");
+    confineFreeCamera(); // (who got up next to the table steps back)
+  } else if (satDown && camMode === "free" && !mpGame.running) setCamMode("cue"); // at the table: ready to practise
 }
 
 /** My kit (drink with the sips left, the cigarettes) goes to the database when it changes (a sip, a new order, a cigarette), also while I do not sit. */

@@ -86,6 +86,7 @@ export default {
   "stake.waiting": "Waiting for {name}…",
   "stake.close": "Close",
   "match.stake": "Stake {amount}",
+  "coinbox.join": "Join the table",
   "bet.open": "Table bet",
   "bet.title": "Table bet",
   "bet.note": "The highest bet challenges the winner.",
@@ -116,7 +117,6 @@ export default {
   "ranking.title": "World ranking",
   "ranking.loading": "Loading…",
   "settings.leaveTable": "Leave table",
-  "settings.sitTable": "Sit at the table",
   "settings.leaveAsk": "Leave the table now? You lose the game and your stake.",
   "settings.leaveYes": "Leave",
   "settings.leaveNo": "Stay",
@@ -172,6 +172,7 @@ export default {
   "piano.play": "Play piano",
   "piano.leave": "Leave piano",
   "piano.taken": "Piano taken ({name})",
+  "help.coinbox": "Multiplayer: go to the coin box on the table (F or the button) to join or to bet.",
   "help.rerack": "N: new rack.",
   "boot.failed": "Start failed – check the console",
 };

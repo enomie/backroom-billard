@@ -271,7 +271,7 @@ const spacetimedb = schema({
     }
   ),
 
-  /** Guests who got up from the table on their own: they are not seated again by themselves (private); they sit down with take_seat or a table bet. */
+  /** Not used any more (nobody is seated by himself); the table stays so that publishing needs no deletion of the data. */
   sitout: table(
     {},
     {
@@ -445,7 +445,7 @@ export const onDisconnect = spacetimedb.clientDisconnected((ctx) => {
   ctx.db.presence.identity.delete(ctx.sender); // the face goes away with the guest
   ctx.db.hand.identity.delete(ctx.sender);
   ctx.db.kit.identity.delete(ctx.sender);
-  seatTheFirstTwo(ctx); // (does nothing while a game runs: the 10 s of check_timeouts decide then)
+  tidyTable(ctx); // (does nothing while a game runs: the 10 s of check_timeouts decide then)
 });
 
 /**
@@ -661,27 +661,17 @@ function dropGuest(ctx: Ctx, identity: Parameters<typeof ctx.db.player.identity.
   ctx.db.presence.identity.delete(identity);
   ctx.db.rate.identity.delete(identity);
   ctx.db.lobby.identity.delete(identity);
-  ctx.db.sitout.identity.delete(identity);
   ctx.db.chat.identity.delete(identity);
   const piano = thePiano(ctx);
   if (piano.sitter && piano.sitter.toHexString() === identity.toHexString()) freePiano(ctx);
 }
 
-/**
- * While no game is running: guests who are gone are taken out of the list, and free seats go to the guests present in the
- * order they came (the first one to seat 1). Whoever sits keeps his seat. When both seats are taken the stake window opens.
- * (With a player waiting at the table, a free seat goes to the highest table bet first: see fillEmptySeat.)
- */
-function seatTheFirstTwo(ctx: Ctx) {
+/** While no game runs: the gone guests are taken out and the stake window follows who sits. Nobody is seated here: a guest asks for a seat (take_seat) or bids. */
+function tidyTable(ctx: Ctx) {
   const game = theGame(ctx);
   if (game.state === GAME_PLAYING) return;
   for (const p of [...ctx.db.player.iter()]) if (isGone(ctx, p)) dropGuest(ctx, p.identity);
   if (ctx.db.player.count() === 0n) ctx.db.radio.id.delete(1); // nobody is here any more: the radio is on again for the next one
-  const free = [1, 2].filter((seat) => ![...ctx.db.player.iter()].some((p) => p.seat === seat));
-  const waiting = [...ctx.db.player.iter()].filter((p) => p.seat === SPECTATOR && !ctx.db.sitout.identity.find(p.identity)).sort((a, b) => Number(a.joinedAt.microsSinceUnixEpoch - b.joinedAt.microsSinceUnixEpoch));
-  free.forEach((seat, i) => {
-    if (waiting[i]) ctx.db.player.identity.update({ ...waiting[i], seat });
-  });
   syncStaking(ctx); // (the winner of the last game stays in `game` until the next one begins: the clients need it for the end message)
 }
 
@@ -757,7 +747,7 @@ export const heartbeat = spacetimedb.reducer((ctx) => {
   if (limited(ctx)) return;
   const player = me(ctx);
   ctx.db.player.identity.update({ ...player, connected: true, lastSeen: ctx.timestamp });
-  seatTheFirstTwo(ctx); // (does nothing while a game runs) heals a room that was left in a strange state
+  tidyTable(ctx); // (does nothing while a game runs) heals a room that was left in a strange state
 });
 
 /** Table bet (spectators): the own bid is set (a multiple of 10, at least 100, at most the money; all the money if that is less than 100). */
@@ -766,7 +756,6 @@ export const place_bid = spacetimedb.reducer({ amount: t.u32() }, (ctx, { amount
   const player = me(ctx);
   if (player.seat !== SPECTATOR) throw new SenderError('only spectators bid');
   if (!validAmount(amount, player.money)) throw new SenderError(`a bid is a multiple of ${STAKE_STEP}, at least ${MIN_STAKE}, at most your money`);
-  ctx.db.sitout.identity.delete(ctx.sender); // (a bid says that he wants to play)
   const old = ctx.db.bid.bidder.find(ctx.sender);
   if (old) ctx.db.bid.bidder.update({ ...old, amount }); // the time of the first bid stays (first come)
   else ctx.db.bid.insert({ bidder: ctx.sender, amount, placedAt: ctx.timestamp });
@@ -902,13 +891,13 @@ function finishGame(ctx: Ctx, winnerSeat: number, reason: string) {
   if (loser && (reason === 'timeout' || reason === 'left' || topBid(ctx))) ctx.db.player.identity.update({ ...loser, seat: SPECTATOR });
   ctx.db.game.id.update({ ...game, state: GAME_WAITING, shotRunning: false, turnSeat: 0, winnerSeat, reason, stake: 0 });
   fillEmptySeat(ctx); // the highest bidder challenges the winner
-  seatTheFirstTwo(ctx); // anybody else present takes a free seat; two at the table open the stake window
+  tidyTable(ctx); // anybody else present takes a free seat; two at the table open the stake window
 }
 
 /**
  * Clears out the room: a guest without a sign of life for 10 s is gone (spectators and players, a closed connection counts at once for
  * spectators). A player of a running game who is silent has lost (the other one takes both stakes); otherwise the gone ones are taken
- * out and free seats are filled (seatTheFirstTwo). Runs with every join and from the clients every 2 s (anybody may ask).
+ * out and free seats are filled (tidyTable). Runs with every join and from the clients every 2 s (anybody may ask).
  */
 function sweep(ctx: Ctx) {
   const game = theGame(ctx);
@@ -927,7 +916,7 @@ function sweep(ctx: Ctx) {
     }
     return;
   }
-  seatTheFirstTwo(ctx);
+  tidyTable(ctx);
 }
 export const check_timeouts = spacetimedb.reducer((ctx) => {
   if (!limited(ctx)) sweep(ctx);
@@ -942,22 +931,24 @@ export const leave_table = spacetimedb.reducer((ctx) => {
   const player = me(ctx);
   const game = theGame(ctx);
   if (player.seat === SPECTATOR) return;
-  if (!ctx.db.sitout.identity.find(ctx.sender)) ctx.db.sitout.insert({ identity: ctx.sender });
   if (game.state === GAME_PLAYING) finishGame(ctx, player.seat === 1 ? 2 : 1, 'left');
   else {
     ctx.db.player.identity.update({ ...player, seat: SPECTATOR });
     fillEmptySeat(ctx); // (a bidder takes the free seat)
-    seatTheFirstTwo(ctx);
+    tidyTable(ctx);
   }
 });
 
-/** A spectator who got up (or never sat) takes a free seat at the table, when nobody plays and a seat is free. */
+/** A spectator takes a free seat at the table (the coin box), when nobody plays. */
 export const take_seat = spacetimedb.reducer((ctx) => {
   if (limited(ctx)) return;
   const player = me(ctx);
   if (player.seat !== SPECTATOR) return;
   if (theGame(ctx).state === GAME_PLAYING) throw new SenderError('a game is running');
-  ctx.db.sitout.identity.delete(ctx.sender);
-  seatTheFirstTwo(ctx);
-  if (ctx.db.player.identity.find(ctx.sender)?.seat === SPECTATOR) throw new SenderError('no free seat');
+  const taken = new Set([...ctx.db.player.iter()].map((p) => p.seat));
+  const seat = [1, 2].find((s) => !taken.has(s));
+  if (seat === undefined) throw new SenderError('no free seat');
+  ctx.db.player.identity.update({ ...player, seat });
+  syncStaking(ctx);
 });
+
