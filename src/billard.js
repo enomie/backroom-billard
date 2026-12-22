@@ -109,8 +109,6 @@ import {
   FREE_CAM_PITCH,
   FREE_CAM_HEAD_DISTANCE,
   SPECTATOR_TABLE_DISTANCE,
-  COIN_BOX_WAY,
-  COIN_BOX_GAP,
   COIN_BOX_REACH,
   FP_CAM_DISTANCE,
   FP_CAM_MIN_ELEVATION,
@@ -1531,25 +1529,20 @@ function renderCoinBoxButton() {
   if (element.textContent !== label) element.textContent = label;
 }
 
-/** Spectators keep their distance to the table; only the way to the coin box leads up to it. Nearest allowed place. */
+/** Spectators keep their distance to the table: whoever comes closer is pushed back. */
 function keepFromTable(position) {
   const dx = position.x - THREE.MathUtils.clamp(position.x, -TABLE_OUTER_X, TABLE_OUTER_X);
   const dz = position.z - THREE.MathUtils.clamp(position.z, -TABLE_OUTER_Z, TABLE_OUTER_Z);
   const distance = Math.hypot(dx, dz);
   if (distance >= SPECTATOR_TABLE_DISTANCE) return;
-  // two ways out: back into the way to the box, or away from the table
-  const side = RADIO_WALL_SIDE * position.x;
-  const wayX = RADIO_WALL_SIDE * Math.max(side, TABLE_OUTER_X + COIN_BOX_GAP);
-  const wayZ = THREE.MathUtils.clamp(position.z, -COIN_BOX_WAY, COIN_BOX_WAY);
-  const toWay = side > 0 ? Math.hypot(wayX - position.x, wayZ - position.z) : Infinity;
-  if (toWay <= SPECTATOR_TABLE_DISTANCE - distance || distance < 1e-4) {
-    position.x = wayX;
-    position.z = wayZ;
-  } else {
-    const k = (SPECTATOR_TABLE_DISTANCE - distance) / distance;
-    position.x += dx * k;
-    position.z += dz * k;
+  if (distance < 1e-4) {
+    // right above the table: out over the nearer long side
+    position.x = (Math.sign(position.x) || 1) * (TABLE_OUTER_X + SPECTATOR_TABLE_DISTANCE);
+    return;
   }
+  const k = (SPECTATOR_TABLE_DISTANCE - distance) / distance;
+  position.x += dx * k;
+  position.z += dz * k;
 }
 
 /** The free camera starts back and up from the cue camera, to the side of the seat (the two seats go to different sides: not through the head of the other one). */

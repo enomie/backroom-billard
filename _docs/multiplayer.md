@@ -84,7 +84,7 @@ Meldungen gibt es nur über das, was **nach** dem eigenen Beitritt geschieht: We
 Nur im Mehrspieler; das Einzelspiel hat keine Zuschauer.
 
 1. **Betreten:** Jeder kommt als **Zuschauer** in den Raum: freie Kamera, kein Cue, kein Kamera-Knopf, kein Re-rack.
-2. **Abstand:** Zuschauer halten **2 m** Abstand zum Tisch (`SPECTATOR_TABLE_DISTANCE`). Nur **vor der Münzbox** (Radio-Seite) führt ein Weg heran (`COIN_BOX_WAY`, `COIN_BOX_GAP`).
+2. **Abstand:** Zuschauer halten **30 cm** Abstand zum Tisch (`SPECTATOR_TABLE_DISTANCE`).
 3. **Box:** Wer nah genug steht (`COIN_BOX_REACH`), sieht links den Knopf (Taste `F`). Die Box ist der **einzige Ort** zum Anmelden und Bieten.
 4. **Platz frei:** „Mitspielen“ (`take_seat`) gibt einen Platz und den Satz am Tisch; die Kamera geht an den Cue.
 5. **Allein am Tisch:** Der Platz bleibt, solange man im Raum ist. Man darf allein üben und im Einstellungs-Panel aufstehen.
@@ -147,7 +147,7 @@ Getränk, Zigaretten, Zustandsbalken und Geld gehören dem jeweiligen Spieler (s
 - **Verbindung weg:** Ein Spieler, dessen Verbindung abbricht, bekommt **10 Sekunden** (er kann zurückkommen und dort weiterspielen, wo er war). Danach hat er **verloren**. Nachrücken darf nur ein Zuschauer, der eine **Tischwette** platziert hat (der Höchstbietende).
 - **Gesicht:** Jeder (Spieler und Zuschauer) erscheint für die anderen als **Gesicht** (Kugel mit Nase und zwei Augen, Haut- und Haarfarbe aus dem Facegenerator, siehe [`welcome-screen.md`](welcome-screen.md)). Es **schwebt dort, wo die freie Kamera** des anderen ist. Die **Blickrichtung ist die der Kamera**, sonst bewegt sich nichts: ein **starres Gesicht**, keine Mimik (spätere Stufe).
 - **Über dem Kopf:** ein **kleines Flaggen-Icon** (die runde Flagge des Landes) und der **Name** des Spielers **mit Initiale** („Anna T. Meier“, `displayName` mit Initiale in `name-rules.js`), **kompakt und nicht zu groß** (ein kleines Schild in einer Zeile: Flagge, Name). Darüber steht die **letzte Chat-Nachricht** des Gastes, bis er sie löscht oder geht (siehe [`chat.md`](chat.md)).
-- **Abstand zum Tisch:** Zuschauer halten **mindestens 2 m** Abstand zur Tischkante (Spieler dürfen nah heran).
+- **Abstand zum Tisch:** Zuschauer halten **mindestens 30 cm** Abstand zur Tischkante (Spieler dürfen nah heran).
 - **Zuschauer sind Gäste wie die Spieler:** Sie sehen die **Trink- und Rauchanimationen** der Spieler, und sie können selbst **trinken und rauchen**. Sie haben **dieselben zwei Zustandsbalken** (Thirsty ↔ Drunk, Nerves ↔ Desire), Geld und Getränke wie ein Spieler; nur stoßen dürfen sie nicht. Die Anzeige der anderen (Trinken, Rauchen) wird als kleine Zustandsdaten (Glas hoch, Zigarette im Mund, Rauch) an alle gemeldet und lokal gezeichnet, nicht als Bild.
 
 - **Einsatz-Fenster (für die zwei am Tisch):**
