@@ -46,7 +46,7 @@ const RATE_MAX = 100;
 const MAX_CHUNK_BYTES = 32_768; // a piece of a shot recording is about 7 kB
 const MAX_CHUNK_INDEX = 1_000; // at 10 pieces per second that is more than a minute of one shot
 const BALLS = 16; // the white ball (0) and the 15 coloured ones
-const PLACES = 26; // chairs and bar stools a guest can sit at (ids 1…26, the same as in src/places.js: change both)
+const PLACES = 27; // chairs and bar stools a guest can sit at (ids 1…27, the same as in src/places.js: change both)
 
 const spacetimedb = schema({
   /** Everybody who is in the room (players and spectators). `face` is the JSON of face.js. */

@@ -166,7 +166,7 @@ Getränk, Zigaretten, Zustandsbalken und Geld gehören dem jeweiligen Spieler (s
 
 ## Sessel und Barhocker (umgesetzt)
 
-Die Tabelle `place` hält, **wer** auf welchem Sessel oder Hocker sitzt (ein Gast je Platz, ein Platz je Gast; `sit_place`, `leave_place`). Wer am Billardtisch dran ist, wird aufgestanden; Verbindungsende gibt den Platz frei. Die Nummern (1 bis 26) stehen in `src/places.js` und im Modul (`PLACES`). Siehe [`seating.md`](seating.md).
+Die Tabelle `place` hält, **wer** auf welchem Sessel oder Hocker sitzt (ein Gast je Platz, ein Platz je Gast; `sit_place`, `leave_place`). Wer am Billardtisch dran ist, wird aufgestanden; Verbindungsende gibt den Platz frei. Die Nummern (1 bis 27) stehen in `src/places.js` und im Modul (`PLACES`). Siehe [`seating.md`](seating.md).
 
 ## Klavier im Mehrspieler (umgesetzt)
 
