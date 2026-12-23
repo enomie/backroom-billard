@@ -171,9 +171,10 @@ export function createBass(scene, onPlay) {
       return true;
     },
     keyUp: (code) => up(code),
-    midiDown: down,
+    /** A MIDI key: an octave lower, as bass parts are written (the key E2 plays the open E string). */
+    midiDown: (source, note, velocity) => down(source, note - 12, velocity),
     midiUp: up,
-    /** A press of the mouse button: the string under the pointer; near the bridge it is the open string, further up higher. */
+    /** A press of the mouse button: the string under the pointer. Plucked (the bridge half) it sounds open; on the fingerboard half it is stopped, from the nut downwards higher. */
     pressAt(camera, ndc) {
       raycaster.setFromCamera(new THREE.Vector2(ndc.x, ndc.y), camera);
       raycaster.far = C.BASS_CLICK_DISTANCE;
@@ -183,8 +184,8 @@ export function createBass(scene, onPlay) {
       const along = THREE.MathUtils.clamp(at.y / (C.BASS_NUT_Y - C.BASS_BRIDGE_Y) + 0.5, 0, 1); // 0 = bridge, 1 = nut
       const spread = THREE.MathUtils.lerp(C.BASS_STRING_SPREAD[0], C.BASS_STRING_SPREAD[1], along);
       const string = strings[THREE.MathUtils.clamp(Math.round(at.x / spread + 1.5), 0, 3)];
-      // the upper half of the strings is the fingerboard: from the nut (open) downwards one octave
-      down("mouse", string.open + Math.round(THREE.MathUtils.clamp((1 - along) * 2, 0, 1) * 12));
+      // the middle of a string is its octave: 12 half tones from the nut down to there
+      down("mouse", string.open + (along >= 0.5 ? Math.round((1 - along) * 24) : 0));
       return true;
     },
     /** The mouse button or the finger lifts. */

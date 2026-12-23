@@ -176,7 +176,7 @@ export default {
   "help.seat": "Chairs and bar stools (free camera, close to one: F or the button sits you down, Backspace or the button gets you up): drag to look around; R drinks, T smokes.",
   "help.piano": "Piano (free camera, close to it: F or the button sits you down, Backspace or the button gets you up): the keys play it, Z S X D V … from C4 and Q 2 W 3 E R … from C5 (C5 is also , L . ; /). Or click the keys. Drag beside the keys to look around.",
   "help.drums": "Drums (free camera, close to them: F or the button): Space = kick, S snare, D hi-hat, A hi-hat pedal, F and G toms, J ride, K splash, L brushes. Or click the drums. A USB MIDI keyboard or pad plays them too.",
-  "help.bass": "Double bass (free camera, close to it: F or the button): one keyboard row per string, Z X C … = E, A S D … = A, Q W E … = D, 1 2 3 … = G, each key a half tone higher. Or click the strings (higher up the neck = higher note on the fingerboard). A USB MIDI keyboard plays it too.",
+  "help.bass": "Double bass (free camera, close to it: F or the button): one keyboard row per string, Z X C … = E, A S D … = A, Q W E … = D, 1 2 3 … = G, each key a half tone higher. Or click the strings: the lower half plucks them open, on the upper half the note rises from the nut downwards. A USB MIDI keyboard plays it too, one octave lower.",
   "chess.waiting": "Waiting for an opponent",
   "chess.gone": "{name} wins: the opponent left",
   "chess.again": "Waiting for the other one",
