@@ -13,7 +13,7 @@ export default {
   "menu.whiteRussian": "White Russian",
   "menu.champagne": "Champagne",
   "menu.cognac": "Cognac",
-  "menu.vodka": "Vodka on the rocks",
+  "menu.vodka": "Vodka",
   "menu.ginTonic": "Gin & Tonic",
   "menu.cocktail": "Cocktail",
   "pack.aria": "Cigarettes in the pack",
