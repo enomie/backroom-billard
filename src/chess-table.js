@@ -2,6 +2,7 @@
  * The chess table: square walnut top on a black column, two wooden chairs with leather seats and a metal
  * chess-clock box with a coin slot. The game on it: chess-game.js. See _docs/chess-table.md.
  */
+import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -79,7 +80,7 @@ function createClock() {
   const h = C.CHESS_CLOCK_HEIGHT;
   const face = C.CHESS_CLOCK_DEPTH / 2;
   const r = C.CHESS_CLOCK_DIAL_RADIUS;
-  const metal = new THREE.MeshStandardMaterial({ color: COIN_BOX_COLOR_METAL, metalness: 0.5, roughness: 0.4 });
+  const metal = metalMaterial({ color: COIN_BOX_COLOR_METAL, roughness: 0.38 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.9 });
   const add = (geometry, material, x, y, z) => {
     const mesh = new THREE.Mesh(geometry, material);

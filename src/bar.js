@@ -3,6 +3,7 @@
  * rounded corners. It stands opposite the radio with its back towards the wall (a gap for the
  * bartender), the front towards the room. Dimensions and colors: bar-constants.js. See _docs/bar.md.
  */
+import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { woodTexture } from "./wood.js";
 import { DRINK_KINDS } from "./glasses.js";
@@ -116,7 +117,7 @@ export function createBar(scene, glasses, bottles) {
   root.position.set(centerX, 0, BAR_WALL_Z);
   root.rotation.y = BAR_WALL_SIDE < 0 ? Math.PI / 2 : -Math.PI / 2;
 
-  const silver = new THREE.MeshStandardMaterial({ color: BAR_COLOR_SILVER, roughness: 0.3, metalness: 0.5, emissive: BAR_COLOR_SILVER, emissiveIntensity: 0.01 });
+  const silver = metalMaterial({ color: BAR_COLOR_SILVER, roughness: 0.12 });
   const wood = new THREE.MeshStandardMaterial({ color: BAR_COLOR_WOOD, map: woodTexture({ base: "#8a5a36", repeatX: 3 }), roughness: 0.45, metalness: 0.05 });
   const marble = marbleMaterial();
 
@@ -134,7 +135,7 @@ export function createBar(scene, glasses, bottles) {
   const rodsTo = BAR_HEIGHT - BAR_TOP_THICKNESS - BAR_RODS_END_MARGIN;
   const span = BAR_WIDTH - 2 * BAR_RODS_SIDE_MARGIN;
   const rodCount = Math.floor(span / BAR_RODS_SPACING) + 1;
-  const gold = new THREE.MeshStandardMaterial({ color: BAR_COLOR_GOLD, roughness: 0.3, metalness: 0.45, emissive: BAR_COLOR_GOLD, emissiveIntensity: 0.03 }); // fully metallic would be black: the room has little to mirror
+  const gold = metalMaterial({ color: BAR_COLOR_GOLD, roughness: 0.22 });
   const rods = new THREE.InstancedMesh(new THREE.CylinderGeometry(BAR_RODS_RADIUS, BAR_RODS_RADIUS, rodsTo - rodsFrom, 12), gold, rodCount);
   const rodMatrix = new THREE.Matrix4();
   const used = (rodCount - 1) * BAR_RODS_SPACING;

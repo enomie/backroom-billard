@@ -1,4 +1,5 @@
 /** A small jazz drum kit with its stool and a side table. Sizes: drums-constants.js; see _docs/instruments.md. */
+import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import * as C from "./drums-constants.js";
@@ -14,9 +15,8 @@ export function createDrums(scene, onPlay) {
 
   const shell = new THREE.MeshPhysicalMaterial({ color: C.DRUMS_COLOR_SHELL, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 });
   const head = new THREE.MeshStandardMaterial({ color: C.DRUMS_COLOR_HEAD, roughness: 0.7 });
-  const chrome = new THREE.MeshStandardMaterial({ color: C.DRUMS_COLOR_CHROME, roughness: 0.25, metalness: 0.9 });
-  // (no environment map in the room: a little of their own colour keeps the cymbals visible)
-  const brass = new THREE.MeshStandardMaterial({ color: C.DRUMS_COLOR_BRASS, emissive: C.DRUMS_COLOR_BRASS, emissiveIntensity: 0.06, roughness: 0.4, metalness: 0.4, side: THREE.DoubleSide });
+  const chrome = metalMaterial({ color: C.DRUMS_COLOR_CHROME, roughness: 0.1 });
+  const brass = metalMaterial({ color: C.DRUMS_COLOR_BRASS, roughness: 0.32, side: THREE.DoubleSide });
   const leather = new THREE.MeshStandardMaterial({ color: C.DRUMS_COLOR_SEAT, roughness: 0.6 });
 
   const mesh = (geometry, material, x, y, z, parent = root) => {

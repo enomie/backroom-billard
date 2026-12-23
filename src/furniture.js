@@ -2,6 +2,7 @@
  * Round pedestal tables (varnished mahogany, brass column) with club armchairs in wine-red
  * leather. Built from simple shapes; the chairs are instanced. Layout: furniture-constants.js.
  */
+import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -100,7 +101,7 @@ export function createFurniture(scene) {
   group.name = "furniture";
 
   const woodMat = glossyWoodMaterial(woodTexture({ base: "#6a3018", dark: "30,12,4", light: "150,80,45" }));
-  const brassMat = new THREE.MeshStandardMaterial({ color: WALL_LAMP_COLOR_BRASS, roughness: 0.35, metalness: 0.85 });
+  const brassMat = metalMaterial({ color: WALL_LAMP_COLOR_BRASS, roughness: 0.25 });
   const leatherMat = new THREE.MeshPhysicalMaterial({
     color: CHAIR_COLOR_LEATHER,
     roughness: 0.55,

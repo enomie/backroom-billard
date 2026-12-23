@@ -3,6 +3,7 @@
  * the right knob is the power switch (click it). The display shows the station and its state.
  * Audio comes from the radio's two speakers (radio-audio.js). See _docs/radio.md.
  */
+import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { t, onLanguageChange } from "./i18n/index.js";
 import { woodTexture } from "./wood.js";
@@ -198,7 +199,7 @@ export function createRadio(scene) {
     map: woodTexture({ base: "#8a5a36" }),
     roughness: 0.5,
   });
-  const brass = new THREE.MeshStandardMaterial({ color: RADIO_COLOR_BRASS, roughness: 0.35, metalness: 0.85 });
+  const brass = metalMaterial({ color: RADIO_COLOR_BRASS, roughness: 0.25 });
   const add = (parent, geo, mat, x, y, z) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);

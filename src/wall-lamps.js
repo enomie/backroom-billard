@@ -4,6 +4,7 @@
  * The lamps are no three.js lights (more lights would be computed for every pixel of every
  * material); their light is added by wall-lamp-light.js to the few materials it can reach.
  */
+import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { createLampShadeMaterials } from "./ceiling-lamps.js";
 import {
@@ -27,11 +28,7 @@ export function createWallLamps(scene) {
   const shadeHeight = LAMP_SHADE_HEIGHT * WALL_LAMP_SCALE;
   const shadeGeo = new THREE.ConeGeometry(shadeRadius, shadeHeight, 32, 1, true);
   const { outside: outsideMat, inside: insideMat } = createLampShadeMaterials();
-  const brass = new THREE.MeshStandardMaterial({
-    color: WALL_LAMP_COLOR_BRASS,
-    roughness: 0.35,
-    metalness: 0.9,
-  });
+  const brass = metalMaterial({ color: WALL_LAMP_COLOR_BRASS, roughness: 0.25 });
   for (const material of [outsideMat, insideMat, brass]) receiveWallLamps(material);
 
   // Heights: shade rim → apex → stem → arm

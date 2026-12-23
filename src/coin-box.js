@@ -2,6 +2,7 @@
  * The coin box on the table (the sign-up for the table in multiplayer, see billard.js): a worn metal box on the apron of the long side facing the radio,
  * in the middle, with a coin slot and a round red push button that glows a little. See _docs/table.md.
  */
+import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import {
@@ -26,7 +27,7 @@ export function createCoinBox(scene) {
   const group = new THREE.Group();
   group.name = "coin-box";
   // local frame: +z points out of the apron, x runs along the table
-  const metal = new THREE.MeshStandardMaterial({ color: COIN_BOX_COLOR_METAL, metalness: 0.5, roughness: 0.4 });
+  const metal = metalMaterial({ color: COIN_BOX_COLOR_METAL, roughness: 0.38 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.9 });
 
   // sunk into the apron: only the front edges show rounded

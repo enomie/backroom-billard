@@ -3,6 +3,7 @@
  * stool, at the wall opposite the door beside the neon sign. Sizes: piano-constants.js; see
  * _docs/piano.md. Local frame: origin on the floor in the middle of the case, +z = the keyboard.
  */
+import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { ROOM_LENGTH } from "./room-constants.js";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
@@ -84,7 +85,7 @@ export function createPiano(scene, onPlay) {
   root.rotation.y = PIANO_TURN;
 
   const lacquer = new THREE.MeshPhysicalMaterial({ color: PIANO_COLOR_LACQUER, roughness: 0.18, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 });
-  const brass = new THREE.MeshStandardMaterial({ color: PIANO_COLOR_BRASS, roughness: 0.35, metalness: 0.6 });
+  const brass = metalMaterial({ color: PIANO_COLOR_BRASS, roughness: 0.25 });
   const front = PIANO_LENGTH / 2;
 
   // the case and the closed lid on top

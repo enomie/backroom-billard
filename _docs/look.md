@@ -62,6 +62,7 @@ Mit `C` **fliegt** die Kamera zur anderen Ansicht (weich, `CAMERA_FLIGHT_SECONDS
 - **Lampenflecken:** Die Öffnung jeder Deckenleuchte ist in der Aufnahme eine helle Scheibe (`LAMP_REFLECTION_GLOW`), die sonst niemand sieht. Auf jeder Kugel erscheinen die drei Lampen deutlich als helle Flecken.
 - **Perspektive:** Die Karte wird wie ein Kasten um den Tisch gelesen (Wände echt, Boden auf Filzhöhe, Decke auf Lampenhöhe), damit die Lampen für jede Kugel an der richtigen Stelle erscheinen.
 - **Nicht dabei:** Kugeln spiegeln sich nicht gegenseitig; Holz und Rahmen spiegeln den Raum nicht.
+- **Metall:** Chrom, Messing, Stahl und Silber (Hocker, Bar, Schlagzeug, Bass, Klavier, Radio, Lampen, Münzkasten, Cue) sind ganz metallisch und spiegeln den Raum (`metalMaterial` und `reflectMetals`); aber eine eigene Aufnahme neben dem Tisch, mit dem echten Boden als Boden und hellen Lichtstreifen an Wänden und Decke, die nur das Metall sieht (`createStudioStrips`, `METAL_*`). Neue Metallteile mit `metalMaterial` bauen.
 
 ## Wandleuchten (umgesetzt)
 

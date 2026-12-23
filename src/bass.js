@@ -1,4 +1,5 @@
 /** A double bass, plucked, with its bar stool and a side table. Sizes: bass-constants.js; see _docs/instruments.md. */
+import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import * as C from "./bass-constants.js";
@@ -19,7 +20,7 @@ export function createBass(scene, onPlay) {
   const wood = new THREE.MeshPhysicalMaterial({ color: C.BASS_COLOR_WOOD, emissive: C.BASS_COLOR_WOOD, emissiveIntensity: 0.07, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.12 });
   const ebony = new THREE.MeshStandardMaterial({ color: C.BASS_COLOR_EBONY, roughness: 0.4 });
   const maple = new THREE.MeshStandardMaterial({ color: C.BASS_COLOR_BRIDGE, roughness: 0.6 });
-  const steel = new THREE.MeshStandardMaterial({ color: C.BASS_COLOR_STRING, emissive: C.BASS_COLOR_STRING, emissiveIntensity: 0.08, roughness: 0.3, metalness: 0.7 });
+  const steel = metalMaterial({ color: C.BASS_COLOR_STRING, roughness: 0.22 });
 
   const mesh = (geometry, material, x, y, z, parent = instrument) => {
     const m = new THREE.Mesh(geometry, material);

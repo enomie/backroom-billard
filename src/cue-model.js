@@ -4,6 +4,7 @@
  *
  * The group's origin is the front of the tip; the cue extends along +z (towards the player).
  */
+import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 
 /** Total length of the cue (m); the parts below add up to this. */
@@ -82,7 +83,7 @@ export function createCueModel() {
     map: grainTexture("#e8cc98", "150, 105, 50", 90),
     roughness: 0.3,
   });
-  const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a24a, roughness: 0.3, metalness: 0.9 });
+  const brassMat = metalMaterial({ color: 0xc9a24a, roughness: 0.25 });
   const buttMat = new THREE.MeshStandardMaterial({
     color: 0xffffff,
     map: grainTexture("#3b2214", "15, 6, 2", 110),

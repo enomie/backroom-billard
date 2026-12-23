@@ -16,7 +16,7 @@ import {
 import { createPocketSpecs } from "./pocket-spec.js";
 import { createPhysicsWorld } from "./physics-world.js";
 import { createCeilingLamps } from "./ceiling-lamps.js";
-import { captureRoomReflection } from "./ball-reflection.js";
+import { captureRoomReflection, reflectMetals, createStudioStrips } from "./ball-reflection.js";
 import { createRoom } from "./room.js";
 import { createFurniture } from "./furniture.js";
 import { createChessTable } from "./chess-table.js";
@@ -137,6 +137,7 @@ import {
   ROOM_HEIGHT,
   ROOM_AMBIENT_COLOR,
   ROOM_AMBIENT_INTENSITY,
+  METAL_REFLECTION_FROM,
   LAMP_SHADOW_SWAY_INTERVAL,
   LAMP_SHADOW_BURN_STEP,
 } from "./room-constants.js";
@@ -395,6 +396,14 @@ function init() {
 
   // 2.7 Cue & aim line
   setupCueAndAimLine();
+  // (the metals get their own picture, from beside the table: the one of the balls is half green cloth)
+  atmosphere.group.visible = false;
+  const strips = createStudioStrips();
+  scene.add(strips);
+  const metalReflection = captureRoomReflection(renderer, scene, METAL_REFLECTION_FROM);
+  scene.remove(strips);
+  atmosphere.group.visible = true;
+  reflectMetals(scene, metalReflection); // after everything with metal stands
 
   // 2.8 Events & UI
   setupControls();

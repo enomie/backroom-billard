@@ -31,7 +31,7 @@ import {
   BOTTLE_RING_MAX,
   BOTTLE_SEED,
 } from "./bottles-constants.js";
-import { applyBallReflection } from "./ball-reflection.js";
+import { applyBallReflection, metalMaterial } from "./ball-reflection.js";
 
 /** Bottle outline: round bottom, straight body, smooth shoulder to the neck, ring at the mouth. */
 function bottleGeometry({ height, radius, shoulderStart, shoulderEnd, neck }) {
@@ -106,8 +106,8 @@ export function createBottles(scene, taken) {
     new THREE.MeshPhysicalMaterial({ color, transparent: true, opacity, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, depthWrite: false });
   const mats = { wine: glass(WINE_BOTTLE_COLOR, WINE_BOTTLE_OPACITY), beer: glass(BEER_BOTTLE_COLOR, BEER_BOTTLE_OPACITY) };
   const label = (kind) => new THREE.MeshStandardMaterial({ map: labelTexture(kind), roughness: 0.8, side: THREE.FrontSide });
-  const foil = new THREE.MeshStandardMaterial({ color: WINE_CAPSULE_COLOR, roughness: 0.35, metalness: 0.6 });
-  const cap = new THREE.MeshStandardMaterial({ color: BEER_CAP_COLOR, roughness: 0.35, metalness: 0.8 });
+  const foil = metalMaterial({ color: WINE_CAPSULE_COLOR, roughness: 0.35 });
+  const cap = metalMaterial({ color: BEER_CAP_COLOR, roughness: 0.3 });
 
   const kinds = {
     wine: {
