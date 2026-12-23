@@ -14,7 +14,7 @@ Flügel, Schlagzeug und Kontrabass werden vom Synth aus **Beat Studio** (eigenes
 
 ## Jazz-Schlagzeug
 
-Links neben dem Flügel (`src/drums.js`, Maße in `drums-constants.js`): Bassdrum, Snare, Hi-Hat, zwei Toms, Ride, Splash, Hocker und ein kleiner Beistelltisch für Glas und Zigaretten, darauf eine Kerze.
+Links neben dem Flügel (`src/drums.js`, Maße in `drums-constants.js`): Bassdrum, Snare, Hi-Hat, zwei Toms, Ride, Splash, Holzhocker und ein kleiner runder Holztisch (dasselbe Modell wie beim Bass, `instrument-furniture.js`) für Glas und Zigaretten, darauf eine Kerze.
 
 - **Hinsetzen:** freie Kamera nah daran, `F` oder der Knopf; `⌫` steht auf.
 - **Spielen:** Trommeln anklicken (Mitte lauter, Rand leiser) oder antippen; Computertastatur: `Leertaste` Bassdrum, `S` Snare, `D` Hi-Hat, `A` Hi-Hat-Pedal, `F`/`G` Toms, `J` Ride, `K` Splash, `L` Besen. Getroffene Teile wippen.

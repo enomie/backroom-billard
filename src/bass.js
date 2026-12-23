@@ -5,6 +5,7 @@ import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import * as C from "./bass-constants.js";
 import { createBassSound } from "./bass-sound.js";
 import { PLAYED_BASS } from "./multiplayer-constants.js";
+import { addSideTable } from "./instrument-furniture.js";
 
 /** @param {(what: number, note: number, velocity: number) => void} [onPlay] — what this guest plays (for the others) */
 export function createBass(scene, onPlay) {
@@ -99,9 +100,7 @@ export function createBass(scene, onPlay) {
   seatTop(sx, sz, seatHeight, seatRadius, new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: 0.6 }), 0.08);
   stand(sx, sz, seatHeight - 0.08, 0.19, steel);
   mesh(new THREE.TorusGeometry(0.15, 0.012, 8, 32), steel, sx, 0.28, sz, root).rotation.x = Math.PI / 2;
-  const [tx, tz, tableHeight, tableRadius] = C.BASS_SIDE_TABLE;
-  seatTop(tx, tz, tableHeight, tableRadius, wood, 0.025);
-  stand(tx, tz, tableHeight - 0.025, 0.14, wood);
+  addSideTable(root, C.BASS_SIDE_TABLE);
 
   receiveWallLampsDeep(root);
   scene.add(root);

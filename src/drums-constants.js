@@ -28,7 +28,6 @@ export const DRUMS_COLOR_SHELL = 0x5a1a12;
 export const DRUMS_COLOR_HEAD = 0xe9e3d2;
 export const DRUMS_COLOR_CHROME = 0xc8ccd0;
 export const DRUMS_COLOR_BRASS = 0xc9a24a;
-export const DRUMS_COLOR_SEAT = 0x1a1210;
 
 export const DRUMS_ENTER_DISTANCE = 1.6;
 export const DRUMS_EYE_HEIGHT = 1.35;

@@ -5,6 +5,7 @@ import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import * as C from "./drums-constants.js";
 import { createDrumsSound } from "./drums-sound.js";
 import { PLAYED_DRUM } from "./multiplayer-constants.js";
+import { addSideTable, addWoodStool } from "./instrument-furniture.js";
 
 /** @param {(what: number, note: number, velocity: number) => void} [onPlay] — what this guest plays (for the others) */
 export function createDrums(scene, onPlay) {
@@ -17,7 +18,6 @@ export function createDrums(scene, onPlay) {
   const head = new THREE.MeshStandardMaterial({ color: C.DRUMS_COLOR_HEAD, roughness: 0.7 });
   const chrome = metalMaterial({ color: C.DRUMS_COLOR_CHROME, roughness: 0.1 });
   const brass = metalMaterial({ color: C.DRUMS_COLOR_BRASS, roughness: 0.32, side: THREE.DoubleSide });
-  const leather = new THREE.MeshStandardMaterial({ color: C.DRUMS_COLOR_SEAT, roughness: 0.6 });
 
   const mesh = (geometry, material, x, y, z, parent = root) => {
     const m = new THREE.Mesh(geometry, material);
@@ -64,12 +64,9 @@ export function createDrums(scene, onPlay) {
     pieces[name] = { group, tilt, struck: 0 };
   }
 
-  const [sx, sz, seatHeight, seatRadius] = C.DRUMS_STOOL;
-  mesh(new THREE.CylinderGeometry(seatRadius, seatRadius, 0.08, 24), leather, sx, seatHeight - 0.04, sz);
-  stand(sx, sz, seatHeight - 0.08);
-  const [tx, tz, tableHeight, tableRadius] = C.DRUMS_SIDE_TABLE;
-  mesh(new THREE.CylinderGeometry(tableRadius, tableRadius, 0.025, 32), shell, tx, tableHeight - 0.0125, tz);
-  stand(tx, tz, tableHeight - 0.025);
+  addWoodStool(root, C.DRUMS_STOOL);
+  const [sx, sz] = C.DRUMS_STOOL;
+  addSideTable(root, C.DRUMS_SIDE_TABLE);
 
   receiveWallLampsDeep(root);
   scene.add(root);
