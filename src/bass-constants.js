@@ -1,6 +1,6 @@
 /**
  * The double bass with its bar stool and side table (meters), at the wall opposite the door, right of the grand piano.
- * Local frame: origin on the floor at the end pin, +z = towards the audience, +x = the side of the table. The player sits behind the bass.
+ * Local frame: origin on the floor at the end pin, +z = towards the audience, The side table stands in front, on the −x side. The player sits behind the bass.
  * See _docs/instruments.md.
  */
 export const BASS_X = 2.7;
@@ -29,10 +29,10 @@ export const BASS_TOP_NOTE = 67;
 
 /** The bar stool: x, z, seat height, radius. */
 export const BASS_STOOL = [-0.14, -0.42, 0.74, 0.17];
-/** A small round table beside the stool: x, z, height, radius. */
-export const BASS_SIDE_TABLE = [0.88, -0.58, 0.66, 0.23];
+/** A small round table in front of the bass, to its left as the audience sees it, so that its candle lights the instrument: x, z, height, radius. */
+export const BASS_SIDE_TABLE = [-0.54, 0.48, 0.66, 0.23];
 /** The things on it: offsets from its middle. */
-export const BASS_SPOTS = { glass: [-0.08, -0.03], ashtray: [0.06, -0.08], pack: [0.09, 0.04], lighter: [-0.03, -0.11] };
+export const BASS_SPOTS = { glass: [-0.09, -0.02], ashtray: [-0.01, 0.11], pack: [-0.02, -0.11], lighter: [0.09, 0.09] };
 
 export const BASS_COLOR_WOOD = 0x7a3b12;
 export const BASS_COLOR_EBONY = 0x0d0b0a;
@@ -68,12 +68,14 @@ export const BASS_KEY_ROWS = [
 ];
 
 /** A candle on the side table (offset from its middle). */
-export const BASS_CANDLE_LOCAL = [0.04, 0.13];
-/** Its place in the room: { x, y, z }. */
+export const BASS_CANDLE_LOCAL = [0.1, -0.05];
+/** How much brighter than the other candles its light is: it has to show the bass in the dark corner. */
+export const BASS_CANDLE_STRENGTH = 2.2;
+/** Its place in the room: { x, y, z, strength }. */
 export function bassCandleSpot() {
   const x = BASS_SIDE_TABLE[0] + BASS_CANDLE_LOCAL[0];
   const z = BASS_SIDE_TABLE[1] + BASS_CANDLE_LOCAL[1];
   const cos = Math.cos(BASS_TURN);
   const sin = Math.sin(BASS_TURN);
-  return { x: BASS_X + x * cos + z * sin, y: BASS_SIDE_TABLE[2] + 0.004, z: BASS_Z - x * sin + z * cos };
+  return { x: BASS_X + x * cos + z * sin, y: BASS_SIDE_TABLE[2] + 0.004, z: BASS_Z - x * sin + z * cos, strength: BASS_CANDLE_STRENGTH };
 }

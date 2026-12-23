@@ -146,7 +146,7 @@ export function createCandles(scene) {
 
     root.add(flame, glow);
     group.add(root);
-    return { root, flame, glow, phase: rnd() * 100, topY, strength: 1 };
+    return { root, flame, glow, phase: rnd() * 100, topY, strength: table.strength ?? 1 };
   });
 
   statics.forEach(([geometry, material, , castShadow], k) => {
@@ -214,7 +214,7 @@ export function createCandles(scene) {
         if (c) {
           l.light.position.copy(c.root.localToWorld(world.set(0, c.topY + FLAME_HEIGHT * 0.6, 0)));
           l.light.position.sub(group.position);
-          l.light.intensity = CANDLE_LIGHT_INTENSITY * l.level * flicker(time, c.phase);
+          l.light.intensity = CANDLE_LIGHT_INTENSITY * c.strength * l.level * flicker(time, c.phase);
         } else {
           l.light.intensity = 0;
         }
