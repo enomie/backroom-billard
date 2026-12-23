@@ -31,3 +31,14 @@ export const MIC_SPOTS = { glass: [-0.06, 0.05], ashtray: [0.08, 0.04], pack: [-
 
 export const MIC_COLOR_CHROME = 0xd4d8dc;
 export const MIC_COLOR_GRILLE = 0x111114;
+
+/** Voice: direct WebRTC connections from the singer to each listener (no relay); STUN only finds the public address. */
+export const VOICE_ICE_SERVERS = [{ urls: "stun:stun.cloudflare.com:3478" }];
+/** At most this many listeners (the singer uploads once for each), Opus bit rate (bit/s). */
+export const VOICE_MAX_LISTENERS = 20;
+export const VOICE_BITRATE = 64000;
+/** ICE candidates are collected this long before they are sent (ms); a listener without a connection asks again after these pauses (s). */
+export const VOICE_ICE_BATCH_MS = 200;
+export const VOICE_RETRY_SECONDS = [8, 12, 20, 30];
+/** Level of the voice in the room. */
+export const VOICE_GAIN = 1.2;

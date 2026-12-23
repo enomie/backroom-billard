@@ -182,6 +182,10 @@ Am Flügel sitzt **immer nur einer**; was er spielt, hören und sehen alle.
 - **Hocker belegt:** Jeder sieht, wer sitzt (der Knopf zeigt „Klavier besetzt (Anna)“); eine Zeitgrenze für Stille gibt es nicht (nur die 10 Sekunden ohne Verbindung). Mit der Maus oder der Tastatur spielt im Mehrspieler nur, wer sitzt.
 - **Lautstärke:** dieselbe Kurve wie beim Radio (voll bis 2,5 m, danach leiser).
 
+## Mikrofon (umgesetzt)
+
+Eine Person kann am Mikrofon vor dem Flügel live singen, siehe [`microphone.md`](microphone.md).
+
 ## Putzlicht (umgesetzt)
 
 Der Kippschalter neben der Tür schaltet das Putzlicht für alle im Raum, wie beim Radio: Der Klick ruft `set_lights` auf (höchstens jede Sekunde), die Tabelle `lights` hält den Zustand und wer zuletzt geschaltet hat, die anderen bekommen eine Meldung. Ohne Eintrag ist es aus, und wenn alle gegangen sind, wird es wieder aus. Die Tabelle hat ein eigenes Abo, damit eine Datenbank ohne sie den Rest des Raums nicht mitreißt. `?debug=light` hält das Licht nur im eigenen Browser an. Optik: `look.md`.

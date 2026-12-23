@@ -1,8 +1,8 @@
 # Mikrofonplatz für die Sängerin (Planung)
 
-> **Status: Schritte 1 bis 3 umgesetzt** (noch ohne Ton) (das Mikrofon steht im Raum, `src/mic.js`, Maße in `src/mic-constants.js`; der Datenbank-Teil ist geprüft und auf Maincloud veröffentlicht); alles andere ist geplant. Ziel: gleich die vollständige Fassung, kein Wegwerf-Test.
+> **Status: umgesetzt ist das Singen** (Mikrofon im Raum, Hinstellen, Ton live, `M` schaltet stumm, Lautstärke je Gast in den Einstellungen). Lokal mit zwei Browser-Tabs und einem Testton geprüft; **noch nie mit echtem Mikrofon oder über zwei Netze**. Offen: Pegelanzeige, Gerätewahl, roter Punkt, Radio leiser, Gleichlauf (Abschnitt 7).
 
-Vor dem Flügel steht ein Mikrofon. Wer sich daran stellt, wird **live** von allen im Multiplayer-Raum gehört, mit dem Ton **vom Mikrofon aus** (Richtung und Entfernung folgen der Kamera). Der Ton läuft per **WebRTC** über einen externen **Relay-Server (TURN)**; SpacetimeDB vermittelt nur.
+Vor dem Flügel steht ein Mikrofon. Wer sich daran stellt, wird **live** von allen im Multiplayer-Raum gehört, mit dem Ton **vom Mikrofon aus** (Richtung und Entfernung folgen der Kamera). Der Ton läuft per **WebRTC direkt** von Browser zu Browser (**ohne Relay**, entschieden); SpacetimeDB vermittelt nur.
 
 ## 1. Standplatz
 
@@ -72,8 +72,7 @@ Chrom wie bei den anderen Metallteilen (`METAL_REFLECTION_INTENSITY`), Licht der
 | `src/mic-constants.js` | Maße, Standplatz, Pegel, Grenzen |
 | `src/mic-model.js` | das Modell |
 | `src/mic.js` | Platz, Nähe, roter Punkt |
-| `src/voice.js` | Aufnahme und WebRTC (Sender und Empfänger) |
-| `src/voice-audio.js` | Wiedergabe im Raum |
+| `src/voice.js` | Aufnahme, WebRTC (Sender und Empfänger) und Wiedergabe im Raum |
 
 Dazu: `places.js` (`MIC_PLACE`), `billard.js` (Platz, Knopf, Tasten), `multiplayer.js` (Tabellen, Aufrufe), Einstellungs-Panel, `i18n` (alle Sprachen). Der Kopf der Sängerin braucht nichts Neues, er hängt an ihrer Kamera.
 
@@ -91,20 +90,14 @@ Die Sängerin hört den Flügel um den Datenbank-Weg verspätet und singt darauf
 
 ## 8. Server und Kosten
 
-- **Immer über TURN (entschieden):** `iceTransportPolicy: "relay"`, damit die Gäste gegenseitig keine IP-Adressen sehen. Ohne erreichbaren TURN-Server gibt es keine Stimme (Meldung im Spiel), nie eine Direktverbindung als Ersatz.
-- **TURN:** externer Anbieter; kurzlebige Zugangsdaten holt ein kleines **PHP-Skript** auf dem eigenen Server (der geheime Schlüssel bleibt dort), mit Aufrufgrenze, weil PHP die Gäste nicht prüfen kann. Anbieter, Preis und Freimenge vor dem Bau prüfen.
-- **Zuhörerzahl:** Die Sängerin lädt je Zuhörer etwa 80 kbit/s hoch. Grenze **20** (Konstante), weitere sehen „Stimme: Raum voll“. Darüber bräuchte es einen Medienserver.
-- **Datenschutz:** Hinweis, dass die Stimme live an andere Gäste geht, nichts aufgenommen oder gespeichert wird, und welcher Dienst den Ton weiterleitet.
+- **Kein Relay (TURN), entschieden:** nur STUN (öffentlicher Dienst), keine Kosten, kein PHP.
+- Folge: Sängerin und Zuhörer können gegenseitig ihre **IP-Adresse** sehen (Hinweis beim Hinstellen und in den Einstellungen; bei Lautstärke 0 baut ein Zuhörer keine Verbindung auf).
+- Folge: In manchen Netzen (Mobilfunk, Firmen) kommt **keine Verbindung** zustande; dort hört man die Stimme nicht.
+- **Zuhörerzahl:** Die Sängerin lädt je Zuhörer etwa 80 kbit/s hoch. Grenze **20** (Konstante); weitere hören nichts.
+- Wer den Tab länger als 10 s verlässt, verliert das Mikrofon (das Lebenszeichen läuft mit der Bildschleife, wie bei allen Plätzen).
 
-## 9. Schritte
+## 9. Offen
 
-1. Mikrofon-Modell und Standplatz im Raum (ohne Ton), ansehen und nachjustieren.
-2. Modul: `mic`, Signale, View; veröffentlichen.
-3. Hinstellen und Verlassen, Belegt-Anzeige.
-4. TURN-Anbieter wählen, PHP-Skript für die Zugangsdaten.
-5. WebRTC und Wiedergabe, nur über TURN.
-6. Bedienung: Stumm, Pegel, Lautstärke, Radio leiser, Texte, Datenschutz-Hinweis.
-7. Gleichlauf messen und einstellen.
-8. Docs nachziehen (`multiplayer.md`, `instruments.md`, `README.md`, `spacetime/README.md`).
-
-**Fertig ist es, wenn:** zwei Rechner in verschiedenen Netzen (einmal Mobilfunk) sich hören, auch in Safari und am Handy; später Dazugekommene hören sofort; nach Verlassen leuchtet keine Aufnahme-Anzeige im Browser; Gesang und Flügel passen für Zuhörer hörbar zusammen.
+1. Test mit echtem Mikrofon und zwei Rechnern in verschiedenen Netzen, auch Safari und Handy.
+2. Pegelanzeige, Gerätewahl, roter Punkt, Radio leiser.
+3. Gleichlauf mit den Instrumenten messen und einstellen.

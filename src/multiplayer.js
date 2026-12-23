@@ -66,6 +66,7 @@ const euler = new THREE.Euler();
  *   onGameRow below (who is up, the end of a shot of somebody else with the balls where they lie, the result)
  */
 export function createMultiplayer(scene, onRoom, announce, onGame) {
+  const voiceIds = new Map(); // guest → identity, for the voice messages
   // "left" waits a few seconds: if the same guest comes back meanwhile (a reload, a flickering connection), neither is news;
   // and the same guest joining again within a few seconds is announced once
   const leaving = new Map(); // name → timer of the waiting "left"
@@ -440,10 +441,18 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
         conn.db.bass.onInsert((_ctx, row) => looked && tellBass(row));
         conn.db.bass.onUpdate((_ctx, _old, row) => looked && tellBass(row));
         // the microphone: who stands there
-        const tellMic = (row) =>
-          onGame({ kind: "mic", sitter: row.sitter ? (roster.get(hex(row.sitter))?.name ?? "") : null, sitterId: row.sitter ? hex(row.sitter) : null, mine: !!row.sitter && hex(row.sitter) === myId });
+        const tellMic = (row) => {
+          if (row.sitter) voiceIds.set(hex(row.sitter), row.sitter);
+          onGame({ kind: "mic", sitter: row.sitter ? (roster.get(hex(row.sitter))?.name ?? "") : null, sitterId: row.sitter ? hex(row.sitter) : null, mine: !!row.sitter && hex(row.sitter) === myId, session: row.session, muted: row.muted });
+        };
         conn.db.mic.onInsert((_ctx, row) => tellMic(row));
         conn.db.mic.onUpdate((_ctx, _old, row) => tellMic(row));
+        // messages to me that set up the voice connection
+        conn.db.my_signals.onInsert((_ctx, row) => {
+          voiceIds.set(hex(row.sender), row.sender);
+          onGame({ kind: "signal", from: hex(row.sender), session: row.session, what: row.kind, data: row.data });
+          call(() => connection?.reducers.ackSignal({ id: row.id }));
+        });
         // what the others play (my own notes have sounded already)
         conn.db.played.onInsert((_ctx, row) => {
           if (looked && hex(row.by) !== myId) onGame({ kind: "played", what: row.kind, note: row.note, velocity: row.velocity / 127 });
@@ -564,7 +573,7 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
             tellPlaces();
             tellChess();
             // (a subscription of its own, and only now that the names are known)
-            conn.subscriptionBuilder().subscribe([tables.mic]);
+            conn.subscriptionBuilder().subscribe([tables.mic, tables.my_signals]);
             const turn = conn.db.turn.id.find(1);
             if (turn) tellClock(turn);
             const radio = conn.db.radio.id.find(1);
@@ -729,6 +738,14 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
     },
     leaveMic() {
       call(() => connection?.reducers.leaveMic());
+    },
+    setMicMuted(muted) {
+      call(() => connection?.reducers.setMicMuted({ muted }));
+    },
+    /** A message of the voice connection to another guest. */
+    voiceSignal(to, session, kind, data) {
+      const receiver = voiceIds.get(to);
+      if (receiver) call(() => connection?.reducers.sendSignal({ receiver, session, kind, data }));
     },
     /** A key, the pedal or a drum hit of mine (velocity 0…1; 0 = let go), for the others. */
     play(what, note, velocity) {

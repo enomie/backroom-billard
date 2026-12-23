@@ -43,6 +43,7 @@ import { createDoor } from "./door.js";
 import { createNeonSign } from "./neon-sign.js";
 import { createPiano } from "./piano.js";
 import { createMic } from "./mic.js";
+import { createVoice } from "./voice.js";
 import { createDrums } from "./drums.js";
 import { DRUMS_MIDI } from "./drums-constants.js";
 import { createBass } from "./bass.js";
@@ -266,6 +267,15 @@ let mic = null; // the microphone in front of the piano (mic.js)
 let micSitter = null; // multiplayer: the name of the guest who stands there (not me), or null
 let micSitterId = null; // and who he is
 let micMine = false; // the database says that I stand there
+let micMuted = false;
+// the singer's voice: live from browser to browser, the database only helps to connect
+const voice = createVoice(
+  (to, session, kind, data) => multiplayer.voiceSignal(to, session, kind, data),
+  () => {
+    roomNote("mic.none");
+    if (myPlace === MIC_PLACE) leaveSeat();
+  }
+);
 let bassMine = false;
 let bassSitter = null;
 let bassSitterId = null;
@@ -1206,6 +1216,8 @@ function setupControls() {
         requestLeave(); // (Backspace gets up: it is no note, and Escape would also end the full screen)
       } else if (myPlace === DRUMS_PLACE) {
         if (cameraMove.active || (mpMode && !drumsMine) || !drums.keyDown(e.code, e.repeat)) return; // (the other keys keep working at the drums)
+      } else if (myPlace === MIC_PLACE && e.code === "KeyM") {
+        if (!e.repeat && micMine) multiplayer.setMicMuted(!micMuted);
       } else if (myPlace === BASS_PLACE) {
         if (cameraMove.active || (mpMode && !bassMine) || !bass.keyDown(e.code, e.repeat)) return;
       } else if (isDart(myPlace)) {
@@ -1445,6 +1457,15 @@ function setupControls() {
   volumeSlider.addEventListener("input", () => {
     radio.setVolume(Number(volumeSlider.value) / 100);
     renderFill();
+  });
+  // the singer's voice only for me (kept in the browser; at 0 no connection)
+  const voiceSlider = document.getElementById("settings-voice-volume");
+  const fillVoice = () => voiceSlider.style.setProperty("--fill", `${voiceSlider.value}%`);
+  voiceSlider.value = String(Math.round(voice.getVolume() * 100));
+  fillVoice();
+  voiceSlider.addEventListener("input", () => {
+    voice.setVolume(Number(voiceSlider.value) / 100);
+    fillVoice();
   });
   settings = createSettings(
     () => {
@@ -2747,6 +2768,7 @@ function onMultiplayerGame(e) {
     takenRows = [];
     pianoSitter = pianoSitterId = drumsSitter = drumsSitterId = bassSitter = bassSitterId = micSitter = micSitterId = null;
     pianoMine = drumsMine = bassMine = micMine = false;
+    voice.update(null);
     dartNow = null;
     dartGame.setMatch(null);
     piano.releaseRemote();
@@ -2787,10 +2809,18 @@ function onMultiplayerGame(e) {
     renderSeatButton();
     return;
   }
+  if (e.kind === "signal") {
+    voice.signal({ from: e.from, session: e.session, kind: e.what, data: e.data });
+    return;
+  }
   if (e.kind === "mic") {
     // who stands at the microphone; if the database took me away (my turn), I step down
     const wasMine = micMine;
     micMine = e.mine;
+    micMuted = e.muted;
+    voice.update(e.sitterId ? { session: e.session, singer: e.sitterId, mine: e.mine, muted: e.muted } : null);
+    if (e.mine && !wasMine) roomNote("mic.live");
+    else if (e.mine) roomNote(e.muted ? "mic.muted" : "mic.unmuted");
     micSitter = e.sitter !== null && !e.mine ? e.sitter : null;
     micSitterId = e.mine ? null : e.sitterId;
     if (!e.mine && (wasMine || micSitter !== null) && myPlace === MIC_PLACE) leaveSeat();
