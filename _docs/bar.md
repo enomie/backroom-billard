@@ -14,7 +14,7 @@ Eine Bar an der langen Wand **gegenüber dem Radio** (`x = -ROOM_WIDTH/2`, in H�
 
 ## Hauptmodul (umgesetzt)
 
-- **Stellung:** Die Rückseite steht **1 m von der Wand** entfernt (Platz für den Barkeeper), die Vorderseite zeigt in den Raum (`BAR_WALL_DISTANCE`).
+- **Stellung:** Die Rückseite steht **1,6 m von der Wand** entfernt (Platz für den Barkeeper), die Vorderseite zeigt in den Raum (`BAR_WALL_DISTANCE`).
 - **Maße:** 3 m breit, 0,6 m tief (zur Wand hin), 1,2 m hoch insgesamt.
 - **Sockel:** Silber (Metall), 0,16 m hoch, rundum 3 cm kleiner als der Holzblock.
 - **Block:** Holz mit Maserung, bis unter die Platte.

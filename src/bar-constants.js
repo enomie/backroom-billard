@@ -6,7 +6,7 @@ export const BAR_WALL_SIDE = -RADIO_WALL_SIDE;
 /** Position along the wall (z, 0 = in line with the table center). */
 export const BAR_WALL_Z = 0;
 /** Distance from the wall to the back of the bar (m): room for the bartender. */
-export const BAR_WALL_DISTANCE = 1;
+export const BAR_WALL_DISTANCE = 1.6;
 
 /** Main module: width along the wall, depth towards the wall, total height (m). */
 export const BAR_WIDTH = 3;
