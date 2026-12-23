@@ -2,7 +2,7 @@
 
 > **Status: geplant, nichts davon umgesetzt.** Ziel: gleich die vollständige Fassung, kein Wegwerf-Test.
 
-Vor dem Flügel steht ein Mikrofon. Wer sich daran stellt, wird **live** von allen im Multiplayer-Raum gehört, mit dem Ton **vom Mikrofon aus** (Richtung und Entfernung folgen der Kamera). Der Ton läuft per **WebRTC** direkt von Browser zu Browser; SpacetimeDB vermittelt nur.
+Vor dem Flügel steht ein Mikrofon. Wer sich daran stellt, wird **live** von allen im Multiplayer-Raum gehört, mit dem Ton **vom Mikrofon aus** (Richtung und Entfernung folgen der Kamera). Der Ton läuft per **WebRTC** über einen externen **Relay-Server (TURN)**; SpacetimeDB vermittelt nur.
 
 ## 1. Standplatz
 
@@ -90,9 +90,8 @@ Die Sängerin hört den Flügel um den Datenbank-Weg verspätet und singt darauf
 
 ## 8. Server und Kosten
 
-- **STUN:** ein öffentlicher Dienst genügt.
-- **TURN:** nötig für Netze ohne Direktverbindung. Externer Anbieter; kurzlebige Zugangsdaten holt ein kleines **PHP-Skript** auf dem eigenen Server (der geheime Schlüssel bleibt dort), mit Aufrufgrenze, weil PHP die Gäste nicht prüfen kann. Anbieter, Preis und Freimenge vor dem Bau prüfen.
-- **IP-Adressen:** Vorschlag: **immer über TURN** (`iceTransportPolicy: "relay"`), damit sich Fremde nicht gegenseitig sehen. Kostet Datenverkehr und etwas Verzögerung. **Zu entscheiden.**
+- **Immer über TURN (entschieden):** `iceTransportPolicy: "relay"`, damit die Gäste gegenseitig keine IP-Adressen sehen. Ohne erreichbaren TURN-Server gibt es keine Stimme (Meldung im Spiel), nie eine Direktverbindung als Ersatz.
+- **TURN:** externer Anbieter; kurzlebige Zugangsdaten holt ein kleines **PHP-Skript** auf dem eigenen Server (der geheime Schlüssel bleibt dort), mit Aufrufgrenze, weil PHP die Gäste nicht prüfen kann. Anbieter, Preis und Freimenge vor dem Bau prüfen.
 - **Zuhörerzahl:** Die Sängerin lädt je Zuhörer etwa 80 kbit/s hoch. Grenze **20** (Konstante), weitere sehen „Stimme: Raum voll“. Darüber bräuchte es einen Medienserver.
 - **Datenschutz:** Hinweis, dass die Stimme live an andere Gäste geht, nichts aufgenommen oder gespeichert wird, und welcher Dienst den Ton weiterleitet.
 
@@ -101,8 +100,8 @@ Die Sängerin hört den Flügel um den Datenbank-Weg verspätet und singt darauf
 1. Mikrofon-Modell und Standplatz im Raum (ohne Ton), ansehen und nachjustieren.
 2. Modul: `mic`, Signale, View; veröffentlichen.
 3. Hinstellen und Verlassen, Belegt-Anzeige.
-4. WebRTC und Wiedergabe mit STUN.
-5. TURN mit PHP-Skript.
+4. TURN-Anbieter wählen, PHP-Skript für die Zugangsdaten.
+5. WebRTC und Wiedergabe, nur über TURN.
 6. Bedienung: Stumm, Pegel, Lautstärke, Radio leiser, Texte, Datenschutz-Hinweis.
 7. Gleichlauf messen und einstellen.
 8. Docs nachziehen (`multiplayer.md`, `instruments.md`, `README.md`, `spacetime/README.md`).
