@@ -177,6 +177,7 @@ export default {
   "help.seat": "Chairs and bar stools (free camera, close to one: F or the button sits you down, Backspace or the button gets you up): drag to look around; R drinks, T smokes.",
   "help.piano": "Piano (free camera, close to it: F or the button sits you down, Backspace or the button gets you up): the keys play it, Z S X D V … from C4 and Q 2 W 3 E R … from C5 (C5 is also , L . ; /). Or click the keys. Drag beside the keys to look around.",
   "help.drums": "Drums (free camera, close to them: F or the button): Space = kick, S snare, D hi-hat, A hi-hat pedal, F and G toms, J ride, K splash, L brushes. Or click the drums. A USB MIDI keyboard or pad plays them too.",
+  "midi.click": "click once for sound",
   "midi.octave": "Octave {shift}",
   "midi.played": "played: {note}",
   "midi.low": "{note} too low, press +",

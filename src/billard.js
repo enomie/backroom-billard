@@ -1481,17 +1481,17 @@ function connectMidi() {
     const kind = myInstrument();
     if (e.type !== "on" || !kind) return;
     midiOctave.setInstrument(kind);
-    const note = midiOctave.shift(e.note);
+    const { note } = e; // (already in the octave set with − / +, see midiin.js)
     if (kind === "drums") {
       if (DRUMS_MIDI[note]) drums.hit(DRUMS_MIDI[note], e.velocity);
-      midiOctave.show(note, DRUMS_MIDI[note] ? "played" : "none");
+      midiOctave.show(e, DRUMS_MIDI[note] ? "played" : "none");
       return;
     }
     playing.add(source);
     const result = (kind === "bass" ? bass : piano).midiDown(source, note, e.velocity);
-    midiOctave.show(note, result);
+    midiOctave.show(e, result);
   });
-  startMidi((devices) => midiOctave.setConnected(devices.length > 0));
+  startMidi((devices) => midiOctave.setDevices(devices));
 }
 
 /** Somebody else sits there (multiplayer). */

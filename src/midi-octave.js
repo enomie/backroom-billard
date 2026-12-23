@@ -1,26 +1,23 @@
 /** The − / + buttons at an instrument: by how many octaves a MIDI keyboard is shifted there, and what its last key played. */
 import { t, onLanguageChange } from "./i18n/index.js";
-import { setOctaveProfile, stepOctave, getOctave } from "./beat-studio/midiin.js";
+import { setOctaveProfile, stepOctave, getOctave, noteName, needsClick } from "./beat-studio/midiin.js";
 
-const DEFAULT_OCTAVE = { bass: -2, piano: 0, drums: 0 };
-const NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const DEFAULT_OCTAVE = { bass: 0, piano: 0, drums: 0 };
 
 export function createMidiOctave() {
   const dock = document.getElementById("midi-octave");
   const label = document.getElementById("midi-octave-label");
   let kind = null; // the instrument I sit at
-  let connected = false;
+  let devices = []; // names of the connected keyboards
   let last = null; // { note, result } of the last key
 
   function render() {
-    dock.hidden = !kind || !connected;
+    dock.hidden = !kind || !devices.length;
     if (dock.hidden) return;
     const shift = getOctave();
-    const parts = [t("midi.octave", { shift: shift > 0 ? `+${shift}` : shift })];
-    if (last) {
-      const name = `${NAMES[((last.note % 12) + 12) % 12]}${Math.floor(last.note / 12) - 1}`;
-      parts.push(t(`midi.${last.result}`, { note: name }));
-    }
+    const parts = [devices.join(", "), t("midi.octave", { shift: shift > 0 ? `+${shift}` : shift })];
+    if (needsClick()) parts.push(t("midi.click"));
+    else if (last) parts.push(`${noteName(last.key)} → ${t(`midi.${last.result}`, { note: noteName(last.note) })}`);
     label.textContent = parts.join(" · ");
   }
 
@@ -47,13 +44,13 @@ export function createMidiOctave() {
       last = null;
       render();
     },
-    setConnected(next) {
-      connected = next;
+    setDevices(next) {
+      devices = next;
       render();
     },
     /** Show what a key played: result "played", "low", "high" or "none". */
-    show(note, result) {
-      last = { note, result };
+    show({ key, note }, result) {
+      last = { key, note, result };
       render();
     },
   };

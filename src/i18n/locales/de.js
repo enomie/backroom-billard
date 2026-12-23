@@ -177,6 +177,7 @@ export default {
   "help.seat": "Sessel und Barhocker (freie Kamera, nah dran: F oder der Knopf setzt dich hin, Rücktaste oder der Knopf steht auf): zum Umschauen ziehen; R trinkt, T raucht.",
   "help.piano": "Klavier (freie Kamera, nahe dran: F oder der Knopf setzt dich hin, die Rücktaste oder der Knopf steht wieder auf): Die Tasten spielen es, Z S X D V … ab dem C4 und Q 2 W 3 E R … ab dem C5 (das C5 auch auf , L . ; /). Oder die Tasten anklicken. Zum Umschauen neben den Tasten ziehen.",
   "help.drums": "Schlagzeug (freie Kamera, nah daran: F oder der Knopf): Leertaste = Bassdrum, S Snare, D Hi-Hat, A Hi-Hat-Pedal, F und G Toms, J Ride, K Splash, L Besen. Oder die Trommeln anklicken. Ein USB-MIDI-Keyboard oder -Pad spielt sie auch.",
+  "midi.click": "einmal klicken, dann gibt es Ton",
   "midi.octave": "Oktave {shift}",
   "midi.played": "gespielt: {note}",
   "midi.low": "{note} zu tief, + drücken",
