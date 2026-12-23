@@ -79,6 +79,7 @@ export function drumMaterials() {
   });
   return {
     shell: metalMaterial({ color: C.DRUMS_COLOR_SHELL, roughness: 0.2, map: flakes, bumpMap: flakes, bumpScale: 0.8 }),
+    lacquer: new THREE.MeshPhysicalMaterial({ color: 0x0b0b0b, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }),
     chrome: metalMaterial({ color: C.DRUMS_COLOR_CHROME, roughness: 0.1 }),
     brass: metalMaterial({ color: C.DRUMS_COLOR_BRASS, roughness: 0.3, side: THREE.DoubleSide, map: grooves, bumpMap: grooves, bumpScale: 0.5 }),
   };
@@ -88,6 +89,15 @@ export function drumMaterials() {
 function headMaterial(wear, logo = false) {
   const map = headTexture(wear, logo);
   return new THREE.MeshStandardMaterial({ map, roughness: 0.85, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: C.DRUMS_HEAD_GLOW });
+}
+
+/** A flat ring around the y axis. */
+function bandGeometry(inner, outer, height) {
+  const h = height / 2;
+  const corners = [[inner, -h], [outer, -h], [outer, h], [inner, h], [inner, -h]];
+  // every face gets its own two points, so the edges stay sharp
+  const faces = corners.slice(1).map((to, i) => new THREE.LatheGeometry([new THREE.Vector2(...corners[i]), new THREE.Vector2(...to)], 56));
+  return mergeGeometries(faces);
 }
 
 /** One drum into `body`: centred on y = 0 for the kick, otherwise the top head at y = 0. */
@@ -108,15 +118,21 @@ export function addDrum(body, name, radius, depth, materials) {
     // the kick's front head (up) carries the name, its back head is the one the beater hits
     const material = headMaterial(C.DRUMS_HEAD_WEAR[name] * (up > 0 || kick ? 1 : 0), kick && up > 0);
     add(new THREE.CircleGeometry(radius - 0.004, 48), material, y - up * 0.004).rotation.x = (-up * Math.PI) / 2;
-    const hoop = new THREE.TorusGeometry(radius + 0.003, kick ? 0.016 : 0.008, 10, 56);
-    add(hoop, kick ? shell : chrome, y + up * 0.003).rotation.x = Math.PI / 2;
+    if (kick) {
+      // a flat wooden hoop, black lacquer with an inlay in the colour of the shell
+      add(bandGeometry(radius - 0.004, radius + 0.014, 0.036), materials.lacquer, y + up * 0.002);
+      add(new THREE.CylinderGeometry(radius + 0.0148, radius + 0.0148, 0.018, 56, 1, true), shell, y + up * 0.002);
+      add(new THREE.RingGeometry(radius - 0.001, radius + 0.011, 56), shell, y + up * 0.0206).rotation.x = (-up * Math.PI) / 2;
+    } else {
+      add(new THREE.TorusGeometry(radius + 0.003, 0.008, 10, 56), chrome, y + up * 0.003).rotation.x = Math.PI / 2;
+    }
   }
 
   // tension rods from the hoops into the lugs
   const parts = [];
   const lugs = C.DRUMS_LUGS[name];
   const deep = depth > 0.25;
-  const out = radius + 0.014;
+  const out = radius + (kick ? 0.026 : 0.014);
   for (let i = 0; i < lugs; i++) {
     const angle = ((i + 0.5) / lugs) * Math.PI * 2;
     const put = (geometry, y, r) => parts.push(geometry.translate(0, y, r).rotateY(angle));
@@ -125,7 +141,15 @@ export function addDrum(body, name, radius, depth, materials) {
     for (const y of centres) put(new THREE.CapsuleGeometry(0.009, lugLength, 4, 8), y, radius + 0.006);
     for (const [hoopY, lugY] of deep ? [[top, centres[0]], [bottom, centres[1]]] : [[top, centres[0]], [bottom, centres[0]]]) {
       put(new THREE.CylinderGeometry(0.0032, 0.0032, Math.abs(hoopY - lugY), 6), (hoopY + lugY) / 2, out);
-      put(new THREE.CylinderGeometry(0.006, 0.006, 0.012, 8), hoopY, out);
+      if (kick) {
+        // the claw that grips the hoop, and the T handle of the rod behind it
+        const up = hoopY === top ? 1 : -1;
+        put(new THREE.BoxGeometry(0.022, 0.008, 0.028), hoopY + up * 0.023, radius + 0.016);
+        put(new THREE.BoxGeometry(0.022, 0.024, 0.008), hoopY + up * 0.013, out);
+        put(new THREE.CylinderGeometry(0.004, 0.004, 0.04, 8).rotateZ(Math.PI / 2), hoopY + up * 0.033, out);
+      } else {
+        put(new THREE.CylinderGeometry(0.006, 0.006, 0.012, 8), hoopY, out);
+      }
     }
   }
   // the lever of the snare wires
