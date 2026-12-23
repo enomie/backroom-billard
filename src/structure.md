@@ -95,6 +95,8 @@ src/
 ├── account-key.js
 ├── ashtray-constants.js
 ├── ashtray.js
+├── coat-stand-constants.js
+├── coat-stand.js
 ├── atmosphere.js
 ├── audio.js
 ├── backbar.js

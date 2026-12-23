@@ -89,6 +89,10 @@ Code: `src/door.js`, Werte in `door-constants.js`. Aus Rücksicht auf die Bildra
 - **Tür:** alte Doppel-Pendeltür aus dem Holz der Wandvertäfelung (gleiche Maserung und Farbe, lackiert; `wainscotWoodMaterial` in `wood.js`), **ohne Spalten** (`DOOR_GAP` 0). Jeder Flügel hat oben 3 × 3 Scheiben, unten zwei Füllungen, eine schräge Druckstange aus goldenem Chrom und drei kurze Bänder aus Messing. Schatten wirft sie keine. Sie bewegt sich nicht.
 - **Glas:** durchsichtiges, **gewelltes Bernsteinglas**, leicht emissiv (0,5). Auf der mittleren Scheibe der Mitte des linken Flügels steht das **gespiegelte goldene B**, auf der gleichen Scheibe des rechten Flügels das **normale B** (`DOOR_LOGO_*`).
 
+## Kleiderständer (umgesetzt, nur Deko)
+
+Links und rechts der Tür je ein Bugholz-Ständer im Thonet-Stil (`coat-stand.js`, Maße und Farben in `coat-stand-constants.js`). Vom Raum aus gesehen links: eine senfgelbe Cordjacke und zwei Schirme (schwarz, weinrot); rechts: Lederjacke, petrolblaue Tweedjacke und ein grüner Schirm.
+
 ## Neonschild (umgesetzt)
 
 An der kurzen Wand **gegenüber der Tür** (`src/neon-sign.js`, Werte in `src/neon-sign-constants.js`): **BACKROOM** in leuchtendem Blau über **BILLARD** in leuchtendem Gelb, in der Schrift des Titels (Limelight), 1,5 m breit, Mitte auf 2,7 m Höhe. Die Buchstaben sind als **Leuchtröhren** gezeichnet (Umriss mit hellem Kern und Schein) auf einer Fläche, die zum Bild **addiert** wird: kein echtes Licht, also kein Aufwand pro Pixel, und kein Nebel schluckt es. Die Wand bekommt dadurch keinen Lichtschein.

@@ -24,6 +24,7 @@ import { createChessGame } from "./chess-game.js";
 import { CHESS_TABLE_X, CHESS_TABLE_Z } from "./chess-table-constants.js";
 import { createCandles } from "./candle.js";
 import { createAshtrays } from "./ashtray.js";
+import { createCoatStands } from "./coat-stand.js";
 import { createGlasses } from "./glasses.js";
 import { createBottles } from "./bottles.js";
 import { createCigarettes } from "./cigarettes.js";
@@ -430,7 +431,7 @@ function init() {
 }
 
 /** Groups of the scene whose objects stand still for the whole game. */
-const STATIC_GROUPS = new Set(["room", "furniture", "bottles", "ashtrays", "wall-lamps", "ceiling-lamps", "atmosphere", "cigarette-packs", "chess-table"]);
+const STATIC_GROUPS = new Set(["room", "furniture", "bottles", "ashtrays", "wall-lamps", "ceiling-lamps", "atmosphere", "cigarette-packs", "chess-table", "coat-stands"]);
 
 /** Jump the cue camera to the cue ball (start, new rack). */
 function snapFpsCamera() {
@@ -476,6 +477,7 @@ function setupLightingAndRoom() {
   placeKitFactory = createPlaceKits({ glasses, packs, lighters, ashtrays, cigarettes });
   radio = createRadio(scene);
   lightSwitch = createLightSwitch(scene);
+  createCoatStands(scene); // beside the door (only looks)
   createCoinBox(scene); // only looks (see coin-box.js)
   createBar(scene, glasses, bottles);
   createBarLamps(scene);
