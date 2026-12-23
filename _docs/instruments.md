@@ -37,7 +37,7 @@ Rechts neben dem Flügel (`src/bass.js`, Maße in `bass-constants.js`): Kontraba
 
 Alle angeschlossenen Geräte verbinden sich **von selbst**, auch wenn man sie später einsteckt. Es gibt nichts auszuwählen.
 
-- **Browser:** Chrome, Edge oder Firefox (Safari kann kein Web MIDI). Nur über `https://` oder `localhost`. Beim ersten Mal fragt der Browser um Erlaubnis; „Zulassen“, er merkt es sich. Wurde abgelehnt: Schloss-Symbol neben der Adresse, MIDI wieder erlauben.
+- **Browser:** Chrome, Edge oder Firefox (Safari kann kein Web MIDI). Nur über `https://` oder `localhost`. Erst beim ersten Hinsetzen an ein Instrument (nicht schon beim Laden) fragt der Browser um Erlaubnis; „Zulassen“, er merkt es sich. Wurde abgelehnt: Schloss-Symbol neben der Adresse, MIDI wieder erlauben.
 - **Am Flügel** spielt das Keyboard den Flügel: Anschlagstärke und Haltepedal (CC 64) wirken; Töne außerhalb A0 bis C8 gibt es nicht.
 - **Am Schlagzeug** spielt es das Schlagzeug nach der General-MIDI-Belegung (36 Bassdrum, 38 Snare, 42 Hi-Hat, 46 offene Hi-Hat, 44 Pedal, 41/43/45 tiefes Tom, 47/48/50 hohes Tom, 49/55/57 Splash, 51/59 Ride, 39 Besen).
 - **Mehrspieler:** Nur wer am Instrument sitzt, spielt es. Die anderen hören Anschlagstärke und Haltepedal mit.

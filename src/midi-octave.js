@@ -1,6 +1,6 @@
 /** The − / + buttons at an instrument: by how many octaves a MIDI keyboard is shifted there, and what its last key played. */
 import { t, onLanguageChange } from "./i18n/index.js";
-import { setOctaveProfile, stepOctave, getOctave, noteName, needsClick } from "./beat-studio/midiin.js";
+import { startMidi, setOctaveProfile, stepOctave, getOctave, noteName, needsClick } from "./beat-studio/midiin.js";
 
 const DEFAULT_OCTAVE = { bass: 0, piano: 0, drums: 0 };
 
@@ -43,10 +43,11 @@ export function createMidiOctave() {
       if (kind) setOctaveProfile(kind, DEFAULT_OCTAVE[kind]);
       last = null;
       render();
-    },
-    setDevices(next) {
-      devices = next;
-      render();
+      // the browser asks for MIDI only now, not on page load (asked once, a refusal again at the next seat)
+      if (kind) startMidi((next) => {
+        devices = next;
+        render();
+      });
     },
     /** Show what a key played: result "played", "low", "high" or "none". */
     show({ key, note }, result) {

@@ -44,7 +44,7 @@ import { createDrums } from "./drums.js";
 import { DRUMS_MIDI } from "./drums-constants.js";
 import { createBass } from "./bass.js";
 import { PLAYED_PIANO, PLAYED_PEDAL, PLAYED_DRUM, PLAYED_BASS } from "./multiplayer-constants.js";
-import { onMidi, startMidi } from "./beat-studio/midiin.js";
+import { onMidi } from "./beat-studio/midiin.js";
 import { createMidiOctave } from "./midi-octave.js";
 import { createPlayerState } from "./player-state.js";
 import { SWAY_PITCH_OFFSET } from "./player-constants.js";
@@ -1532,7 +1532,6 @@ function connectMidi() {
     const result = (kind === "bass" ? bass : piano).midiDown(source, note, e.velocity);
     midiOctave.show(e, result);
   });
-  startMidi((devices) => midiOctave.setDevices(devices));
 }
 
 /** Somebody else sits there (multiplayer). */
