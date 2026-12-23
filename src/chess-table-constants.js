@@ -38,6 +38,8 @@ export const CHESS_BOARD_RIM = 0.015;
 export const CHESS_BOARD_HEIGHT = 0.015;
 /** The pieces are a bit taller than their model, so they read better from the chair. */
 export const CHESS_PIECE_STRETCH = 1.25;
+/** How far the knights are turned from straight ahead (rad). */
+export const CHESS_KNIGHT_TURN = 0.8;
 export const CHESS_COLOR_LIGHT = 0xdecbb4;
 export const CHESS_COLOR_DARK = 0x4f423a;
 /** The pieces are glass, ivory and dark red (fields as LIQUID_LOOKS in glasses-constants.js; emissive: the light the body holds). */

@@ -143,7 +143,11 @@ export function createChessGame(scene, showClock, online) {
       const [x, z] = squareXZ(piece.square);
       mesh.position.set(x, top, z);
       mesh.renderOrder = 2; // after the marks on the board, which show through the glass
-      if (piece.type === "n") mesh.rotation.y = piece.color === "w" ? -Math.PI / 2 : Math.PI / 2; // towards the other side
+      // the knights look towards the other side, turned towards the middle so that their profile shows
+      if (piece.type === "n") {
+        const inward = (x < 0 ? 1 : -1) * (piece.color === "w" ? -1 : 1);
+        mesh.rotation.y = (piece.color === "w" ? -Math.PI / 2 : Math.PI / 2) + inward * C.CHESS_KNIGHT_TURN;
+      }
       mesh.userData.square = piece.square;
       pieces.add(mesh);
     }
