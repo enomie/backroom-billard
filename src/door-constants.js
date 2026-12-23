@@ -43,9 +43,9 @@ export const DOOR_HINGE_PLATE = 0.14;
 /** The wall of light behind the glass (a flat plate at the back of the reveal). */
 export const DOOR_BACKDROP_COLOR = 0xffe7bd;
 
-/** Black iron, dark bronze bars (the wood is the wood of the wall paneling). */
+/** Black iron, golden bars (the wood is the wood of the wall paneling). */
 export const DOOR_COLOR_IRON = 0x1c1a18;
-export const DOOR_COLOR_BRONZE = 0x8a6030;
+export const DOOR_COLOR_GOLD = 0xe0b354;
 
 /** Amber, see-through, wavy glass: tint, opacity, how strongly the waves bend the highlights, glow (the glass shines a little by itself). */
 export const DOOR_GLASS_COLOR_BASE = "#c97a10";

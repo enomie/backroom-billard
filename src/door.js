@@ -3,6 +3,7 @@
  * reveal and trim: a dummy that does not open. A glowing plate at the back of the reveal stands in
  * for the light behind the glass. See door-constants.js and _docs/look.md.
  */
+import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ROOM_LENGTH } from "./room-constants.js";
@@ -138,7 +139,7 @@ export function createDoor(scene) {
 
   const wood = wainscotWoodMaterial(); // the same wood as the wall paneling
   const iron = new THREE.MeshStandardMaterial({ color: C.DOOR_COLOR_IRON, roughness: 0.5, metalness: 0.7 });
-  const bronze = new THREE.MeshStandardMaterial({ color: C.DOOR_COLOR_BRONZE, roughness: 0.45, metalness: 0.5, emissive: C.DOOR_COLOR_BRONZE, emissiveIntensity: 0.15 });
+  const gold = metalMaterial({ color: C.DOOR_COLOR_GOLD, roughness: 0.25 }); // the push bars: gilded chrome
   const glassMaterial = new THREE.MeshStandardMaterial({
     map: glassColorTexture(),
     normalMap: glassNormalTexture(),
@@ -275,7 +276,7 @@ export function createDoor(scene) {
     const lowEnd = new THREE.Vector3(topEnd.x - dir * C.DOOR_BAR_RUN, topEnd.y - C.DOOR_BAR_RISE, barZ);
     const metal = [rod(lowEnd, topEnd, C.DOOR_BAR_RADIUS)];
     for (const end of [lowEnd, topEnd]) metal.push(rod(end, end.clone().setZ(T / 2), C.DOOR_BAR_RADIUS * 0.8));
-    add(mergeGeometries(metal.map((g) => g.toNonIndexed())), bronze, leaves);
+    add(mergeGeometries(metal.map((g) => g.toNonIndexed())), gold, leaves);
 
     // strap hinges at the hinge edge
     const straps = [];
