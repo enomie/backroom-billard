@@ -4,7 +4,7 @@
 
 ## Entschieden
 
-- **Platz:** auf der Radio-Seite, vom Sideboard 3 m Richtung Eingangstür: Tischmitte `x = 4.6`, `z = 3` (Ursprung = Mitte des Billardtischs). Etwa 2,6 m zum nächsten runden Tisch.
+- **Platz:** auf der Radio-Seite, vom Sideboard 3 m Richtung Eingangstür: Tischmitte `x = 4.6`, `z = 3` (Ursprung = Mitte des Billardtischs). Etwa 4 m zum nächsten runden Tisch.
 - **Stühle:** zwei Holzstühle wie auf der Vorlage (Foto eines Bistrotischs): breites Lehnenbrett, senkrechte Stäbe darunter, dunkelbrauner Ledersitz.
 
 ## Aufbau

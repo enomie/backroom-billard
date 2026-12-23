@@ -46,6 +46,7 @@ import { createWallet } from "./wallet.js";
 import { createStakeWindow } from "./stake-window.js";
 import { createRankingPanel } from "./ranking-panel.js";
 import { debugFlag } from "./debug-flags.js";
+import { applyDebugCamera } from "./debug-camera.js";
 import { createFullscreenButton } from "./fullscreen.js";
 import { createSeats } from "./seats.js";
 import { createPlaceKits } from "./place-kits.js";
@@ -2240,6 +2241,7 @@ function gameLoop(currentTime) {
   }
 
   updateShadows(frameSeconds);
+  applyDebugCamera(camera);
   perfHud?.renderStart();
   renderer.render(scene, camera);
   perfHud?.renderEnd();
