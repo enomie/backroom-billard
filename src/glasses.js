@@ -65,7 +65,7 @@ import {
   DRINK_SIPS,
   BEER_FOAM_DECAY_SECONDS,
 } from "./glasses-constants.js";
-import { clearLiquid, reflectGlass } from "./glass-material.js";
+import { applyBallReflection } from "./ball-reflection.js";
 
 const lathe = (pts, segments = 48) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), segments);
 
@@ -349,20 +349,74 @@ export function createGlasses(scene, taken) {
     depthWrite: false,
   });
   const liquidTime = { value: 0 }; // seconds, for the rising bubbles
+  const colorVec = (hex) => {
+    const k = new THREE.Color(hex);
+    return `vec3(${k.r.toFixed(4)}, ${k.g.toFixed(4)}, ${k.b.toFixed(4)})`;
+  };
+  /** A clear drink: dark in the middle of the glass, light and thin at the edges (see LIQUID_LOOKS). */
+  const clearLiquid = (look, key) => {
+    const material = new THREE.MeshPhysicalMaterial({
+      color: look.center,
+      transparent: true,
+      opacity: look.opacityCenter,
+      roughness: look.roughness ?? 0.1,
+      clearcoat: 0.6,
+      clearcoatRoughness: 0.1,
+      vertexColors: look.vertexColors ?? true, // the bright meniscus, the dark middle of the surface (the lathes have them)
+    });
+    material.onBeforeCompile = (shader) => {
+      if (look.sparkle) {
+        // fine bubbles: tiny bright points at fixed places in the liquid
+        shader.uniforms.uTime = liquidTime;
+        shader.vertexShader = shader.vertexShader
+          .replace("#include <common>", "#include <common>\nvarying vec3 vLiquid;")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLiquid = position;");
+        shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vLiquid;\nuniform float uTime;");
+      }
+      // round bubbles that rise: a lattice of cells, one bubble in some of them; each column rises at its own speed
+      const sparkle = look.sparkle
+        ? `vec2 column = floor( vLiquid.xz * 420.0 );
+          float rise = 0.6 + 0.8 * fract( sin( dot( column, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
+          vec3 bp = vec3( vLiquid.x * 420.0, vLiquid.y * 420.0 - uTime * rise * 4.0, vLiquid.z * 420.0 );
+          vec3 cell = floor( bp );
+          vec3 h = fract( sin( vec3( dot( cell, vec3( 12.9898, 78.233, 37.719 ) ), dot( cell, vec3( 39.346, 11.135, 83.155 ) ), dot( cell, vec3( 73.156, 52.235, 9.151 ) ) ) ) * 43758.5453 );
+          float bubble = h.x < ${look.sparkle.toFixed(3)} ? 1.0 - smoothstep( 0.14, 0.26, length( bp - cell - ( 0.3 + 0.4 * h.yzy ) ) ) : 0.0;
+          totalEmissiveRadiance += bubble * ${colorVec(look.bubble ?? 0xbcad7c)};`
+        : "";
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+        {
+          float depth = pow( clamp( abs( dot( normal, normalize( vViewPosition ) ) ), 0.0, 1.0 ), ${look.power.toFixed(2)} );
+          totalEmissiveRadiance += ( 1.0 - depth ) * ${colorVec(look.glow)}; // light shines through the thin edges
+          diffuseColor.rgb = mix( ${colorVec(look.edge)}, ${colorVec(look.center)}, depth );
+          #ifdef USE_COLOR
+            diffuseColor.rgb *= vColor.rgb;
+          #endif
+          diffuseColor.a = mix( ${look.opacityEdge.toFixed(3)}, ${look.opacityCenter.toFixed(3)}, depth );
+          // the glossy streak of a window on the glass wall (a narrow band on the side facing the light)
+          totalEmissiveRadiance += vec3( 0.34 ) * ${(look.streak ?? 1).toFixed(2)} * ( smoothstep( 0.10, 0.0, abs( normal.x - 0.5 ) ) + 0.35 * smoothstep( 0.30, 0.0, abs( normal.x - 0.5 ) ) ) * ( 1.0 - abs( normal.y ) );
+          ${sparkle}
+        }`
+      );
+    };
+    material.customProgramCacheKey = () => `liquid-${key}`;
+    return material;
+  };
   const mats = {
-    red: clearLiquid(LIQUID_LOOKS.redWine, "red", liquidTime),
-    white: clearLiquid(LIQUID_LOOKS.whiteWine, "white", liquidTime),
-    beer: clearLiquid(LIQUID_LOOKS.beer, "beer", liquidTime),
-    whiskey: clearLiquid(LIQUID_LOOKS.whiskey, "whiskey", liquidTime),
+    red: clearLiquid(LIQUID_LOOKS.redWine, "red"),
+    white: clearLiquid(LIQUID_LOOKS.whiteWine, "white"),
+    beer: clearLiquid(LIQUID_LOOKS.beer, "beer"),
+    whiskey: clearLiquid(LIQUID_LOOKS.whiskey, "whiskey"),
     foam: new THREE.MeshPhysicalMaterial({ color: BEER_FOAM_COLOR, roughness: 0.9, clearcoat: 0.6, clearcoatRoughness: 0.1 }),
-    coffee: clearLiquid(LIQUID_LOOKS.coffee, "coffee", liquidTime),
-    cream: clearLiquid(LIQUID_LOOKS.cream, "cream", liquidTime),
-    vodka: clearLiquid(LIQUID_LOOKS.vodka, "vodka", liquidTime),
-    cognac: clearLiquid(LIQUID_LOOKS.cognac, "cognac", liquidTime),
-    champagne: clearLiquid(LIQUID_LOOKS.champagne, "champagne", liquidTime),
-    tonic: clearLiquid(LIQUID_LOOKS.tonic, "tonic", liquidTime),
-    cocktail: clearLiquid(LIQUID_LOOKS.cocktail, "cocktail", liquidTime),
-    ice: clearLiquid(LIQUID_LOOKS.ice, "ice", liquidTime),
+    coffee: clearLiquid(LIQUID_LOOKS.coffee, "coffee"),
+    cream: clearLiquid(LIQUID_LOOKS.cream, "cream"),
+    vodka: clearLiquid(LIQUID_LOOKS.vodka, "vodka"),
+    cognac: clearLiquid(LIQUID_LOOKS.cognac, "cognac"),
+    champagne: clearLiquid(LIQUID_LOOKS.champagne, "champagne"),
+    tonic: clearLiquid(LIQUID_LOOKS.tonic, "tonic"),
+    cocktail: clearLiquid(LIQUID_LOOKS.cocktail, "cocktail"),
+    ice: clearLiquid(LIQUID_LOOKS.ice, "ice"),
   };
   const limeFace = new THREE.MeshStandardMaterial({ map: limeTexture(), roughness: 0.5 });
   const limeRind = new THREE.MeshStandardMaterial({ color: 0x3f6e16, roughness: 0.6 });
@@ -605,8 +659,18 @@ export function createGlasses(scene, taken) {
     },
     /** Let the glass reflect the room (call after the room reflection was captured). */
     applyReflection(reflection) {
-      // the drinks are glossy and see-through too
-      for (const m of [glassMat, ...Object.values(mats).filter((m) => m !== mats.foam)]) reflectGlass(m, reflection);
+      for (const m of [glassMat, ...Object.values(mats).filter((m) => m !== mats.foam)]) {
+        // the reflection patches the shader too: the material's own patch (the whiskey's depth) stays
+        const [own, ownKey] = [m.onBeforeCompile, m.customProgramCacheKey.bind(m)];
+        applyBallReflection(m, reflection, { clearGlass: true }); // the drinks are glossy and see-through too
+        const [patch, patchKey] = [m.onBeforeCompile, m.customProgramCacheKey.bind(m)];
+        m.onBeforeCompile = (shader, renderer) => {
+          patch.call(m, shader, renderer);
+          own.call(m, shader, renderer);
+        };
+        m.customProgramCacheKey = () => `${patchKey()}|${ownKey()}`;
+        m.envMapIntensity = 1.6;
+      }
     },
   };
 }

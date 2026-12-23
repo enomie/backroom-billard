@@ -40,11 +40,8 @@ export const CHESS_BOARD_HEIGHT = 0.015;
 export const CHESS_PIECE_STRETCH = 1.25;
 export const CHESS_COLOR_LIGHT = 0xdecbb4;
 export const CHESS_COLOR_DARK = 0x4f423a;
-/** The pieces are glass, ivory and dark red (fields as LIQUID_LOOKS in glasses-constants.js). */
-export const CHESS_PIECE_LOOKS = {
-  w: { center: 0xe6d8b4, edge: 0xfff6e2, opacityCenter: 0.62, opacityEdge: 0.36, power: 1.8, glow: 0x3a3222, roughness: 0.04, vertexColors: false },
-  b: { center: 0x3c0409, edge: 0xa81420, opacityCenter: 0.88, opacityEdge: 0.62, power: 2.0, glow: 0x4a060c, roughness: 0.04, vertexColors: false },
-};
+export const CHESS_COLOR_WHITE_PIECE = 0xf5eedb;
+export const CHESS_COLOR_BLACK_PIECE = 0x1c1a1e;
 export const CHESS_COLOR_SELECTED = 0x38bdf8;
 export const CHESS_COLOR_MOVE = 0x4ade80;
 export const CHESS_COLOR_CAPTURE = 0xf43f5e;
