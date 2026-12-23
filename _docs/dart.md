@@ -68,17 +68,40 @@ Jeder benutzt nur **sein** Kit (`seats.js`, [`trinken-rauchen.md`](trinken-rauch
 ## Ablauf und Bedienung
 
 - **Anmelden:** an der Münzklappe mit `F`, Aufstehen mit `⌫`. Die Plätze 1 bis 4 werden der Reihe nach vergeben.
-- **Blick:** Wer dran ist, steht an der Wurflinie. Die anderen stehen an ihrem Tisch und schauen zu.
-- **Werfen (Vorschlag, wie beim Billard):** mit Maus oder Finger auf die Scheibe zielen, Kraft-Regler, `E` oder der Knopf **Throw**. Zu schwach landet tiefer, zu stark höher.
-- **Zielen:** Das Fadenkreuz kreist. Anders als beim Billard wackelt es **auch nüchtern ein wenig** (sonst trifft man immer Triple 20); Durst, Rausch, Nerven und Verlangen kommen wie beim Billard dazu (`player-state.js`), betrunken außerdem ein zufälliger Fehler beim Wurf. Werte in `src/dart-constants.js`.
-- Nach 3 Pfeilen werden sie abgezogen, und die Lampe springt weiter.
+- **Blick:** Wer dran ist, steht an der Wurflinie, die Kamera zoomt etwas heran (sonst ist die Scheibe am Handy zu klein). Die anderen stehen an ihrem Tisch und schauen zu.
+
+- Nach 3 Pfeilen werden die Punkte abgezogen, alle Pfeile wandern zurück in den Halter, und die Lampe springt weiter.
+
+## Zielen, Werfen, Aufprall (entschieden)
+
+**Zielbereich:** Das Fadenkreuz bewegt sich nur in einem Kreis um die Scheibe: vom Schild bis knapp unter die Münzklappe, seitlich ein Stück auf die Vertäfelung. Die Tische liegen außerhalb.
+
+**Fadenkreuz:** mit Maus oder Finger ziehen. Es kreist **auch nüchtern** (etwa 1,5 cm, sonst trifft man immer Triple 20); Durst, Rausch, Nerven und Verlangen machen es wie beim Billard unruhiger (bis etwa 8 cm, `player-state.js`), betrunken kommt ein zufälliger Fehler beim Wurf dazu.
+
+**Werfen: halten und loslassen.** `E` oder **Throw** halten, ein Kraftbalken pendelt, loslassen wirft. In der grünen Zone stimmt die Höhe, zu schwach landet tiefer, zu stark höher.
+
+**Flug:** etwa 0,4 s in flachem Bogen, die Spitze folgt der Bahn, das Ende wackelt leicht. Der Treffpunkt steht beim Loslassen fest, der Flug wird nur abgespielt (einfach für den Mehrspieler).
+
+**Aufprall nach Material:**
+
+| Getroffen | Was passiert |
+|-----------|--------------|
+| Scheibe | steckt, zählt (selten prallt ein Pfeil am Draht ab) |
+| Holz (Automat, Vertäfelung) | steckt, 0 Punkte |
+| Messingring, Münzklappe, Neonröhre, Mauer über der Vertäfelung | prallt ab und fällt zu Boden, 0 Punkte |
+| viel zu schwach geworfen | fällt vor dem Automaten zu Boden |
+
+Jeder Aufprall hat seinen Ton: dumpf in der Scheibe, „tock“ im Holz, „kling“ am Metall.
+
+**Anzeige:** übrige Pfeile, Punkte dieses Zugs, Rest von 301.
+
 
 ## UI
 
 | Ebene ([`games.md`](games.md)) | Inhalt |
 |--------------------------------|--------|
 | Raum und Gast | wie immer: Zustandsbalken, **Drink**, **Smoke**, Name und Geld, Chat |
-| Spiel (nur Dart-Spieler) | **Throw**, Kraft-Regler, Fadenkreuz, übrige Pfeile, Aufstehen |
+| Spiel (nur Dart-Spieler) | **Throw**, Kraftbalken, Fadenkreuz, übrige Pfeile, Aufstehen |
 | Anzeige oben (auch Zuschauer) | bis 4 Namen mit Rest, wer dran ist, Einsatz, Uhr |
 
 Alle Texte über `src/i18n`.
