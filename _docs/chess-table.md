@@ -1,6 +1,6 @@
 # Schachtisch
 
-> **Status: Möbel und Einzelspiel umgesetzt** (`chess-table.js`, `chess-game.js`, `chess-pieces.js`, Maße in `chess-table-constants.js`; Regeln: `chess.js`). Einsatz und Mehrspieler noch nicht; dort gibt es den Platz noch nicht.
+> **Status: Möbel, Einzelspiel und Mehrspieler umgesetzt** (`chess-table.js`, `chess-game.js`, `chess-pieces.js`, Maße in `chess-table-constants.js`; Regeln: `chess.js`; Mehrspieler im Datenbank-Modul, muss neu veröffentlicht werden). Einsatz und Tischwette noch nicht.
 
 ## Entschieden
 
@@ -24,12 +24,12 @@
 
 1. **Möbel (umgesetzt).**
 2. **Einzelspiel (umgesetzt):** Vorlage war `prototype/3d_schachspiel.html`.
-3. **Mehrspieler (offen):** Anmelden an der Box (`F`), zwei Plätze, Züge und Uhr über die Datenbank (Schritt 3 in [`games.md`](games.md)).
+3. **Mehrspieler (umgesetzt):** nah am Tisch `F`: der freie Stuhl (zuerst Weiß). Sitzen zwei, läuft die Partie und Weiß’ Uhr. Züge, Regeln und Uhren liegen in der Datenbank (Tabelle `chess`), Zuschauer sehen Brett und Box. Aufstehen mit Rückfrage; 10 s ohne Verbindung heißt verloren.
 4. **Einsatz und Tischwette (offen):** wie beim Billard.
 
 Prüfen nach jedem Schritt: `npm run build` und im Browser. Am Einzelspiel noch nicht geprüft: Handy, Bauernumwandlung, Rochade, Zeitablauf, Bildrate. Die schwarzen Figuren sind im Kerzenlicht schwer zu erkennen (bleibt vorerst so).
 
-## Spielmechanik (entschieden; umgesetzt ist nur das Einzelspiel)
+## Spielmechanik (entschieden; Einsatz und Tischwette fehlen noch)
 
 Wie beim Billard ([`multiplayer.md`](multiplayer.md)), auf Schach übertragen.
 
@@ -46,7 +46,5 @@ Wie beim Billard ([`multiplayer.md`](multiplayer.md)), auf Schach übertragen.
 | Regeln | volle Schachregeln (Matt, Patt, Rochade, En passant, Wahl bei der Umwandlung, übrige Remisregeln) |
 | Blick | nur vom eigenen Stuhl, keine Draufsicht |
 | Ziehen | Klick auf die Figur, dann auf das Feld; erlaubte Züge werden angezeigt |
-
-Im Mehrspieler braucht das SpacetimeDB-Modul Plätze, Einsatz, Züge und Uhr für Schach und muss danach neu veröffentlicht werden.
 
 **Einzelspiel:** In der freien Kamera nah an den Tisch gehen und `F`: man sitzt auf dem weißen Stuhl. Die Uhr läuft ab dem ersten Zug und steht, während niemand sitzt; die Stellung bleibt liegen (ein Neuladen setzt sie zurück).

@@ -1,6 +1,6 @@
 # Backroom Billard
 
-3D-Billard im Browser (Three.js + Rapier): First-Person-Queue zum Zielen, echter 9-Fuß-Tisch, Kugeln mit Schwerkraft, die selbst ins Loch fallen. Im Einzelspiel steht im Raum auch ein Schachtisch.
+3D-Billard im Browser (Three.js + Rapier): First-Person-Queue zum Zielen, echter 9-Fuß-Tisch, Kugeln mit Schwerkraft, die selbst ins Loch fallen. Im Raum steht auch ein Schachtisch (allein oder zu zweit).
 
 **Hersteller:** Bad Habits Games · **Kontakt:** [bad.habits.games@proton.me](mailto:bad.habits.games@proton.me) (offizielle Adresse)
 
@@ -34,7 +34,7 @@ Beim Öffnen steht zuerst ein schlichter Startscreen auf `#1c1c1a`, zentriert: *
 | Freie Kamera (nur beobachten, Start: Seitenansicht auf Tisch und Lampen) | Maus **ziehen** (Taste halten und bewegen) schaut um, die Maus wird nicht gefangen (ein Klick auf Radio, Gesicht oder Flügel nimmt die Mausposition), `WASD` bewegen, `Leertaste` hoch, `Shift` runter; am Handy mit einem Finger: seitlich wischen dreht, nach oben näher ran, nach unten weiter weg; nicht unter Tischhöhe, 1 m Abstand zu Wänden und Decke |
 | Trinken: antippen = ein Schluck, halten = Schluck für Schluck (5 pro Getränk) | `R` oder der Knopf „Drink“ unten links |
 | Leeres Glas: Getränkekarte, Klick auf ein Getränk kauft es | Maus oder Touch |
-| Schach (Einzelspiel): in der freien Kamera nah am Schachtisch hinsetzen, beide Farben ziehen | `F`, dann Figur und Feld anklicken; `⌫` steht auf |
+| Schach: in der freien Kamera nah am Schachtisch hinsetzen (allein zieht man beide Farben) | `F`, dann Figur und Feld anklicken; `⌫` steht auf |
 | Neu aufbauen | `N` oder „Re-rack“ in den Einstellungen (Zahnrad oben rechts) |
 | Ziehen an der Zigarette (halten = stärker) und ausatmen (loslassen) | `T` halten oder den Knopf „Smoke“ unten rechts gedrückt halten (Maus oder Touch) |
 
@@ -86,7 +86,7 @@ Stand: volle Bildrate des Monitors (75 fps bei 75 Hz, 120 fps auf einem 120-Hz-M
 | `cue-model.js`, `cue-constants.js` | Der Queue (Gummispitze, Zwinge, Ahorn-Schaft, Messing-Verbindung, dunkles Griffstück) und seine Haltepose nach dem Stoß |
 | `furniture.js`, `furniture-constants.js` | Runde Tische mit Clubsesseln |
 | `chess-table.js`, `chess-table-constants.js` | Schachtisch mit Holzstühlen und Stechuhr-Box |
-| `chess-game.js`, `chess-pieces.js` | Schach im Einzelspiel: Brett, Figuren, Regeln (`chess.js`), Uhr |
+| `chess-game.js`, `chess-pieces.js` | Schach: Brett, Figuren, Regeln (`chess.js`), Uhr |
 | `places.js`, `places-constants.js`, `place-kits.js` | Sitzplätze und die Sachen des Gastes dort |
 | `candle.js`, `candle-constants.js` | Kerzenhalter mit Kerze, Flamme und flackerndem Schein auf jedem Tisch |
 | `ashtray.js`, `ashtray-constants.js` | Glas-Aschenbecher auf Tischen und am Billardtisch |
@@ -124,7 +124,7 @@ Die Oberfläche ist Englisch (Standard) und Deutsch; in den Einstellungen (Symbo
 - [`_docs/table.md`](_docs/table.md) — Maße und Geometrie von Tisch, Bande und Taschen
 - [`_docs/physics.md`](_docs/physics.md) — Physik-Modell und Stellschrauben
 - [`_docs/games.md`](_docs/games.md) — Plan (teilweise umgesetzt): mehrere Spiele im Backroom (Billard, Schach, später Dart), Interface in Raum, Gast und Spiel getrennt
-- [`_docs/chess-table.md`](_docs/chess-table.md) — Schachtisch mit zwei Holzstühlen und Stechuhr-Box zwischen Radio und Eingangstür (Möbel und Einzelspiel umgesetzt)
+- [`_docs/chess-table.md`](_docs/chess-table.md) — Schachtisch mit zwei Holzstühlen und Stechuhr-Box zwischen Radio und Eingangstür (ohne Einsatz)
 - [`_docs/game-concept.md`](_docs/game-concept.md) — Spielkonzept: Zustand (Balken), Trinken, Rauchen, Geld; Ideen (Mehrspieler, Wette)
 - [`_docs/sound.md`](_docs/sound.md) — Klänge: Stoß, Kugeln, Bande, Rollen, Becher
 - [`_docs/shot-animation.md`](_docs/shot-animation.md) — Stoß-Animation mit Zurückziehen, Vorschnalzen und physischer Cue-Spitze

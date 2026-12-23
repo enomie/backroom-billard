@@ -245,11 +245,16 @@
       <!-- Chess (seated at the chess table): whose turn, the clocks, a new game -->
       <div id="chess-panel" class="chess interactive" hidden>
         <div class="chess__row">
-          <span data-i18n="chess.white">White</span> <b id="chess-clock-w" class="chess__clock"></b>
+          <span id="chess-name-w">White</span> <b id="chess-clock-w" class="chess__clock"></b>
           <span id="chess-status" class="chess__status" role="status"></span>
-          <b id="chess-clock-b" class="chess__clock"></b> <span data-i18n="chess.black">Black</span>
+          <b id="chess-clock-b" class="chess__clock"></b> <span id="chess-name-b">Black</span>
         </div>
         <button id="chess-new" type="button" class="welcome__link" data-i18n="chess.new">New game</button>
+        <div id="chess-leave-ask" class="chess__promotion" hidden>
+          <span data-i18n="chess.leaveAsk">Get up now? You lose the game.</span>
+          <button id="chess-leave-yes" type="button" class="welcome__link welcome__link--danger" data-i18n="settings.leaveYes">Leave</button>
+          <button id="chess-leave-no" type="button" class="welcome__link" data-i18n="settings.leaveNo">Stay</button>
+        </div>
         <div id="chess-promotion" class="chess__promotion" hidden>
           <button type="button" class="welcome__option" data-piece="q" data-i18n="chess.queen">Queen</button>
           <button type="button" class="welcome__option" data-piece="r" data-i18n="chess.rook">Rook</button>
@@ -423,7 +428,7 @@
             <li data-i18n="help.camera">C: switch between the player camera and the free camera.</li>
             <li data-i18n="help.free">Free camera: W A S D (or the arrow keys) move, Space up, Shift down, drag the mouse to look around.</li>
             <li data-i18n="help.seat">Chairs and bar stools (free camera, close to one: F sits you down, Backspace gets you up): drag to look around.</li>
-            <li data-i18n="help.chess">Chess table (single player, free camera, close to it: F sits you down): click a piece, then a square; you move both colors. Each side has 10 minutes.</li>
+            <li data-i18n="help.chess">Chess table (free camera, close to it: F sits you down): click a piece, then a square; playing alone you move both colors. Each side has 10 minutes.</li>
             <li data-i18n="help.piano">Piano (free camera, close to it: F sits you down, Backspace gets you up): the keys play it.</li>
             <li data-i18n="help.coinbox">Multiplayer: go to the coin box on the table (F or the button) to join or to bet; Backspace gets you up from the table.</li>
             <li data-i18n="help.rerack">N: new rack.</li>

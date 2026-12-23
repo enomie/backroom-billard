@@ -8,6 +8,10 @@ import { type Infer as __Infer } from "spacetimedb";
 // Import all reducer arg schemas
 import BuyReducer from "../buy_reducer";
 import CheckTimeoutsReducer from "../check_timeouts_reducer";
+import ChessAgainReducer from "../chess_again_reducer";
+import ChessLeaveReducer from "../chess_leave_reducer";
+import ChessMoveReducer from "../chess_move_reducer";
+import ChessSitReducer from "../chess_sit_reducer";
 import ClearSayReducer from "../clear_say_reducer";
 import CreateAccountReducer from "../create_account_reducer";
 import EndShotReducer from "../end_shot_reducer";
@@ -37,6 +41,10 @@ import WithdrawBidReducer from "../withdraw_bid_reducer";
 
 export type BuyParams = __Infer<typeof BuyReducer>;
 export type CheckTimeoutsParams = __Infer<typeof CheckTimeoutsReducer>;
+export type ChessAgainParams = __Infer<typeof ChessAgainReducer>;
+export type ChessLeaveParams = __Infer<typeof ChessLeaveReducer>;
+export type ChessMoveParams = __Infer<typeof ChessMoveReducer>;
+export type ChessSitParams = __Infer<typeof ChessSitReducer>;
 export type ClearSayParams = __Infer<typeof ClearSayReducer>;
 export type CreateAccountParams = __Infer<typeof CreateAccountReducer>;
 export type EndShotParams = __Infer<typeof EndShotReducer>;

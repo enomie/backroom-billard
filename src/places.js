@@ -105,14 +105,14 @@ const chairPlaces = chairs();
 export const SEAT_PLACES = [...chairPlaces, ...stools(chairPlaces.length + 1)];
 export const PIANO_PLACE = pianoStool(SEAT_PLACES.length + 1);
 
-/** White's chair at the chess table (single player only, so the database does not know it). */
-function chessChair() {
-  const local = frame(CHESS_TABLE_X, CHESS_TABLE_Z, 0);
+/** A chair at the chess table (white on the +z side). The ids are outside the database's places: it keeps the chess chairs itself. */
+function chessChair(id, turn) {
+  const local = frame(CHESS_TABLE_X, CHESS_TABLE_Z, turn);
   const [ex, ez] = local.at(0, CHESS_CHAIR_DISTANCE + PLACE_EYE_BACK);
   const [tx, tz] = local.at(0, 0.04);
-  return place(0, local.at(0, CHESS_CHAIR_DISTANCE), [ex, CHESS_EYE_HEIGHT, ez], [tx, CHESS_TABLE_HEIGHT, tz], CHESS_TABLE_HEIGHT, spotsAt(CHESS_SPOTS, local.at));
+  return place(id, local.at(0, CHESS_CHAIR_DISTANCE), [ex, CHESS_EYE_HEIGHT, ez], [tx, CHESS_TABLE_HEIGHT, tz], CHESS_TABLE_HEIGHT, spotsAt(CHESS_SPOTS, local.at));
 }
-export const CHESS_PLACE = chessChair();
+export const CHESS_PLACES = [chessChair(100, 0), chessChair(101, Math.PI)]; // [white, black]
 
 /** The room the things of the chairs take on the round tables, so that the decoration keeps clear: [{ x, z, r }]. */
 export const TABLE_RESERVED = chairPlaces.flatMap((p) => Object.entries(p.spots).map(([name, [x, z]]) => ({ x, z, r: PLACE_SPOT_RADIUS[name] })));

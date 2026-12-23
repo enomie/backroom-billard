@@ -36,6 +36,10 @@ import {
 // Import all reducer arg schemas
 import BuyReducer from "./buy_reducer";
 import CheckTimeoutsReducer from "./check_timeouts_reducer";
+import ChessAgainReducer from "./chess_again_reducer";
+import ChessLeaveReducer from "./chess_leave_reducer";
+import ChessMoveReducer from "./chess_move_reducer";
+import ChessSitReducer from "./chess_sit_reducer";
 import ClearSayReducer from "./clear_say_reducer";
 import CreateAccountReducer from "./create_account_reducer";
 import EndShotReducer from "./end_shot_reducer";
@@ -70,6 +74,7 @@ import AimRow from "./aim_table";
 import BallRow from "./ball_table";
 import BidRow from "./bid_table";
 import ChatRow from "./chat_table";
+import ChessRow from "./chess_table";
 import GameRow from "./game_table";
 import HandRow from "./hand_table";
 import KitRow from "./kit_table";
@@ -135,6 +140,17 @@ const tablesSchema = __schema({
       { name: 'chat_identity_key', constraint: 'unique', columns: ['identity'] },
     ],
   }, ChatRow),
+  chess: __table({
+    name: 'chess',
+    indexes: [
+      { accessor: 'id', name: 'chess_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+    ],
+    constraints: [
+      { name: 'chess_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, ChessRow),
   game: __table({
     name: 'game',
     indexes: [
@@ -324,6 +340,10 @@ const tablesSchema = __schema({
 const reducersSchema = __reducers(
   __reducerSchema("buy", BuyReducer),
   __reducerSchema("check_timeouts", CheckTimeoutsReducer),
+  __reducerSchema("chess_again", ChessAgainReducer),
+  __reducerSchema("chess_leave", ChessLeaveReducer),
+  __reducerSchema("chess_move", ChessMoveReducer),
+  __reducerSchema("chess_sit", ChessSitReducer),
   __reducerSchema("clear_say", ClearSayReducer),
   __reducerSchema("create_account", CreateAccountReducer),
   __reducerSchema("end_shot", EndShotReducer),

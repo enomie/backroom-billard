@@ -52,6 +52,22 @@ export const Chat = __t.object("Chat", {
 });
 export type Chat = __Infer<typeof Chat>;
 
+export const Chess = __t.object("Chess", {
+  id: __t.u8(),
+  white: __t.option(__t.identity()),
+  black: __t.option(__t.identity()),
+  moves: __t.string(),
+  state: __t.u8(),
+  winner: __t.u8(),
+  reason: __t.string(),
+  whiteMs: __t.u32(),
+  blackMs: __t.u32(),
+  turnStartedAt: __t.timestamp(),
+  whiteAgain: __t.bool(),
+  blackAgain: __t.bool(),
+});
+export type Chess = __Infer<typeof Chess>;
+
 export const Game = __t.object("Game", {
   id: __t.u8(),
   state: __t.u8(),

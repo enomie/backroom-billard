@@ -49,7 +49,7 @@ import { debugFlag } from "./debug-flags.js";
 import { createFullscreenButton } from "./fullscreen.js";
 import { createSeats } from "./seats.js";
 import { createPlaceKits } from "./place-kits.js";
-import { SEAT_PLACES, PIANO_PLACE, CHESS_PLACE, TABLE_RESERVED } from "./places.js";
+import { SEAT_PLACES, PIANO_PLACE, CHESS_PLACES, TABLE_RESERVED } from "./places.js";
 import { PLACE_REACH, PLACE_LOOK_YAW, PLACE_LOOK_DOWN, PLACE_LOOK_UP, PLACE_LOOK_TOUCH } from "./places-constants.js";
 import { createChatBox } from "./chat-box.js";
 import { createDrinkMenu } from "./drink-menu.js";
@@ -242,6 +242,8 @@ let pianoSitter = null; // multiplayer: the name of the guest who sits there (no
 let pianoSitterId = null; // and who he is
 let placeKitFactory = null; // the things at a chair or stool (place-kits.js)
 let chess = null; // the game on the chess table (chess-game.js)
+let chessGuests = [null, null]; // multiplayer: who sits on the chess chairs [white, black]
+let chessMine = null; // and my colour there ("w", "b" or null)
 let myPlace = null; // where I sit (places.js), or null
 let takenRows = []; // multiplayer: the chairs and stools that are taken: [{ place, guest, mine }]
 const placeKits = new Map(); // guest (hex, "me": myself) → { place, kit }: whose things stand where
@@ -417,7 +419,11 @@ function setupLightingAndRoom() {
   createNeonSign(scene); // the neon sign on the wall opposite
   piano = createPiano(scene, (midis) => pianoMine && multiplayer.playKeys(midis)); // the grand piano beside it (the keys I hold go to the others)
   createFurniture(scene);
-  chess = createChessGame(scene, createChessTable(scene).showClock);
+  chess = createChessGame(scene, createChessTable(scene).showClock, {
+    move: (from, to, promotion) => multiplayer.chessMove(from, to, promotion),
+    again: () => multiplayer.chessAgain(),
+    now: () => multiplayer.serverNow(),
+  });
   candles = createCandles(scene);
   ashtrays = createAshtrays(scene, TABLE_RESERVED);
   glasses = createGlasses(scene, [...candles.taken, ...ashtrays.taken, ...TABLE_RESERVED]);
@@ -1072,7 +1078,7 @@ function setupControls() {
   }
   /** A click on the chess board while seated there (true if the board was hit). */
   function tryChessClick(e) {
-    return myPlace === CHESS_PLACE && !cameraMove.active && chess.click(camera, pointerNdc(e));
+    return CHESS_PLACES.includes(myPlace) && !cameraMove.active && chess.click(camera, pointerNdc(e));
   }
   /** A press on a piano key plays the note (true if a key was hit). */
   function tryPianoPress(e) {
@@ -1126,7 +1132,7 @@ function setupControls() {
         if (!found) return;
         if (!e.repeat) sitDown(found);
       } else if (e.code === "Backspace") {
-        leaveSeat(); // (Backspace gets up: it is no note, and Escape would also end the full screen)
+        requestLeave(); // (Backspace gets up: it is no note, and Escape would also end the full screen)
       } else if (myPlace !== PIANO_PLACE) {
         return;
       } else if (!cameraMove.active) {
@@ -1400,7 +1406,12 @@ function look(yaw, pitch) {
 }
 
 /** Somebody else sits there (multiplayer). */
-const isTaken = (place) => (place === PIANO_PLACE ? !!pianoSitter : takenRows.some((r) => !r.mine && r.place === place.id));
+const isTaken = (place) => {
+  if (place === PIANO_PLACE) return !!pianoSitter;
+  const chair = CHESS_PLACES.indexOf(place);
+  if (chair >= 0) return !!chessGuests[chair] && chessMine !== "wb"[chair];
+  return takenRows.some((r) => !r.mine && r.place === place.id);
+};
 
 /** The free chair or stool the free camera is close to (the nearest one), or the piano (also when somebody sits there), or null. */
 function nearestPlace() {
@@ -1411,13 +1422,22 @@ function nearestPlace() {
     const distance = Math.hypot(camera.position.x - place.seat[0], camera.position.z - place.seat[1]);
     if (distance < bestDistance && !isTaken(place)) [best, bestDistance] = [place, distance];
   }
-  // the chess table (single player): whoever stands close to it gets white's chair
-  if (!mpMode && Math.hypot(camera.position.x - CHESS_TABLE_X, camera.position.z - CHESS_TABLE_Z) < bestDistance) return CHESS_PLACE;
+  // the chess table: white's chair first, then black's (not for whoever sits at the billard table)
+  if (Math.hypot(camera.position.x - CHESS_TABLE_X, camera.position.z - CHESS_TABLE_Z) < bestDistance && !(mpMode && mySideNow !== null)) {
+    const chair = CHESS_PLACES.find((p) => !mpMode || !isTaken(p));
+    if (chair) return chair;
+  }
   return best ?? (piano?.isNear(camera) ? PIANO_PLACE : null);
 }
 
+/** The player gets up by himself: a running chess game against another guest would be lost, so it is asked first. */
+function requestLeave() {
+  if (mpMode && CHESS_PLACES.includes(myPlace) && chess.running()) chess.askLeave(leaveSeat);
+  else leaveSeat();
+}
+
 function toggleSeat() {
-  if (myPlace) leaveSeat();
+  if (myPlace) requestLeave();
   else {
     const place = nearestPlace();
     if (place) sitDown(place);
@@ -1428,7 +1448,11 @@ function toggleSeat() {
 function sitDown(place) {
   if (myPlace || camMode !== "free" || cameraMove.active || isTaken(place)) return;
   if (mpMode && mpGame.running && mpGame.myTurn) return; // I am up at the table
-  if (mpMode) place === PIANO_PLACE ? multiplayer.sitPiano() : multiplayer.sitPlace(place.id);
+  if (mpMode) {
+    if (place === PIANO_PLACE) multiplayer.sitPiano();
+    else if (CHESS_PLACES.includes(place)) multiplayer.chessSit();
+    else multiplayer.sitPlace(place.id);
+  }
   heldKeys.clear();
   seatYaw = 0;
   seatPitch = place.pitch;
@@ -1440,7 +1464,11 @@ function sitDown(place) {
 function leaveSeat() {
   if (!myPlace) return;
   piano.releaseAll();
-  if (mpMode) myPlace === PIANO_PLACE ? multiplayer.leavePiano() : multiplayer.leavePlace();
+  if (mpMode) {
+    if (myPlace === PIANO_PLACE) multiplayer.leavePiano();
+    else if (CHESS_PLACES.includes(myPlace)) multiplayer.chessLeave();
+    else multiplayer.leavePlace();
+  }
   moveMyKit(() => (myPlace = null));
   setCamMode("free"); // (the free camera is where it was: it did not move while he sat)
 }
@@ -2172,7 +2200,7 @@ function gameLoop(currentTime) {
   }
   if (camMode === "free" && !cameraMove.active) updateFreeCamera(Math.min(frameSeconds, 0.1)); // real frame time, so the speed does not depend on the physics cap
   updateCamera(frameSeconds);
-  chess.update(frameSeconds, myPlace === CHESS_PLACE);
+  chess.update(frameSeconds, CHESS_PLACES.includes(myPlace));
   if (myPlace && mpMode && mpGame.running && mpGame.myTurn) leaveSeat(); // my turn: the table comes first
   renderSeatButton();
   renderCoinBoxButton();
@@ -2471,6 +2499,7 @@ function onMultiplayerGame(e) {
   }
   if (e.kind === "refused") {
     // the database said no: a short message for what the player can understand (the rest stays in the console)
+    if (CHESS_PLACES.includes(myPlace) && !chessMine) leaveSeat();
     const key = REFUSED_TEXTS.find(([part]) => e.message.includes(part))?.[1];
     if (key) wallet.say(key);
     return;
@@ -2510,6 +2539,24 @@ function onMultiplayerGame(e) {
     pianoSitterId = e.mine ? null : e.sitterId;
     piano.setRemoteKeys(e.mine ? [] : e.midis);
     if (!e.mine && (wasMine || e.sitter) && myPlace === PIANO_PLACE) leaveSeat();
+    syncRemotePlaces();
+    renderSeatButton();
+    return;
+  }
+  if (e.kind === "chess") {
+    const wasMine = chessMine;
+    chessGuests = e.guests;
+    chessMine = e.mine;
+    chess.setRemote(e);
+    if (CHESS_PLACES.includes(myPlace)) {
+      const chair = e.mine && CHESS_PLACES[e.mine === "w" ? 0 : 1];
+      if (!chair && (wasMine || (e.guests[0] && e.guests[1]))) leaveSeat(); // taken off the chair, or somebody was faster
+      else if (chair && chair !== myPlace) {
+        moveMyKit(() => (myPlace = chair)); // the colours changed, or the other chair was free
+        seatYaw = 0;
+        seatPitch = chair.pitch;
+      }
+    }
     syncRemotePlaces();
     renderSeatButton();
     return;
@@ -2817,6 +2864,7 @@ function applyPlaceKit(guest) {
 /** The others on chairs, stools and the piano stool: their things stand there; who got up has them at his seat or in his hand again. */
 function syncRemotePlaces() {
   const where = new Map(takenRows.filter((r) => !r.mine).map((r) => [r.guest, SEAT_PLACES.find((p) => p.id === r.place)]));
+  chessGuests.forEach((guest, chair) => guest && chessMine !== "wb"[chair] && where.set(guest, CHESS_PLACES[chair]));
   if (pianoSitterId) where.set(pianoSitterId, PIANO_PLACE);
   for (const [guest, at] of [...placeKits]) {
     if (guest === "me" || where.get(guest) === at.place) continue;

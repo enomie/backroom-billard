@@ -5,6 +5,7 @@
  * The module does NOT run any physics: the shooter's browser does, and sends the recording in chunks.
  */
 import { schema, table, t, SenderError } from 'spacetimedb/server';
+import { Chess } from 'chess.js';
 
 /** Seats: 0 = spectator, 1 and 2 = the two players at the table. */
 const SPECTATOR = 0;
@@ -17,6 +18,10 @@ const GAME_WAITING = 0; // no (or one) player: nobody plays without a bid
 const GAME_PLAYING = 1;
 const GAME_STAKING = 2; // both seats are taken: the two set the stake and press Ready
 const BLACK_BALL = 8;
+const CHESS_WAITING = 0; // a chair is free (the last game may still stand on the board)
+const CHESS_PLAYING = 1;
+const CHESS_OVER = 2; // both still sit: the next game begins when both ask for it
+const CHESS_CLOCK_MS = 600_000; // 10 minutes each (the same as CHESS_CLOCK_SECONDS in src/chess-table-constants.js)
 const PIANO_KEY_BYTES = 11; // the 88 keys of the grand piano as bits
 const START_MONEY = 15_000; // a new account
 const MAX_MONEY = 100_000_000; // no account holds more than this
@@ -326,6 +331,25 @@ const spacetimedb = schema({
       bidder: t.identity().primaryKey(),
       amount: t.u32(),
       placedAt: t.timestamp(),
+    }
+  ),
+
+  /** The chess table (row id 1): who sits on the two chairs, the moves (UCI, separated by spaces) and the clocks. Chess players stay spectators of the billard table. */
+  chess: table(
+    { public: true },
+    {
+      id: t.u8().primaryKey(),
+      white: t.identity().optional(),
+      black: t.identity().optional(),
+      moves: t.string(),
+      state: t.u8(),
+      winner: t.u8(), // 0 = none or draw, 1 = white, 2 = black
+      reason: t.string(), // 'mate' | 'draw' | 'stalemate' | 'time' | 'left' | ''
+      whiteMs: t.u32(), // the time left when the running turn began
+      blackMs: t.u32(),
+      turnStartedAt: t.timestamp(),
+      whiteAgain: t.bool(), // wants another game
+      blackAgain: t.bool(),
     }
   ),
 });
@@ -691,6 +715,7 @@ const isGone = (ctx: Ctx, p: { connected: boolean; lastSeen: { microsSinceUnixEp
 
 /** A guest leaves the room for good: all his rows go (his seat, bid, offer, keys held at the piano). */
 function dropGuest(ctx: Ctx, identity: Parameters<typeof ctx.db.player.identity.delete>[0]) {
+  vacateChess(ctx, identity, 'left');
   ctx.db.player.identity.delete(identity);
   ctx.db.bid.bidder.delete(identity);
   ctx.db.stake.identity.delete(identity);
@@ -709,7 +734,7 @@ function dropGuest(ctx: Ctx, identity: Parameters<typeof ctx.db.player.identity.
 function tidyTable(ctx: Ctx) {
   const game = theGame(ctx);
   if (game.state === GAME_PLAYING) return;
-  for (const p of [...ctx.db.player.iter()]) if (isGone(ctx, p)) dropGuest(ctx, p.identity);
+  for (const p of [...ctx.db.player.iter()]) if (isGone(ctx, p) && !holdsChair(ctx, p)) dropGuest(ctx, p.identity);
   if (ctx.db.player.count() === 0n) ctx.db.radio.id.delete(1); // nobody is here any more: the radio is on again for the next one
   syncStaking(ctx); // (the winner of the last game stays in `game` until the next one begins: the clients need it for the end message)
 }
@@ -794,6 +819,7 @@ export const place_bid = spacetimedb.reducer({ amount: t.u32() }, (ctx, { amount
   if (limited(ctx)) return;
   const player = me(ctx);
   if (player.seat !== SPECTATOR) throw new SenderError('only spectators bid');
+  if (chessColor(ctx, ctx.sender)) throw new SenderError('you sit at the chess table');
   if (!validAmount(amount, player.money)) throw new SenderError(`a bid is a multiple of ${STAKE_STEP}, at least ${MIN_STAKE}, at most your money`);
   const old = ctx.db.bid.bidder.find(ctx.sender);
   if (old) ctx.db.bid.bidder.update({ ...old, amount }); // the time of the first bid stays (first come)
@@ -940,7 +966,8 @@ function finishGame(ctx: Ctx, winnerSeat: number, reason: string) {
  */
 function sweep(ctx: Ctx) {
   const game = theGame(ctx);
-  for (const p of [...ctx.db.player.iter()]) if (p.seat === SPECTATOR && isGone(ctx, p)) dropGuest(ctx, p.identity);
+  checkChess(ctx);
+  for (const p of [...ctx.db.player.iter()]) if (p.seat === SPECTATOR && isGone(ctx, p) && !holdsChair(ctx, p)) dropGuest(ctx, p.identity);
   if (game.state === GAME_PLAYING) {
     const silent = [...ctx.db.player.iter()].find((p) => p.seat !== SPECTATOR && ctx.timestamp.microsSinceUnixEpoch - p.lastSeen.microsSinceUnixEpoch > TIMEOUT_MICROS);
     if (silent) finishGame(ctx, silent.seat === 1 ? 2 : 1, 'timeout');
@@ -983,6 +1010,7 @@ export const take_seat = spacetimedb.reducer((ctx) => {
   if (limited(ctx)) return;
   const player = me(ctx);
   if (player.seat !== SPECTATOR) return;
+  if (chessColor(ctx, ctx.sender)) throw new SenderError('you sit at the chess table');
   if (theGame(ctx).state === GAME_PLAYING) throw new SenderError('a game is running');
   const taken = new Set([...ctx.db.player.iter()].map((p) => p.seat));
   const seat = [1, 2].find((s) => !taken.has(s));
@@ -991,3 +1019,125 @@ export const take_seat = spacetimedb.reducer((ctx) => {
   syncStaking(ctx);
 });
 
+
+/* ---- Chess --------------------------------------------------------------------------------------------------------- */
+
+const theChess = (ctx: Ctx) =>
+  ctx.db.chess.id.find(1) ??
+  ctx.db.chess.insert({ id: 1, white: undefined, black: undefined, moves: '', state: CHESS_WAITING, winner: 0, reason: '', whiteMs: CHESS_CLOCK_MS, blackMs: CHESS_CLOCK_MS, turnStartedAt: ctx.timestamp, whiteAgain: false, blackAgain: false });
+
+type ChessRow = ReturnType<typeof theChess>;
+
+/** The colour of a guest at the chess table, or null. */
+function chessColor(ctx: Ctx, identity: Ctx['sender']): 'w' | 'b' | null {
+  const row = theChess(ctx);
+  const id = identity.toHexString();
+  return row.white?.toHexString() === id ? 'w' : row.black?.toHexString() === id ? 'b' : null;
+}
+
+/** A silent chess player keeps his chair for 10 s. */
+const holdsChair = (ctx: Ctx, p: { identity: Ctx['sender']; lastSeen: { microsSinceUnixEpoch: bigint } }) =>
+  chessColor(ctx, p.identity) !== null && ctx.timestamp.microsSinceUnixEpoch - p.lastSeen.microsSinceUnixEpoch <= TIMEOUT_MICROS;
+
+const position = (row: ChessRow) => {
+  const chess = new Chess();
+  for (const uci of row.moves.split(' ').filter(Boolean)) chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+  return chess;
+};
+
+/** The time the side to move has left now (ms). */
+const timeLeft = (ctx: Ctx, row: ChessRow, turn: 'w' | 'b') =>
+  Math.max(0, (turn === 'w' ? row.whiteMs : row.blackMs) - Number((ctx.timestamp.microsSinceUnixEpoch - row.turnStartedAt.microsSinceUnixEpoch) / 1000n));
+
+const endChess = (row: ChessRow, winner: number, reason: string): ChessRow => ({ ...row, state: CHESS_OVER, winner, reason, whiteAgain: false, blackAgain: false });
+
+/** The time of the side to move has run out: it has lost (a draw against a bare king). */
+function flagFall(row: ChessRow, chess: Chess): ChessRow {
+  const winner = chess.turn() === 'w' ? 'b' : 'w';
+  const bare = chess.board().flat().filter((p) => p?.color === winner).length === 1;
+  const done = endChess(row, bare ? 0 : winner === 'w' ? 1 : 2, bare ? 'draw' : 'time');
+  return chess.turn() === 'w' ? { ...done, whiteMs: 0 } : { ...done, blackMs: 0 };
+}
+
+function checkChess(ctx: Ctx) {
+  const row = theChess(ctx);
+  if (row.state !== CHESS_PLAYING) return;
+  const chess = position(row);
+  if (timeLeft(ctx, row, chess.turn()) === 0) ctx.db.chess.id.update(flagFall(row, chess));
+}
+
+/** A guest leaves his chair; a running game is won by the other one. */
+function vacateChess(ctx: Ctx, identity: Ctx['sender'], reason: string) {
+  const color = chessColor(ctx, identity);
+  if (!color) return;
+  let row = theChess(ctx);
+  if (row.state === CHESS_PLAYING) {
+    const turn = position(row).turn();
+    const left = timeLeft(ctx, row, turn); // (the clocks stay as they stood)
+    row = endChess(turn === 'w' ? { ...row, whiteMs: left } : { ...row, blackMs: left }, color === 'w' ? 2 : 1, reason);
+  }
+  ctx.db.chess.id.update(color === 'w' ? { ...row, white: undefined } : { ...row, black: undefined });
+}
+
+/** Both chairs are taken: a new game, white's clock runs. */
+const newChess = (ctx: Ctx, row: ChessRow): ChessRow => ({ ...row, moves: '', state: CHESS_PLAYING, winner: 0, reason: '', whiteMs: CHESS_CLOCK_MS, blackMs: CHESS_CLOCK_MS, turnStartedAt: ctx.timestamp, whiteAgain: false, blackAgain: false });
+
+/** Sit down on a free chair (white first). Whoever plays billard cannot. */
+export const chess_sit = spacetimedb.reducer((ctx) => {
+  if (limited(ctx)) return;
+  const player = me(ctx);
+  if (player.seat !== SPECTATOR) throw new SenderError('get up from the billard table first');
+  if (chessColor(ctx, ctx.sender)) return;
+  const row = theChess(ctx);
+  if (row.white && row.black) throw new SenderError('the place is taken');
+  ctx.db.bid.bidder.delete(ctx.sender);
+  freePlace(ctx, ctx.sender);
+  const piano = thePiano(ctx);
+  if (piano.sitter && piano.sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
+  const seated = row.white ? { ...row, black: ctx.sender } : { ...row, white: ctx.sender };
+  ctx.db.chess.id.update(seated.white && seated.black ? newChess(ctx, seated) : { ...seated, state: CHESS_WAITING });
+});
+
+export const chess_leave = spacetimedb.reducer((ctx) => {
+  if (limited(ctx)) return;
+  vacateChess(ctx, ctx.sender, 'left');
+});
+
+/** A move of the one who is up; the rules are checked here. */
+export const chess_move = spacetimedb.reducer({ from: t.string(), to: t.string(), promotion: t.string() }, (ctx, { from, to, promotion }) => {
+  if (limited(ctx)) return;
+  const row = theChess(ctx);
+  if (row.state !== CHESS_PLAYING) throw new SenderError('no game');
+  const chess = position(row);
+  const turn = chess.turn();
+  if (chessColor(ctx, ctx.sender) !== turn) throw new SenderError('not your turn');
+  const left = timeLeft(ctx, row, turn);
+  if (left === 0) {
+    ctx.db.chess.id.update(flagFall(row, chess));
+    return;
+  }
+  try {
+    chess.move({ from, to, promotion: promotion || undefined });
+  } catch {
+    throw new SenderError('illegal move');
+  }
+  const uci = from + to + (chess.history({ verbose: true }).at(-1)?.promotion ?? '');
+  // (the replay above has the whole history, so repetitions count)
+  let next: ChessRow = { ...row, moves: row.moves ? `${row.moves} ${uci}` : uci, turnStartedAt: ctx.timestamp };
+  next = turn === 'w' ? { ...next, whiteMs: left } : { ...next, blackMs: left };
+  if (chess.isCheckmate()) next = endChess(next, turn === 'w' ? 1 : 2, 'mate');
+  else if (chess.isStalemate()) next = endChess(next, 0, 'stalemate');
+  else if (chess.isDraw()) next = endChess(next, 0, 'draw');
+  ctx.db.chess.id.update(next);
+});
+
+/** After a game: both ask for the next one; the loser gets white, after a draw the colours change. */
+export const chess_again = spacetimedb.reducer((ctx) => {
+  if (limited(ctx)) return;
+  const color = chessColor(ctx, ctx.sender);
+  let row = theChess(ctx);
+  if (!color || row.state !== CHESS_OVER || !row.white || !row.black) return;
+  row = color === 'w' ? { ...row, whiteAgain: true } : { ...row, blackAgain: true };
+  if (row.whiteAgain && row.blackAgain) row = newChess(ctx, row.winner === 2 ? row : { ...row, white: row.black, black: row.white });
+  ctx.db.chess.id.update(row);
+});

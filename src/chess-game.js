@@ -1,5 +1,6 @@
 /**
- * The chess game on the chess table (single player: one moves both colours). Board and pieces in the room,
+ * The chess game on the chess table. Single player: one moves both colours and the rules and the clock run here.
+ * Multiplayer: the database has the moves and the clocks (setRemote), this only shows them and sends my moves. Board and pieces in the room,
  * the rules (chess.js), the clock and the panel at the top. See _docs/chess-table.md.
  */
 import * as THREE from "three";
@@ -21,8 +22,9 @@ const timeText = (seconds) => {
 /**
  * @param {THREE.Scene} scene
  * @param {(remaining: { w: number, b: number }, turn: "w" | "b") => void} showClock draws the box on the table
+ * @param {{ move: (from: string, to: string, promotion: string) => void, again: () => void, now: () => number }} online
  */
-export function createChessGame(scene, showClock) {
+export function createChessGame(scene, showClock, online) {
   const top = C.CHESS_TABLE_HEIGHT + C.CHESS_BOARD_HEIGHT;
   const group = new THREE.Group();
   group.name = "chess-game";
@@ -67,18 +69,31 @@ export function createChessGame(scene, showClock) {
   let moving = []; // { mesh, from, to, t }
   let lastTick = null; // ms; null while nobody sits at the board
   let shown = "";
+  let remote = null; // multiplayer: the state of the table in the database
+  let sent = false; // my move is on its way
+  let leave = null; // what "Leave" does in the question about getting up
 
   const panel = document.getElementById("chess-panel");
   const status = document.getElementById("chess-status");
   const clockElements = { w: document.getElementById("chess-clock-w"), b: document.getElementById("chess-clock-b") };
   const promotion = document.getElementById("chess-promotion");
+  const names = { w: document.getElementById("chess-name-w"), b: document.getElementById("chess-name-b") };
+  const newButton = document.getElementById("chess-new");
+  const ask = document.getElementById("chess-leave-ask");
 
-  const over = () => flagged !== null || chess.isGameOver();
+  const over = () => (remote ? remote.state !== 1 : flagged !== null || chess.isGameOver());
   const started = () => chess.history().length > 0;
 
   function statusText() {
     const name = (color) => t(color === "w" ? "chess.white" : "chess.black");
     const other = (color) => (color === "w" ? "b" : "w");
+    if (remote) {
+      if (remote.state === 0 && !remote.reason) return t("chess.waiting");
+      if (remote.reason === "left" || remote.reason === "time") {
+        return t(remote.reason === "left" ? "chess.gone" : "chess.time", { name: name(remote.winner === 1 ? "w" : "b") });
+      }
+      if (remote.mine && remote.again[remote.mine]) return t("chess.again");
+    }
     if (flagged) {
       // no win on time against a bare king
       const winner = other(flagged);
@@ -93,7 +108,9 @@ export function createChessGame(scene, showClock) {
 
   function renderPanel() {
     status.textContent = statusText();
+    newButton.hidden = !!remote && !(remote.state === 2 && remote.mine && remote.guests[0] && remote.guests[1]);
     for (const color of ["w", "b"]) {
+      names[color].textContent = (color === "w" ? "○ " : "● ") + (remote?.names[color === "w" ? 0 : 1] || t(color === "w" ? "chess.white" : "chess.black"));
       clockElements[color].textContent = timeText(remaining[color]);
       clockElements[color].classList.toggle("is-running", !over() && chess.turn() === color);
     }
@@ -133,6 +150,7 @@ export function createChessGame(scene, showClock) {
     }
   }
 
+  /** Make a move on the board; the pieces travel. */
   function play(from, to, promoteTo) {
     const move = chess.move({ from, to, promotion: promoteTo });
     select(null);
@@ -148,6 +166,47 @@ export function createChessGame(scene, showClock) {
       const target = mesh.position.clone();
       mesh.position.copy(before.get(start));
       moving.push({ mesh, from: before.get(start), to: target, t: 0 });
+    }
+    renderPanel();
+  }
+
+  /** A move I chose: at once in single player, through the database in multiplayer. */
+  function choose(from, to, promoteTo = "") {
+    if (!remote) {
+      play(from, to, promoteTo || undefined);
+      return;
+    }
+    sent = true;
+    select(null);
+    online.move(from, to, promoteTo);
+  }
+
+  /** Multiplayer: the table as the database has it now. */
+  function setRemote(state) {
+    const before = remote;
+    remote = state;
+    sent = false;
+    const known = chess.history().length;
+    const uci = (m) => m.from + m.to + (m.promotion ?? "");
+    const same = chess.history({ verbose: true }).every((m, i) => uci(m) === state.moves[i]);
+    const step = (move) => [move.slice(0, 2), move.slice(2, 4), move[4]];
+    if (before && same && state.moves.length === known + 1) play(...step(state.moves[known])); // one new move: it travels
+    else if (!same || state.moves.length !== known) {
+      chess.reset();
+      for (const move of state.moves) {
+        const [from, to, promotion] = step(move);
+        chess.move({ from, to, promotion });
+      }
+      select(null);
+      setUp();
+    }
+    if (state.state !== 1) {
+      choice = null;
+      promotion.hidden = true;
+      select(null);
+      ask.hidden = true;
+      remaining.w = state.ms.w / 1000;
+      remaining.b = state.ms.b / 1000;
     }
     renderPanel();
   }
@@ -181,13 +240,18 @@ export function createChessGame(scene, showClock) {
     return { piece, board };
   }
 
-  document.getElementById("chess-new").addEventListener("click", newGame);
+  newButton.addEventListener("click", () => (remote ? online.again() : newGame()));
+  document.getElementById("chess-leave-yes").addEventListener("click", () => {
+    ask.hidden = true;
+    leave?.();
+  });
+  document.getElementById("chess-leave-no").addEventListener("click", () => (ask.hidden = true));
   for (const button of promotion.querySelectorAll("button")) {
     button.addEventListener("click", () => {
       promotion.hidden = true;
       const { from, to } = choice;
       choice = null;
-      if (!over()) play(from, to, button.dataset.piece);
+      if (!over()) choose(from, to, button.dataset.piece);
     });
   }
   onLanguageChange(renderPanel);
@@ -195,12 +259,21 @@ export function createChessGame(scene, showClock) {
   renderPanel();
 
   return {
+    setRemote,
+    /** A game against another guest runs. */
+    running: () => remote?.state === 1,
+    /** Ask before getting up from a running game. */
+    askLeave(then) {
+      leave = then;
+      ask.hidden = false;
+    },
     /** A click or tap while seated; true if it was on the board. */
     click(camera, ndc) {
       const { piece, board } = squaresAt(camera, ndc);
       const square = piece ?? board;
       if (!square) return false;
-      if (over() || choice || moving.length) return true;
+      if (over() || choice || moving.length || sent) return true;
+      if (remote && remote.mine !== chess.turn()) return true; // the other one is up
       // a legal target counts first, also when it is hidden behind a piece
       const moves = selected ? chess.moves({ square: selected, verbose: true }) : [];
       const target = moves.find((m) => m.to === piece) ?? moves.find((m) => m.to === board);
@@ -208,7 +281,7 @@ export function createChessGame(scene, showClock) {
         if (target.promotion) {
           choice = { from: selected, to: target.to };
           promotion.hidden = false;
-        } else play(selected, target.to);
+        } else choose(selected, target.to);
       } else {
         select(chess.get(square)?.color === chess.turn() && square !== selected ? square : null);
       }
@@ -219,7 +292,10 @@ export function createChessGame(scene, showClock) {
       if (panel.hidden === seated) {
         panel.hidden = !seated;
         document.body.classList.toggle("at-chess", seated);
-        if (!seated) select(null);
+        if (!seated) {
+          select(null);
+          ask.hidden = true;
+        }
       }
       for (const move of moving) {
         move.t = Math.min(1, move.t + dt / C.CHESS_MOVE_SECONDS);
@@ -230,14 +306,21 @@ export function createChessGame(scene, showClock) {
       const now = performance.now(); // real time: the clock must not slow down with the frame rate
       const elapsed = lastTick === null ? 0 : (now - lastTick) / 1000;
       lastTick = seated ? now : null;
-      if (!seated || !started() || over()) return;
       const turn = chess.turn();
-      remaining[turn] = Math.max(0, remaining[turn] - elapsed);
-      if (remaining[turn] === 0) {
-        flagged = turn;
-        choice = null;
-        promotion.hidden = true;
-        select(null);
+      if (remote) {
+        if (remote.state !== 1) return; // (the box shows the clocks to the whole room)
+        remaining.w = remote.ms.w / 1000;
+        remaining.b = remote.ms.b / 1000;
+        remaining[turn] = Math.max(0, remaining[turn] - (online.now() - remote.turnStartedAt) / 1000);
+      } else {
+        if (!seated || !started() || over()) return;
+        remaining[turn] = Math.max(0, remaining[turn] - elapsed);
+        if (remaining[turn] === 0) {
+          flagged = turn;
+          choice = null;
+          promotion.hidden = true;
+          select(null);
+        }
       }
       const text = `${turn}${Math.ceil(remaining[turn])}${flagged}`;
       if (text !== shown) {

@@ -2153,6 +2153,7 @@ body.no-shot [data-game="shot"] {
 }
 .chess[hidden],
 .chess__promotion[hidden],
+.chess [hidden],
 body.at-chess #match {
   display: none;
 }

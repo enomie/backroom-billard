@@ -1,6 +1,6 @@
 # Mehrere Spiele im Backroom (Plan)
 
-> **Status: Plan; umgesetzt sind Schritt 1, Aufstehen und die Anzeige oben.** Heute gibt es Billard und Schach im Einzelspiel ([`chess-table.md`](chess-table.md)); Schach ist noch nicht als Spiel-Modul nach diesem Plan getrennt.
+> **Status: Plan; umgesetzt sind Schritt 1, Aufstehen und die Anzeige oben.** Heute gibt es Billard und Schach (Einzel- und Mehrspieler, noch ohne Einsatz) ([`chess-table.md`](chess-table.md)); Schach ist noch nicht als Spiel-Modul nach diesem Plan getrennt.
 
 ## Ziel
 
