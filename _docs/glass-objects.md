@@ -36,7 +36,8 @@ Die Flamme streckt sich und wiegt sich, ihr Schein und das Licht schwanken unreg
 
 ## Verteilung
 
-- **Auf den Tischen:** Der Kerzenhalter steht auf jedem Tisch, ungefähr in der Mitte (zufällig bis 12 cm daneben). Dazu je Tisch zufällig: ca. zwei Drittel haben einen Aschenbecher (25 cm von der Mitte), 0–2 Gläser (alle Sorten, am häufigsten Rotwein, Bier und Whiskey, `GLASSES_KIND_WEIGHTS`; ihr Eis ist schon etwas geschmolzen und bleibt so), ca. 40 % eine Flasche (je zur Hälfte Wein oder Bier). Alles mit festem Startwert, also bei jedem Start gleich, mit Abstand zueinander und leicht gedreht.
+- **Auf den Tischen:** Der Kerzenhalter steht auf jedem Tisch, ungefähr in der Mitte (zufällig bis 12 cm daneben). Dazu je Tisch zufällig: ein Aschenbecher (25 cm von der Mitte), 0–2 Gläser (alle Sorten, am häufigsten Rotwein, Bier und Whiskey, `GLASSES_KIND_WEIGHTS`; ihr Eis ist schon etwas geschmolzen und bleibt so), ca. 40 % eine Flasche (je zur Hälfte Wein oder Bier). Alles mit festem Startwert, also bei jedem Start gleich, mit Abstand zueinander und leicht gedreht.
+- **An den Instrumenten, am Schach- und am Darttisch:** ein leerer kleiner Aschenbecher steht immer da; setzt sich ein Gast, steht dort seiner.
 - **Am Billardtisch** (Holzrahmen, links, nur 11 cm breit): je Spieler ein **Aschenbecher** (auf 65 % verkleinert, Ø 9 cm, zwischen der letzten Raute und der Ecktasche) und ein **Getränk** daneben. Die Getränke werden **bei jedem Laden neu gewürfelt** (aus allen zehn Sorten), und die beiden Spieler bekommen **nie dasselbe**. Dazu liegen Packung und Feuerzeug (`cigarettes.md`). Flaschen stehen dort nicht.
 - Wer „Spieler 1 und 2“ ist und an welcher Seite sie stehen, kommt mit den Rollen aus [`game-concept.md`](game-concept.md). Bis dahin: feste Plätze auf der linken Längsseite.
 

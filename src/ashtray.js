@@ -16,7 +16,6 @@ import {
   ASHTRAY_OPACITY,
   ASHTRAY_FRAME_SCALE,
   ASHTRAY_FRAME_Z,
-  ASHTRAY_TABLE_SHARE,
   ASHTRAY_TABLE_RING,
   ASHTRAY_SEED,
 } from "./ashtray-constants.js";
@@ -93,9 +92,8 @@ export function createAshtrays(scene, reserved) {
   };
   const place = (...args) => slots.push(build(...args));
 
-  // Round tables: some have one, off to the side of the candle
+  // Round tables: each has one, off to the side of the candle
   for (const table of FURNITURE_TABLES) {
-    if (rnd() > ASHTRAY_TABLE_SHARE) continue;
     for (let attempt = 0; attempt < 24; attempt++) {
       const angle = rnd() * Math.PI * 2;
       const x = table.x + Math.cos(angle) * ASHTRAY_TABLE_RING;
@@ -112,6 +110,13 @@ export function createAshtrays(scene, reserved) {
   const frameTop = TABLE_H + CUSHION_NOSE_TO_BED + 0.01;
   [-1, 1].forEach((sz, side) => place(frameX, frameTop, sz * ASHTRAY_FRAME_Z, ASHTRAY_FRAME_SCALE, true, side));
 
+  const fixed = []; // the ashtrays that stand at a place while nobody sits there
+  const at = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < ASHTRAY_RADIUS;
+  const showFixed = (guests) => {
+    for (const f of fixed) f.mesh.visible = ![...guests].some((g) => at(f, g));
+  };
+  const guests = new Set(); // the ashtrays of guests
+
   scene.add(group);
   return {
     group,
@@ -124,10 +129,20 @@ export function createAshtrays(scene, reserved) {
     },
     /** The ashtray of a chair or stool; returns its slot (for the cigarettes lying in it). */
     makePlaced(x, y, z, scale) {
-      return build(x, y, z, scale);
+      const slot = build(x, y, z, scale);
+      guests.add(slot); // (it takes the spot of a fixed one)
+      showFixed(guests);
+      return slot;
+    },
+    /** An empty ashtray that belongs to a place (instrument, chess table, dart table): it makes room for a guest's own. */
+    makeFixed(x, y, z, scale) {
+      fixed.push(build(x, y, z, scale));
+      showFixed(guests);
     },
     removePlaced(slot) {
       group.remove(slot.mesh);
+      guests.delete(slot);
+      showFixed(guests);
     },
     /** Let the glass reflect the room (call after the room reflection was captured). */
     applyReflection(reflection) {

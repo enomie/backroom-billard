@@ -57,7 +57,7 @@ import { createFullscreenButton } from "./fullscreen.js";
 import { createSeats } from "./seats.js";
 import { createPlaceKits } from "./place-kits.js";
 import { SEAT_PLACES, PIANO_PLACE, DRUMS_PLACE, BASS_PLACE, CHESS_PLACES, DART_LINES, DART_WAITS, TABLE_RESERVED } from "./places.js";
-import { PLACE_REACH, PLACE_LOOK_YAW, PLACE_LOOK_DOWN, PLACE_LOOK_UP, PLACE_LOOK_TOUCH } from "./places-constants.js";
+import { PLACE_ASHTRAY_SCALE, PLACE_REACH, PLACE_LOOK_YAW, PLACE_LOOK_DOWN, PLACE_LOOK_UP, PLACE_LOOK_TOUCH } from "./places-constants.js";
 import { createChatBox } from "./chat-box.js";
 import { createDrinkMenu } from "./drink-menu.js";
 import { createWallLamps } from "./wall-lamps.js";
@@ -269,7 +269,6 @@ let chessMine = null; // and my colour there ("w", "b" or null)
 let myPlace = null; // where I sit (places.js), or null
 let dartGame = null; // darts at the machine (dart-game.js)
 let dartNow = null; // the machine of the multiplayer room (from the database; null: single player, or it knows no darts)
-let dartAshtray = null; // the ashtray on the left dart table: hidden while mine stands there
 let takenRows = []; // multiplayer: the chairs and stools that are taken: [{ place, guest, mine }]
 const placeKits = new Map(); // guest (hex, "me": myself) → { place, kit }: whose things stand where
 /** The multiplayer game (null fields in single player): is one running, and is it this guest's turn. */
@@ -466,7 +465,8 @@ function setupLightingAndRoom() {
   candles = createCandles(scene);
   ashtrays = createAshtrays(scene, TABLE_RESERVED);
   dartGame = createDartGame(createDartMachine(scene), playerState, (pin) => multiplayer.dartThrow(pin));
-  [dartAshtray] = onDartTables(DART_ASHTRAY_LOCAL).map(({ x, y, z }) => ashtrays.makePlaced(x, y, z, DART_ASHTRAY_SCALE));
+  for (const { x, y, z } of onDartTables(DART_ASHTRAY_LOCAL)) ashtrays.makeFixed(x, y, z, DART_ASHTRAY_SCALE);
+  for (const { spots, y } of [PIANO_PLACE, DRUMS_PLACE, BASS_PLACE, ...CHESS_PLACES]) ashtrays.makeFixed(spots.ashtray[0], y, spots.ashtray[1], PLACE_ASHTRAY_SCALE);
   glasses = createGlasses(scene, [...candles.taken, ...ashtrays.taken, ...TABLE_RESERVED]);
   bottles = createBottles(scene, glasses.taken);
   cigarettes = createCigarettes(scene, ashtrays.slots);
@@ -2396,7 +2396,6 @@ function gameLoop(currentTime) {
   if (camMode === "free" && !cameraMove.active) updateFreeCamera(Math.min(frameSeconds, 0.1)); // real frame time, so the speed does not depend on the physics cap
   updateCamera(frameSeconds);
   chess.update(frameSeconds, CHESS_PLACES.includes(myPlace));
-  dartAshtray.mesh.visible = !(isDart(myPlace) && placeIndex(myPlace) % 2 === 0); // (mine stands there)
   walkDarts();
   dartGame.update(frameSeconds, camera, isDart(myPlace), DART_LINES.includes(myPlace));
   if (myPlace && mpMode && mpGame.running && mpGame.myTurn) leaveSeat(); // my turn: the table comes first

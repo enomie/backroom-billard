@@ -1,5 +1,5 @@
 /**
- * Glass ashtrays (meters): on some of the round tables and two on the wooden frame of the
+ * Glass ashtrays (meters): on the round tables, at the instruments, the chess and dart tables and two on the wooden frame of the
  * billard table, one per player. See _docs/glass-objects.md.
  */
 
@@ -23,7 +23,6 @@ export const ASHTRAY_FRAME_SCALE = 0.65;
 /** Distance of the frame ashtrays from the table's middle along the long side (between the last diamond and the corner pocket). */
 export const ASHTRAY_FRAME_Z = 1.14;
 
-/** Share of the round tables that have an ashtray, its distance from the table center and the seed. */
-export const ASHTRAY_TABLE_SHARE = 0.65;
+/** On the round tables: distance from the table center and the seed. */
 export const ASHTRAY_TABLE_RING = 0.25;
 export const ASHTRAY_SEED = 11;
