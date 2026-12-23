@@ -151,25 +151,26 @@ export function createDartMachine(scene) {
   };
   const box = (sx, sy, sz, material, x, y, z, parent) => add(new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material), x, y, z, parent);
 
-  const { DART_WIDTH: W, DART_DEPTH: D, DART_TOP_DEPTH: T, DART_FRONT_HEIGHT: F, DART_DESK_HEIGHT: K, DART_HEIGHT: H, DART_HOOD_DEPTH: E, DART_SIDE_THICKNESS: S } = C;
+  const { DART_WIDTH: W, DART_DEPTH: D, DART_TOP_DEPTH: T, DART_FRONT_HEIGHT: F, DART_DESK_HEIGHT: K, DART_HEIGHT: H } = C;
 
-  // the lower cabinet with the sloping desk: one solid, its side view drawn in (z, y) and pushed through the width
-  const profile = new THREE.Shape([[0, 0], [D, 0], [D, F], [T, K], [0, K]].map(([z, y]) => new THREE.Vector2(z, y)));
+  // the cabinet with its sloping desk and the upper part: one solid, its side view drawn in (z, y) and pushed through the width
+  const profile = new THREE.Shape([[0, 0], [D, 0], [D, F], [T, K], [T, H], [0, H]].map(([z, y]) => new THREE.Vector2(z, y)));
   const cabinet = new THREE.ExtrudeGeometry(profile, { depth: W, bevelEnabled: false });
   cabinet.rotateY(-Math.PI / 2); // the shape's x becomes z, the extrusion runs along −x
+  // (front, desk and top come with their uvs crosswise: swapped, the grain runs up them as it does on the sides)
+  const { start, count } = cabinet.groups[1];
+  const uv = cabinet.attributes.uv;
+  for (let i = start; i < start + count; i++) uv.setXY(i, uv.getY(i), uv.getX(i));
   add(new THREE.Mesh(cabinet, wood), W / 2, 0, 0);
 
-  // above it: back, side walls, and the roof with the lit sign
+  // the lit sign at the top
   const signHeight = 0.17;
-  box(W, H - K, T, wood, 0, (K + H) / 2, T / 2);
-  for (const side of [-1, 1]) box(S, H - K, E - T, wood, side * (W / 2 - S / 2), (K + H) / 2, (T + E) / 2);
-  box(W - 2 * S, signHeight, E - T, wood, 0, H - signHeight / 2, (T + E) / 2);
   const sign = panel(W - 0.12, signHeight - 0.05, (ctx, w, h) => {
     ctx.fillStyle = "#e6c889";
     ctx.fillRect(0, 0, w, h);
     lettering(ctx, "DARTS", w / 2, h * 0.54, h * 0.72, "#7a1d14");
   }, { lit: true });
-  add(sign, 0, H - signHeight / 2, E + 0.002);
+  add(sign, 0, H - signHeight / 2, T + 0.002);
 
   // the board, in a brass ring
   const board = panel(C.BOARD_DISC_RADIUS * 2, C.BOARD_DISC_RADIUS * 2, (ctx, size) => drawBoard(ctx, size), { pixels: 1900 });

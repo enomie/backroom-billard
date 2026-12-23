@@ -39,12 +39,12 @@ Vintage **60er**, schlicht und kantig, aus **unserem Mahagoni** (wie Vertäfelun
 | Teil (von oben) | Inhalt |
 |-----------------|--------|
 | Kopf | leuchtendes Schild „DARTS“ |
-| Scheibe | im Gehäuse versenkt, Zahlen rundherum, Mitte auf **1,73 m** |
+| Scheibe | bündig auf dem Oberteil, Zahlen rundherum, Mitte auf **1,73 m** |
 | Pult (schräg) | **4 Punkte-Anzeigen** (rote LED-Ziffern, 3 Stellen), darüber je eine **Lampe**: wer dran ist |
 | Front | **Münzklappe** mit rotem Knopf: Anmelden |
 
 - Metallteile (Münzklappe, Eckschrauben) abgenutzt wie bei der Münzbox und der Schach-Stechuhr.
-- Maße: 70 cm breit, unten 50 cm tief, 2,20 m hoch.
+- Maße: 70 cm breit, unten 50 cm tief, oben 24 cm, 2,20 m hoch. Das Oberteil schließt an der Hinterkante des Pults ab; die Seitenwände sind vom Boden bis oben aus einem Stück.
 - Die Punkte-Anzeigen stehen in zwei Reihen: Spieler 1 und 3 links, 2 und 4 rechts, wie die Tische.
 - **Wurflinie:** Messingleiste im Boden, **2,37 m** vor der Scheibe.
 

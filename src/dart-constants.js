@@ -11,17 +11,13 @@ export const DART_X = BAR_WALL_SIDE * (ROOM_WIDTH / 2 - WAINSCOT_PROTRUSION);
 export const DART_Z = 7.8;
 export const DART_TURN = (-BAR_WALL_SIDE * Math.PI) / 2;
 
-/** Cabinet: width, depth below and above the desk, height of the front, of the desk's back edge and of the whole. */
+/** Cabinet: width, depth below and above the desk (the side walls are one piece), height of the front, of the desk's back edge and of the whole. */
 export const DART_WIDTH = 0.7;
 export const DART_DEPTH = 0.5;
 export const DART_TOP_DEPTH = 0.24;
 export const DART_FRONT_HEIGHT = 0.96;
 export const DART_DESK_HEIGHT = 1.14;
 export const DART_HEIGHT = 2.2;
-/** The side walls beside the board and the roof with the sign: how far they stand out from the wall. */
-export const DART_HOOD_DEPTH = 0.36;
-export const DART_SIDE_THICKNESS = 0.04;
-
 /** Board: height of its middle, radius of the scoring area and of the disc with the numbers, its face from the wall. */
 export const BOARD_CENTER_HEIGHT = 1.73;
 export const BOARD_RADIUS = 0.215;
