@@ -180,6 +180,7 @@ export function createBass(scene, onPlay) {
   return {
     group: root,
     isNear(camera) {
+      const [sx, sz] = C.BASS_STOOL;
       root.localToWorld(eyes.set(sx, 0, sz));
       return Math.hypot(camera.position.x - eyes.x, camera.position.z - eyes.z) < C.BASS_ENTER_DISTANCE;
     },
