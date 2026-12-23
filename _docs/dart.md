@@ -38,7 +38,7 @@ Vintage **60er**, schlicht und kantig, aus **unserem Mahagoni** (wie Vertäfelun
 
 | Teil (von oben) | Inhalt |
 |-----------------|--------|
-| Kopf | Schild „DARTS“, darunter eine waagrechte **Neonröhre**, von vorne hinter einer Holzblende versteckt |
+| Kopf | Schild „DARTS“, darunter eine waagrechte **Neonröhre**, von vorne hinter einer Holzblende versteckt; ihr Schein liegt auf der Unterseite des Kopfs und ist nur von unten zu sehen |
 | Nische | **schwarze Rückwand** (4 cm, an der Mauer), darauf die Scheibe, Mitte auf **1,73 m**; sie ist selbstleuchtend, damit man sie auch im Dunkeln sieht |
 | Pult (schräg) | **4 Punkte-Anzeigen** (rote LED-Ziffern, 3 Stellen), darüber je eine **Lampe**: wer dran ist |
 | Front | **Münzklappe** mit rotem Knopf: Anmelden |

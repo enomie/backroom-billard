@@ -199,12 +199,14 @@ export function createDartMachine(scene) {
   const tubeY = headBottom - C.DART_NEON_RADIUS;
   const tube = new THREE.CylinderGeometry(C.DART_NEON_RADIUS, C.DART_NEON_RADIUS, inner - 0.02, 16).rotateZ(Math.PI / 2);
   add(new THREE.Mesh(tube, new THREE.MeshBasicMaterial({ color: C.DART_NEON_COLOR, toneMapped: false })), 0, tubeY, tubeZ);
-  const glow = new THREE.Sprite(
-    new THREE.SpriteMaterial({ map: glowTexture(), color: C.DART_NEON_COLOR, transparent: true, opacity: C.DART_NEON_GLOW, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
+  // (the glow is a flat patch on the underside of the head, facing down: nothing of it is seen from above)
+  const glowDepth = T - C.DART_LIP_THICKNESS - C.DART_BACK_THICKNESS;
+  const glow = new THREE.Mesh(
+    new THREE.PlaneGeometry(inner, glowDepth).rotateX(Math.PI / 2),
+    new THREE.MeshBasicMaterial({ map: glowTexture(), color: C.DART_NEON_COLOR, transparent: true, opacity: C.DART_NEON_GLOW, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
   );
-  glow.scale.set(W * 1.1, 0.14, 1);
   glow.raycast = () => {};
-  add(glow, 0, tubeY, tubeZ + 0.01);
+  add(glow, 0, headBottom - 0.001, C.DART_BACK_THICKNESS + glowDepth / 2);
 
   const sign = panel(W - 0.12, signHeight - 0.05, (ctx, w, h) => {
     ctx.fillStyle = "#e6c889";
