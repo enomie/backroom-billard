@@ -122,6 +122,8 @@ import {
   FP_CAM_FOCUS_RATE,
   SHOT_REST_DELAY,
   ROOM_LENGTH,
+  DOOR_SPAWN_DISTANCE,
+  DOOR_SPAWN_EYE_HEIGHT,
   ROOM_WIDTH,
   ROOM_HEIGHT,
   ROOM_AMBIENT_COLOR,
@@ -1555,6 +1557,19 @@ function useCoinBox() {
   else stakeWindow.openBet();
 }
 
+/**
+ * The interface of the game is there only during play (see _docs/games.md): "no-game" (a spectator, or sitting somewhere else) takes all of it
+ * away, "no-shot" (also the free camera or the other one's turn) the controls of the shot.
+ */
+function renderGameInterface() {
+  const playing = canPlay() && camMode !== "seat"; // (seated on a chair, a stool or at the piano)
+  const watching = mpGame.running && !mpGame.myTurn; // the other one is up
+  document.body.classList.toggle("no-game", !playing);
+  document.body.classList.toggle("no-shot", !playing || camMode !== "cue" || watching);
+  const cameraDock = document.getElementById("camera-dock");
+  if (cameraDock.hidden !== (!playing || watching)) cameraDock.hidden = !playing || watching;
+}
+
 /** May this guest get up from the table (multiplayer, seated)? */
 const canStandUp = () => mpMode && mySideNow !== null && !myPlace;
 
@@ -1605,6 +1620,16 @@ function placeFreeCameraBehindCue() {
   freeYaw = Math.atan2(-_freeForward.x, -_freeForward.z);
   freePitch = FREE_CAM_PITCH;
   confineFreeCamera();
+}
+
+/** Multiplayer: whoever comes into the room stands in front of the entrance door (no flight there). */
+function placeFreeCameraAtDoor() {
+  setCamMode("free");
+  freePosition.set(0, DOOR_SPAWN_EYE_HEIGHT, ROOM_LENGTH / 2 - DOOR_SPAWN_DISTANCE);
+  freeYaw = 0;
+  freePitch = 0;
+  confineFreeCamera(); // (not into the head of a guest who still stands there)
+  cameraMove.active = false;
 }
 
 const _freeForward = new THREE.Vector3();
@@ -2141,6 +2166,7 @@ function gameLoop(currentTime) {
   if (myPlace && mpMode && mpGame.running && mpGame.myTurn) leaveSeat(); // my turn: the table comes first
   renderSeatButton();
   renderCoinBoxButton();
+  renderGameInterface();
   const standUpDock = document.getElementById("standup-dock");
   if (standUpDock.hidden === canStandUp()) standUpDock.hidden = !canStandUp();
   if (mpWantCamera) {
@@ -2457,7 +2483,6 @@ function onMultiplayerGame(e) {
     radio.setToggleHandler(null); // the radio is his own again
     chatBox.setEnabled(false);
     matchMode = "single";
-    document.body.classList.remove("is-spectator");
     mpGame.running = false;
     mpGame.myTurn = false;
     mpWantCamera = null;
@@ -2674,6 +2699,7 @@ export async function startGame(choice) {
     radio.setToggleHandler((on) => multiplayer.setRadio(on)); // the radio is the room's: the knob asks the database
     chatBox.setEnabled(true);
     await multiplayer.join();
+    if (!canPlay()) placeFreeCameraAtDoor();
     if (choice.firstDrink) multiplayer.buy(choice.firstDrink); // the first drink and the first pack
     if (choice.firstPack !== null) multiplayer.buy("pack");
     faceBall?.show(JSON.parse(choice.face), choice.name, choice.country);
@@ -2810,7 +2836,6 @@ function applySeats(taken, mySide) {
   if (mySide !== mySideNow) moveMyKit(() => (mySideNow = mySide));
   else renderRail();
   if (!mpMode) return;
-  document.body.classList.toggle("is-spectator", !canPlay()); // (without a seat the interface of the game is away)
   if (!canPlay()) {
     if (camMode === "cue") setCamMode("free");
     confineFreeCamera(); // (who got up next to the table steps back)

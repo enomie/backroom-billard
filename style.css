@@ -2117,8 +2117,9 @@ html {
   color: var(--amber-100);
 }
 
-/* The interface of a game (data-game, see _docs/games.md): a spectator does not sit at it and does not see it. */
-body.is-spectator [data-game] {
+/* The interface of a game (data-game, see _docs/games.md): there only during play (renderGameInterface in billard.js). */
+body.no-game [data-game],
+body.no-shot [data-game="shot"] {
   display: none !important;
 }
 

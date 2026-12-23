@@ -264,14 +264,14 @@
         </div>
       </div>
 
-      <div data-game="billiard" id="aim-crosshair" class="aim-crosshair">
+      <div data-game="shot" id="aim-crosshair" class="aim-crosshair">
         <div class="aim-crosshair__ring">
           <div class="aim-crosshair__dot"></div>
         </div>
       </div>
 
       <!-- Camera: on the left edge of the browser, vertically in the middle (like the power slider on the right) -->
-      <div data-game="billiard" class="edge-dock interactive">
+      <div id="camera-dock" class="edge-dock interactive">
         <button id="btn-camera" type="button" class="btn-key">
           <span class="btn-key__cap" aria-hidden="true">C</span>
           <span id="cam-label" class="btn-key__label">Camera</span>
@@ -303,7 +303,7 @@
       </div>
 
       <!-- Power: vertical, colored slider (touch friendly), 1 % steps -->
-      <div data-game="billiard" class="power-dock interactive">
+      <div data-game="shot" class="power-dock interactive">
         <span id="power-percent" class="power-dock__value">40</span>
         <div
           id="power-slider"
@@ -438,7 +438,7 @@
             <span id="sip-count" class="btn-key__badge" data-i18n-aria-label="sips.aria" aria-label="Sips left in the glass">5</span>
           </button>
         </div>
-        <div data-game="billiard" class="fire-dock">
+        <div data-game="shot" class="fire-dock">
           <div class="fire-disc">
             <span
               id="fire-nub"

@@ -32,11 +32,23 @@ Gemeinsam bleiben Konto, Geld, Einsatz und Tischwette, Trinken, Rauchen und Chat
 
 ## Schritte
 
-1. **Interface trennen (umgesetzt):** Die Billard-Teile tragen in `index.html` `data-game="billiard"`; ohne Platz hat `body` die Klasse `is-spectator` und sie sind weg (`applySeats` in `billard.js`). Zuschauer sehen kein Shoot, keine Kraft, keinen Status und kein Re-rack mehr.
+1. **Interface trennen (umgesetzt):** Die Billard-Teile tragen in `index.html` `data-game`; `renderGameInterface` in `billard.js` zeigt sie nur während des Spiels (siehe unten).
 2. **Billard als Spiel-Modul:** Bedienung und Tasten aus `billard.js` hinter `enter()` / `leave()` legen; der Raum fragt nicht mehr direkt nach Billard.
 3. **Erst mit dem zweiten Spiel:** Datenbank je Spiel (`game`, `stake`, `bid`, Plätze gibt es heute nur einmal) und eine Stelle zum Anmelden je Spiel. Vorher wäre es Raten.
 
 Nach Schritt 1 und 2 spielt sich Billard wie heute. Prüfen: Einzelspiel, Mehrspieler als Zuschauer und als Spieler, Handy.
+
+## Wann das Billard-Interface da ist (umgesetzt)
+
+| Lage | Kraft, Shoot, Nubbel, Zielkreuz | Status, Kugeln, Re-rack | Kamera-Knopf |
+|------|---------------------------------|-------------------------|--------------|
+| Zuschauer | aus | aus | aus |
+| Am Tisch, Queue-Kamera, selbst dran oder beim Üben | **an** | an | an |
+| Am Tisch, freie Kamera | aus | an | an |
+| Gegner ist dran | aus | an | aus |
+| Sitzt woanders (Klavier, Sessel, Hocker) | aus | aus | aus |
+
+Gilt auch im Einzelspiel. Drink und Smoke bleiben immer.
 
 ## Hinsetzen und Aufstehen (umgesetzt)
 
