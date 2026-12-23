@@ -170,7 +170,7 @@ Die Tabelle `place` hält, **wer** auf welchem Sessel oder Hocker sitzt (ein Gas
 
 ## Klavier und Schlagzeug im Mehrspieler (umgesetzt)
 
-Ein Pianist und ein Schlagzeuger können so **zusammen live spielen**, jeder mit Maus, Computertastatur oder eigenem MIDI-Gerät. Für das **Schlagzeug** gelten dieselben Regeln wie für den Flügel (Tabelle `drums`, `sit_drums`, `leave_drums`).
+Ein Pianist und ein Schlagzeuger können so **zusammen live spielen**, jeder mit Maus, Computertastatur oder eigenem MIDI-Gerät. Für das **Schlagzeug** gelten dieselben Regeln wie für den Flügel (Tabelle `drums`, `sit_drums`, `leave_drums`), ebenso für den **Kontrabass** (`bass`, `sit_bass`, `leave_bass`).
 
 Am Flügel sitzt **immer nur einer**; was er spielt, hören und sehen alle.
 

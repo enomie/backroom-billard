@@ -26,7 +26,7 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `account`, `link` | (privat) das Konto je Schlüssel (Geld, Name, Land, Gesicht) und welche Verbindung gerade angemeldet ist |
 | `rate` | (privat) Aufrufe je Gast in der laufenden Sekunde, höchstens 100 |
 | `turn` | wann der Zug des Spielers, der dran ist, begann (der Countdown, 3 Minuten) und ob sein Stoß läuft |
-| `piano`, `drums` | wer am Flügel und wer am Schlagzeug sitzt (je nur einer); `piano.keys` ist unbenutzt und bleibt, damit das Veröffentlichen keine Daten löschen muss |
+| `piano`, `drums`, `bass` | wer am Flügel, am Schlagzeug und am Kontrabass sitzt (je nur einer); `piano.keys` ist unbenutzt und bleibt, damit das Veröffentlichen keine Daten löschen muss |
 | `played` | (Ereignis-Tabelle, speichert nichts) was auf den Instrumenten gespielt wird: Taste, Pedal oder Schlag mit Stärke |
 | `place` | belegte Sessel und Barhocker: Nummer des Platzes und wer dort sitzt |
 | `chess` | der Schachtisch: wer auf den zwei Stühlen sitzt, die Züge, die Uhren, Ergebnis |
@@ -48,7 +48,7 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `place_bid`, `withdraw_bid` | Tischwette der Zuschauer: Vielfache von 10, mindestens 100, höchstens das Geld (wer weniger als 100 hat: alles); jederzeit änderbar oder zurückziehbar |
 | `set_aim`, `take_shot`, `push_chunk`, `end_shot` | Zielen, Schuss (nur wer dran ist und kein Stoß läuft), Häppchen der Aufnahme, Ende des Stoßes mit Ergebnis |
 | `sit_place`, `leave_place` | auf einen Sessel oder Barhocker setzen (einer je Platz, nicht wer am Tisch dran ist) und aufstehen |
-| `sit_piano`, `leave_piano`, `sit_drums`, `leave_drums` | Instrumente: hinsetzen (nur einer je Instrument, nicht wer am Tisch dran ist; wer dran kommt, steht auf) und aufstehen; ohne Verbindung oder nach 10 s Stille wird der Sitz frei |
+| `sit_piano`, `leave_piano`, `sit_drums`, `leave_drums`, `sit_bass`, `leave_bass` | Instrumente: hinsetzen (nur einer je Instrument, nicht wer am Tisch dran ist; wer dran kommt, steht auf) und aufstehen; ohne Verbindung oder nach 10 s Stille wird der Sitz frei |
 | `play` | Taste, Pedal oder Schlag senden (nur wer dort sitzt) |
 | `chess_sit`, `chess_leave`, `chess_move`, `chess_again` | Schach: auf einen freien Stuhl setzen (zuerst Weiß), aufstehen (laufende Partie verloren), Zug (Regeln mit `chess.js`), nächste Partie (beide; der Verlierer bekommt Weiß) |
 | `set_stake`, `set_ready` | Einsatz-Fenster: das eigene Angebot (gleiche Grenzen wie die Wette); Bereit. Wer sein eigenes Angebot ändert, muss neu „Bereit“ drücken; sinkt der gültige Einsatz, ist Bereit bei beiden zurückgesetzt (steigt er, bleibt es); sind beide bereit, beginnt das Spiel (der Verlierer stößt zuerst) |
