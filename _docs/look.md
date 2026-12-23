@@ -91,7 +91,7 @@ Code: `src/door.js`, Werte in `door-constants.js`. Aus Rücksicht auf die Bildra
 
 ## Kleiderständer (umgesetzt, nur Deko)
 
-Links und rechts der Tür je ein Bugholz-Ständer im Thonet-Stil (`coat-stand.js`, Maße und Farben in `coat-stand-constants.js`). Vom Raum aus gesehen links: eine senfgelbe Cordjacke und zwei Schirme (schwarz, weinrot); rechts: Lederjacke, petrolblaue Tweedjacke und ein grüner Schirm.
+Links und rechts der Tür je ein Bugholz-Ständer im Thonet-Stil (`coat-stand.js`, Maße und Farben in `coat-stand-constants.js`). Vom Raum aus gesehen links: ein Mantel aus senfgelbem Cord (schlichter Faltenwurf) und zwei Schirme (schwarz, weinrot); rechts: einer aus braunem Leder, einer aus petrolblauem Tweed und ein grüner Schirm.
 
 ## Neonschild (umgesetzt)
 

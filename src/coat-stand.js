@@ -82,7 +82,7 @@ function clothMaterial(color, weave) {
   const shade = () => (Math.random() < 0.5 ? "0,0,0" : "255,235,200");
   if (weave === "cord") {
     for (let x = 0; x < 256; x += 8) {
-      ctx.fillStyle = "rgba(0,0,0,0.3)";
+      ctx.fillStyle = "rgba(0,0,0,0.12)";
       ctx.fillRect(x, 0, 3, 256);
     }
   }
@@ -98,69 +98,48 @@ function clothMaterial(color, weave) {
   return new THREE.MeshStandardMaterial({ map, roughness: weave === "leather" ? 0.42 : 0.95, side: THREE.DoubleSide });
 }
 
-/**
- * A soft tube through cross-sections [y, x of the middle, half width, half depth, depth of the folds];
- * open at the ends.
- */
-function loft(sections, around = 48) {
+/** Height, half width, half depth and depth of the folds of a hanging coat, from the collar to the hem. */
+const DRAPE = [
+  [0.02, 0.022, 0.018, 0],
+  [-0.08, 0.085, 0.052, 0.08],
+  [-0.2, 0.125, 0.075, 0.14],
+  [-0.45, 0.115, 0.07, 0.22],
+  [-0.68, 0.135, 0.078, 0.28],
+  [-0.86, 0.14, 0.08, 0.32],
+];
+
+/** A coat hung up by its collar (the origin) as a soft fall of cloth with uneven folds and hem. */
+function jacket({ color, weave }) {
+  const cloth = clothMaterial(color, weave);
+  cloth.map.wrapS = cloth.map.wrapT = THREE.RepeatWrapping;
+  const around = 64;
+  const steps = 8; // rows between two sections
+  const rows = (DRAPE.length - 1) * steps;
   const positions = [];
   const uvs = [];
   const index = [];
-  sections.forEach(([y, x, w, d, folds], row) => {
+  for (let row = 0; row <= rows; row++) {
+    const k = Math.min(Math.floor(row / steps), DRAPE.length - 2);
+    const t = row / steps - k;
+    const [y, w, d, folds] = DRAPE[k].map((value, i) => value + (DRAPE[k + 1][i] - value) * t);
     for (let i = 0; i <= around; i++) {
       const a = (i / around) * Math.PI * 2;
-      const f = 1 + folds * Math.sin(a * 7 + y * 4);
-      // (flatter front and back than an ellipse)
-      positions.push(x + Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** 0.75 * w, y, Math.cos(a) * d * f);
+      const f = 1 + folds * (0.65 * Math.sin(5 * a + 3 * y) + 0.35 * Math.sin(9 * a - 8 * y));
+      const hem = 0.045 * Math.sin(2 * a + 1) * (row / rows) ** 4;
+      positions.push(Math.sin(a) * w * f, y + hem, Math.cos(a) * d * f);
       uvs.push((i / around) * 3, y * 4);
       if (row && i) {
         const at = row * (around + 1) + i;
         index.push(at - around - 2, at - 1, at - around - 1, at - around - 1, at - 1, at);
       }
     }
-  });
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geometry.setIndex(index);
   geometry.computeVertexNormals();
-  return geometry;
-}
-
-/** A jacket hung up by its collar (the origin), its front to +z. */
-function jacket({ color, weave }, materials) {
-  const group = new THREE.Group();
-  const cloth = clothMaterial(color, weave);
-  cloth.map.wrapS = cloth.map.wrapT = THREE.RepeatWrapping;
-  const facing = cloth.clone();
-  facing.color.setScalar(0.72); // lapels, collar and pockets a shade darker
-  add(group, loft([
-    [0.01, 0, 0.028, 0.014, 0],
-    [-0.04, 0, 0.075, 0.032, 0.03],
-    [-0.11, 0, 0.15, 0.048, 0.05],
-    [-0.3, 0, 0.132, 0.055, 0.12],
-    [-0.55, 0, 0.128, 0.052, 0.2],
-    [-0.84, 0, 0.15, 0.055, 0.26],
-  ]), cloth);
-  for (const side of [-1, 1]) {
-    add(group, loft([
-      [-0.07, side * 0.11, 0.04, 0.035, 0],
-      [-0.2, side * 0.158, 0.043, 0.038, 0.08],
-      [-0.45, side * 0.175, 0.037, 0.034, 0.12],
-      [-0.72, side * 0.16, 0.029, 0.027, 0.06],
-    ], 24), cloth);
-    // the lapel and the collar, lying on the front
-    const flat = (points, z) => {
-      const geometry = new THREE.ShapeGeometry(new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(side * x, y))));
-      add(group, geometry, facing, 0, 0, z);
-    };
-    flat([[0.012, -0.015], [0.075, -0.06], [0.055, -0.1], [0.082, -0.125], [0.008, -0.34]], 0.064);
-    flat([[0.005, 0.005], [0.055, -0.005], [0.07, -0.055], [0.02, -0.03]], 0.067);
-    flat([[0.045, -0.6], [0.11, -0.6], [0.11, -0.625], [0.045, -0.625]], 0.053);
-  }
-  add(group, new THREE.BoxGeometry(0.004, 0.49, 0.002), facing, 0.008, -0.585, 0.066);
-  for (const y of [-0.37, -0.49, -0.61]) add(group, new THREE.SphereGeometry(0.011, 12, 8), materials.button, 0.024, y, 0.067).scale.z = 0.5;
-  return group;
+  return new THREE.Mesh(geometry, cloth);
 }
 
 /** @param {THREE.Scene} scene */
@@ -176,11 +155,10 @@ export function createCoatStands(scene) {
     const materials = {
       brass: new THREE.MeshStandardMaterial({ color: 0xb08d4a, metalness: 0.6, roughness: 0.35 }),
       cane: new THREE.MeshStandardMaterial({ color: 0x7a4318, roughness: 0.3 }),
-      button: new THREE.MeshStandardMaterial({ color: 0x1a100a, roughness: 0.3 }),
     };
     addStand(stand, wood);
     for (const item of spec.jackets) {
-      const hung = jacket(item, materials);
+      const hung = jacket(item);
       hung.position.set(Math.sin(item.angle * RAD) * 0.175, 1.63, Math.cos(item.angle * RAD) * 0.175);
       hung.rotation.y = item.angle * RAD * 0.3; // (turned to the room: its front shows)
       stand.add(hung);
