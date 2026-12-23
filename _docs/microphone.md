@@ -1,39 +1,110 @@
 # Mikrofonplatz für die Sängerin (Planung)
 
-> **Status: geplant, nichts davon umgesetzt.**
+> **Status: geplant, nichts davon umgesetzt.** Ziel: gleich die vollständige Fassung, kein Wegwerf-Test.
 
-## Ziel
+Vor dem Flügel steht ein Mikrofon. Wer sich daran stellt, wird **live** von allen im Multiplayer-Raum gehört, mit dem Ton **vom Mikrofon aus** (Richtung und Entfernung folgen der Kamera). Der Ton läuft per **WebRTC** direkt von Browser zu Browser; SpacetimeDB vermittelt nur.
 
-Neben den Instrumenten steht ein Mikrofon. Wer dort Platz nimmt, wird **live** von allen im Multiplayer-Raum gehört, mit dem Ton **vom Mikrofon aus** (Richtung und Entfernung folgen der Kamera, wie beim Flügel).
+## 1. Standplatz
 
-## Technik
+Raumkoordinaten (Tisch = 0, der Flügel steht bei x 0 / z −10,9, um 45° gedreht, der Pianist sitzt bei etwa x 1,1 / z −9,8):
 
-- **Ton:** WebRTC (Opus), direkt vom Browser der Sängerin zu jedem Gast im Raum. **Nicht** durch SpacetimeDB.
-- **SpacetimeDB vermittelt nur:** wer am Mikrofon steht (Tabelle `mic` mit `sit_mic` / `leave_mic`, Regeln wie beim Flügel) und die Nachrichten zum Verbindungsaufbau (Angebot, Antwort, ICE-Kandidaten), jeweils nur an den Empfänger.
-- **Eigener Server:** nichts Neues, nur HTTPS (ohne das gibt der Browser kein Mikrofon frei).
-- **Wiedergabe:** eingehender Strom → `MediaStreamAudioSourceNode` → Panner am Mikrofon (`createSoundPanner` in `audio.js`) → Master. In Chrome muss der Strom vermutlich zusätzlich an einem stummen `<audio>` hängen, damit er durch Web Audio läuft.
-- **Aufnahme:** `getUserMedia` erst beim Hinsetzen. Für Gesang Rauschunterdrückung und automatische Pegelregelung **aus**.
+| Was | Wert |
+|-----|------|
+| Mikrofonfuß | **x −0,45 / z −9,3** (vor der geraden Bassseite, etwa 0,8 m Abstand zum Flügel) |
+| Sängerin | x −0,45 / z −9,55, Blick zum Billardtisch (+z) |
+| Augenhöhe | 1,62 m |
 
-## Verhalten
+Dort stehen keine Sessel, kein Schlagzeug, kein Bass, und die Tanzfläche endet weit davor (z −7,2). Die Sängerin und der Pianist sehen sich (etwa 1,5 m Abstand). Die Werte sind gerechnet und werden im Spiel nachjustiert.
 
-- Es steht immer nur **eine** Person am Mikrofon. Aufstehen, Verlassen des Raums oder 10 s ohne Lebenszeichen geben es frei und stoppen die Aufnahme.
-- Wer am Billardtisch dran ist, kann nicht ans Mikrofon (wie beim Flügel).
-- Wer später dazukommt, bekommt sofort eine Verbindung.
-- Die Sängerin hört sich nicht selbst über den Raum und trägt **Kopfhörer** (sonst Echo).
-- Jeder Gast sieht, wer singt, und kann das Mikrofon **für sich stumm schalten** (es ist die echte Stimme einer fremden Person).
-- Einzelspieler: kein Mikrofon.
+## 2. Aussehen
 
-## Offene Punkte
+Vorbild ist ein verchromtes **Vintage-Standmikrofon** (gerippter, abgerundeter Korb), ohne Markenzeichen.
 
-- **Gleichlauf mit dem Flügel:** Die Sängerin hört die Töne verspätet, ihre Stimme kommt nochmals verspätet an. Bei den Zuhörern hängt die Stimme also hinter dem Klavier. Idee: Instrumente bei den Zuhörern um denselben Betrag verzögern, solange jemand singt. Erst messen.
-- **IP-Adressen:** Bei Direktverbindungen sehen sich die Gäste gegenseitig. Alternative: alles über einen TURN-Server leiten (`iceTransportPolicy: "relay"`).
-- **TURN-Anbieter:** für Netze ohne Direktverbindung (Mobilfunk, Firmen) nötig; extern, mit kurzlebigen Zugangsdaten. Anbieter und Kosten offen.
-- **Zuhörerzahl:** Die Sängerin lädt für jeden einzeln hoch. Grenze im Test bestimmen; darüber bräuchte es einen externen Medienserver.
-- **Aussehen und Platz:** Mikrofon mit Ständer, wo im Raum, Kamerablick, Kopf der Sängerin am Mikrofon.
+| Teil | Maße (m) |
+|------|----------|
+| Runde Fußplatte | Radius 0,19, Höhe 0,015 |
+| Sockel mit Schraubenring | Radius 0,06, Höhe 0,07 |
+| Rohr unten / oben | Radius 0,012 / 0,008, Gesamthöhe bis 1,40 |
+| Griffmuffe in der Mitte | Radius 0,018, Länge 0,11 |
+| Gelenk und Gabel | bis 1,47 |
+| Mikrofonkopf | 0,08 × 0,12 × 0,07, waagrechte Rippen, leicht zur Sängerin geneigt, Mitte bei 1,53 |
 
-## Schritte
+Chrom wie bei den anderen Metallteilen (`METAL_REFLECTION_INTENSITY`), Licht der Wandleuchten über `receiveWallLampsDeep`. Damit man das Chrom in der dunklen Ecke sieht, reicht vermutlich die Kerze auf dem Flügel nicht; im Bild prüfen. Solange gesungen wird, leuchtet ein kleiner **roter Punkt** am Sockel.
 
-1. **Test ohne Spiel-Umbau:** eine Sängerin, ein Zuhörer, zwei verschiedene Netze. Verbindung, Klang und Verzögerung messen, mit und ohne Flügel.
-2. Modul: `mic`-Tabelle und Verbindungsnachrichten.
-3. Client: Aufnahme, Verbindungen, Wiedergabe im Raum, Stummschalter.
-4. Mikrofon-Modell, Sitzplatz, Texte in allen Sprachen.
+## 3. Bedienung
+
+- **Hinstellen:** freie Kamera näher als 0,9 m → Knopf **Singen (F)**. Das Mikrofon wird vor dem Flügel geprüft, weil dessen Reichweite (2,5 m) den Platz einschließt.
+- Die Kamera fliegt auf den Standplatz; Kopf drehen wie auf einem Sessel. **⌫** verlässt ihn.
+- Der Browser fragt **erst jetzt** nach dem Mikrofon. Abgelehnt oder kein Gerät: Meldung, Platz wird wieder frei.
+- Beim ersten Mal der Hinweis: **Kopfhörer aufsetzen** und „Alle im Raum hören dich“.
+- Am Platz: Pegelanzeige, Knopf **Stumm** (auch Taste `M`), Gerätewahl, falls mehrere Mikrofone da sind.
+- **Zuhörer:** Knopf im Einstellungs-Panel „Stimme“ mit Lautstärke und Stumm, gemerkt im Browser.
+- Nur eine Person; belegt: „Mikrofon besetzt (Anna)“. Wer am Billardtisch dran ist, kann nicht hin und muss weg, wenn der Zug beginnt (wie beim Flügel).
+- Die Sängerin hört sich **nicht** über den Raum.
+- Solange gesungen wird, ist das Radio bei allen leiser.
+- Einzelspieler: Das Mikrofon steht da, man kann nicht singen.
+
+## 4. Datenbank-Modul (`spacetime/src/index.ts`)
+
+| Neu | Inhalt |
+|-----|--------|
+| Tabelle `mic` (öffentlich, eine Zeile) | `sitter`, `session` (Zähler, steigt bei jedem Hinstellen), `muted` |
+| Tabelle `rtcSignal` (**privat**) | `from`, `to`, `session`, `kind` (hello / offer / answer / ice), `data` |
+| View auf `rtcSignal` | jeder sieht nur die Zeilen mit sich als Empfänger (SDP und ICE enthalten IP-Adressen) |
+| `sit_mic`, `leave_mic`, `set_mic_muted` | wie beim Flügel; `sit_mic` gibt Sessel und Instrumente frei und umgekehrt |
+| `send_signal` | nur zwischen Sängerin und einem Gast im Raum, nur zur laufenden `session`, `data` höchstens 16 kB |
+| `ack_signal` | Empfänger löscht die verarbeitete Zeile |
+
+`mic` wird wie die Instrumente freigegeben (`onDisconnect`, `dropGuest`, Zugbeginn). Beim Freiwerden werden alle Signale gelöscht. Die ICE-Kandidaten werden gebündelt (alle 200 ms), damit die Grenze von 100 Aufrufen je Sekunde hält. Eigenes Abo für die neuen Tabellen (wie bei `lights`), danach veröffentlichen und Bindings erzeugen.
+
+## 5. Verbindungsaufbau
+
+1. Zuhörer sieht `mic.sitter` und schickt `hello` mit der `session` (so geht es auch für später Dazugekommene und nach Neuladen).
+2. Die Sängerin legt je Zuhörer eine `RTCPeerConnection` an und schickt `offer`; zurück kommt `answer`; beide tauschen `ice`.
+3. Bricht eine Verbindung ab (`failed`, oder 5 s `disconnected`): Zuhörer schickt nach einer wachsenden Pause wieder `hello`.
+4. Neue `session`, Platz frei oder Gast weg: alle zugehörigen Verbindungen schließen.
+
+## 6. Client
+
+| Datei | Inhalt |
+|-------|--------|
+| `src/mic-constants.js` | Maße, Standplatz, Pegel, Grenzen |
+| `src/mic-model.js` | das Modell |
+| `src/mic.js` | Platz, Nähe, roter Punkt |
+| `src/voice.js` | Aufnahme und WebRTC (Sender und Empfänger) |
+| `src/voice-audio.js` | Wiedergabe im Raum |
+
+Dazu: `places.js` (`MIC_PLACE`), `billard.js` (Platz, Knopf, Tasten), `multiplayer.js` (Tabellen, Aufrufe), Einstellungs-Panel, `i18n` (alle Sprachen). Der Kopf der Sängerin braucht nichts Neues, er hängt an ihrer Kamera.
+
+- **Aufnahme:** `getUserMedia` mit `echoCancellation`, `noiseSuppression`, `autoGainControl` **aus**, mono. Opus auf etwa 64 kbit/s, `contentHint = "music"`.
+- **Wiedergabe:** Strom → `MediaStreamAudioSourceNode` → Regler → Begrenzer → Panner am Mikrofonkopf → Master. Lautstärkekurve wie beim Flügel. In Chrome den Strom zusätzlich an ein stummes `<audio>` hängen und prüfen, ob es nötig ist.
+- **Ende:** Beim Verlassen die Aufnahme wirklich stoppen (`track.stop()`), sonst bleibt das Mikrofon offen.
+
+## 7. Gleichlauf mit den Instrumenten
+
+Die Sängerin hört den Flügel um den Datenbank-Weg verspätet und singt darauf; ihre Stimme braucht dann noch den Weg zu den Zuhörern. Bei diesen hängt sie also hinter dem Klavier.
+
+- **Zuhörer** (nicht am Instrument, nicht die Sängerin) spielen Flügel, Schlagzeug und Bass **verzögert** ab, solange gesungen wird, samt Tastenbewegung. Verzögerung zunächst 150 ms, dann aus den Messwerten (`getStats`: Laufzeit und Jitter-Puffer) und höchstens 400 ms.
+- **Pianist** hört die Stimme verspätet: Er führt, sie folgt. Mehr ist über das Internet nicht möglich.
+- Die Sängerin hört die Instrumente immer ohne Verzögerung.
+
+## 8. Server und Kosten
+
+- **STUN:** ein öffentlicher Dienst genügt.
+- **TURN:** nötig für Netze ohne Direktverbindung. Externer Anbieter; kurzlebige Zugangsdaten holt ein kleines **PHP-Skript** auf dem eigenen Server (der geheime Schlüssel bleibt dort), mit Aufrufgrenze, weil PHP die Gäste nicht prüfen kann. Anbieter, Preis und Freimenge vor dem Bau prüfen.
+- **IP-Adressen:** Vorschlag: **immer über TURN** (`iceTransportPolicy: "relay"`), damit sich Fremde nicht gegenseitig sehen. Kostet Datenverkehr und etwas Verzögerung. **Zu entscheiden.**
+- **Zuhörerzahl:** Die Sängerin lädt je Zuhörer etwa 80 kbit/s hoch. Grenze **20** (Konstante), weitere sehen „Stimme: Raum voll“. Darüber bräuchte es einen Medienserver.
+- **Datenschutz:** Hinweis, dass die Stimme live an andere Gäste geht, nichts aufgenommen oder gespeichert wird, und welcher Dienst den Ton weiterleitet.
+
+## 9. Schritte
+
+1. Mikrofon-Modell und Standplatz im Raum (ohne Ton), ansehen und nachjustieren.
+2. Modul: `mic`, Signale, View; veröffentlichen.
+3. Hinstellen und Verlassen, Belegt-Anzeige.
+4. WebRTC und Wiedergabe mit STUN.
+5. TURN mit PHP-Skript.
+6. Bedienung: Stumm, Pegel, Lautstärke, Radio leiser, Texte, Datenschutz-Hinweis.
+7. Gleichlauf messen und einstellen.
+8. Docs nachziehen (`multiplayer.md`, `instruments.md`, `README.md`, `spacetime/README.md`).
+
+**Fertig ist es, wenn:** zwei Rechner in verschiedenen Netzen (einmal Mobilfunk) sich hören, auch in Safari und am Handy; später Dazugekommene hören sofort; nach Verlassen leuchtet keine Aufnahme-Anzeige im Browser; Gesang und Flügel passen für Zuhörer hörbar zusammen.
