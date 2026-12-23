@@ -141,7 +141,7 @@ Die Oberfläche ist Englisch (Standard) und Deutsch; in den Einstellungen (Symbo
 - [`_docs/bar.md`](_docs/bar.md) — Bar gegenüber dem Radio (Hauptmodul mit Silbersockel, Holzblock, Marmorplatte, und drei Hocker; Rückbuffet mit Marmorwand, Regalen und Flaschen)
 - [`_docs/seating.md`](_docs/seating.md) — Sitzen auf Sesseln, Barhockern, am Flügel, am Schlagzeug und am Kontrabass, eigene Sachen am Platz
 - [`_docs/piano.md`](_docs/piano.md) — Flügel (spielbar mit Maus, Tastatur und USB-MIDI, Klang aus Beat Studio) mit geschlossenem Deckel, voller Klaviatur und Hocker an der Neon-Wand
-- [`_docs/microphone.md`](_docs/microphone.md) — Planung: Mikrofonplatz für die Sängerin, live im Mehrspieler (noch nicht umgesetzt)
+- [`_docs/microphone.md`](_docs/microphone.md) — Planung: Mikrofonplatz für die Sängerin, live im Mehrspieler (bisher steht nur das Mikrofon im Raum)
 - [`_docs/glass-objects.md`](_docs/glass-objects.md) — Kerzenhalter, Aschenbecher, Gläser, Flaschen, Trinken und Getränkekarte
 - [`_docs/cigarettes.md`](_docs/cigarettes.md) — Zigaretten, Packung, Feuerzeug, Rauch, Rauchen mit `T`
 - [`_docs/look.md`](_docs/look.md) — Optik des 80er-Raums: Raum, Leuchten, Nebel, Möbel, Spiegelungen

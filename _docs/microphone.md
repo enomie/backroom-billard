@@ -1,6 +1,6 @@
 # Mikrofonplatz für die Sängerin (Planung)
 
-> **Status: geplant, nichts davon umgesetzt.** Ziel: gleich die vollständige Fassung, kein Wegwerf-Test.
+> **Status: Schritt 1 umgesetzt** (das Mikrofon steht im Raum, `src/mic.js`, Maße in `src/mic-constants.js`); alles andere ist geplant. Ziel: gleich die vollständige Fassung, kein Wegwerf-Test.
 
 Vor dem Flügel steht ein Mikrofon. Wer sich daran stellt, wird **live** von allen im Multiplayer-Raum gehört, mit dem Ton **vom Mikrofon aus** (Richtung und Entfernung folgen der Kamera). Der Ton läuft per **WebRTC** über einen externen **Relay-Server (TURN)**; SpacetimeDB vermittelt nur.
 
@@ -29,7 +29,7 @@ Vorbild ist ein verchromtes **Vintage-Standmikrofon** (gerippter, abgerundeter K
 | Gelenk und Gabel | bis 1,47 |
 | Mikrofonkopf | 0,08 × 0,12 × 0,07, waagrechte Rippen, leicht zur Sängerin geneigt, Mitte bei 1,53 |
 
-Chrom wie bei den anderen Metallteilen (`METAL_REFLECTION_INTENSITY`), Licht der Wandleuchten über `receiveWallLampsDeep`. Damit man das Chrom in der dunklen Ecke sieht, reicht vermutlich die Kerze auf dem Flügel nicht; im Bild prüfen. Solange gesungen wird, leuchtet ein kleiner **roter Punkt** am Sockel.
+Chrom wie bei den anderen Metallteilen (`METAL_REFLECTION_INTENSITY`), Licht der Wandleuchten über `receiveWallLampsDeep`. Damit man das Chrom in der dunklen Ecke sieht, reicht vermutlich die Kerze auf dem Flügel nicht; im Bild prüfen. Solange gesungen wird, leuchtet ein kleiner **roter Punkt** am Sockel (noch nicht gebaut).
 
 ## 3. Bedienung
 

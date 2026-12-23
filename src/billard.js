@@ -42,6 +42,7 @@ import { isStartScreenOpen } from "./start-screen.js";
 import { createDoor } from "./door.js";
 import { createNeonSign } from "./neon-sign.js";
 import { createPiano } from "./piano.js";
+import { createMic } from "./mic.js";
 import { createDrums } from "./drums.js";
 import { DRUMS_MIDI } from "./drums-constants.js";
 import { createBass } from "./bass.js";
@@ -456,6 +457,7 @@ function setupLightingAndRoom() {
   createDoor(scene); // the (dummy) door in the wall behind the player at the start
   createNeonSign(scene); // the neon sign on the wall opposite
   piano = createPiano(scene, (what, note, velocity) => pianoMine && multiplayer.play(what, note, velocity)); // the grand piano beside it (what I play goes to the others)
+  createMic(scene); // in front of the piano
   drums = createDrums(scene, (what, note, velocity) => drumsMine && multiplayer.play(what, note, velocity));
   bass = createBass(scene, (what, note, velocity) => bassMine && multiplayer.play(what, note, velocity));
   connectMidi();
