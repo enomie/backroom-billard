@@ -62,6 +62,7 @@ import { createChatBox } from "./chat-box.js";
 import { createDrinkMenu } from "./drink-menu.js";
 import { createWallLamps } from "./wall-lamps.js";
 import { createRadio } from "./radio.js";
+import { createLightSwitch } from "./light-switch.js";
 import { createCoinBox } from "./coin-box.js";
 import { RADIO_WALL_SIDE } from "./radio-constants.js";
 import { createBar } from "./bar.js";
@@ -279,6 +280,7 @@ let aimAge = 0;
 let mpShot = null; // my shot in a multiplayer game: what happens until the balls lie still, to be reported
 let multiplayer = null; // the others: faces at their cameras (multiplayer.js)
 let faceBall = null; // the dummy head next to the bar (face-ball.js): only with the debug flag "face" (?debug=face), else null
+let lightSwitch = null; // the toggle switch beside the door (light-switch.js)
 let radio = null; // radio on the sideboard (radio.js)
 let physicsAcc = 0; // time accumulator for fixed physics steps
 /** Physics steps still to run after something was put on the table (new rack, re-spotted ball); everything at rest needs no steps. */
@@ -463,6 +465,7 @@ function setupLightingAndRoom() {
   seats = createSeats({ glasses, packs, lighters, ashtrays, cigarettes });
   placeKitFactory = createPlaceKits({ glasses, packs, lighters, ashtrays, cigarettes });
   radio = createRadio(scene);
+  lightSwitch = createLightSwitch(scene);
   createCoinBox(scene); // only looks (see coin-box.js)
   createBar(scene, glasses, bottles);
   createBarLamps(scene);
@@ -1097,7 +1100,7 @@ function setupControls() {
       x: ((e.clientX - rect.left) / rect.width) * 2 - 1,
       y: -(((e.clientY - rect.top) / rect.height) * 2 - 1),
     };
-    return !!radio?.handleClick(camera, ndc) || !!faceBall?.handleClick(camera, ndc);
+    return !!radio?.handleClick(camera, ndc) || !!lightSwitch?.handleClick(camera, ndc) || !!faceBall?.handleClick(camera, ndc);
   }
 
   /** The pointer in normalized device coordinates. */
@@ -2338,6 +2341,7 @@ function gameLoop(currentTime) {
   if (smoking) smoking.update(frameSeconds, camera); // before the cigarettes: the smoke follows the ember
   if (cigarettes) cigarettes.update(dt, camera);
   if (radio) radio.update(frameSeconds, camera);
+  lightSwitch?.update(frameSeconds);
 
   // The cue is placed after the camera so a carried cue never lags behind it
   if (cueBall && cueStickPivot) {
@@ -2581,6 +2585,7 @@ const REFUSED_TEXTS = [
   ["a game is running", "refused.running"],
   ["no free seat", "refused.seat"],
   ["radio was just", "refused.radio"],
+  ["light was just", "refused.light"],
   ["too fast", "refused.fast"],
   ["bad message", "refused.message"],
 ];
@@ -2614,6 +2619,12 @@ function onMultiplayerGame(e) {
     if (!e.quiet && !e.mine && e.byName) roomNote(e.on ? "room.radioOn" : "room.radioOff", e.byName);
     return;
   }
+  if (e.kind === "lights") {
+    // the cleaning light is on or off for everybody; somebody else's switch is news
+    lightSwitch.setOn(e.on, e.quiet);
+    if (!e.quiet && !e.mine && e.byName) roomNote(e.on ? "room.lightOn" : "room.lightOff", e.byName);
+    return;
+  }
   if (e.kind === "refused") {
     // the database said no: a short message for what the player can understand (the rest stays in the console)
     if (CHESS_PLACES.includes(myPlace) && !chessMine) leaveSeat();
@@ -2640,6 +2651,7 @@ function onMultiplayerGame(e) {
     bass.releaseRemote();
     mpMode = false;
     radio.setToggleHandler(null); // the radio is his own again
+    lightSwitch.setToggleHandler(null);
     chatBox.setEnabled(false);
     matchMode = "single";
     mpGame.running = false;
@@ -2902,6 +2914,7 @@ export async function startGame(choice) {
   if (multi) {
     wallet.useServer((item) => multiplayer.buy(item)); // the money is the database's
     radio.setToggleHandler((on) => multiplayer.setRadio(on)); // the radio is the room's: the knob asks the database
+    lightSwitch.setToggleHandler((on) => multiplayer.setLights(on)); // and so is the cleaning light
     chatBox.setEnabled(true);
     await multiplayer.join();
     if (!canPlay()) placeFreeCameraAtDoor();

@@ -21,6 +21,7 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `ranking`, `standing` | die Weltrangliste (die ersten 100 nach Geld) und der Platz jedes angemeldeten Gastes (`refresh_ranking`, höchstens alle 5 s) |
 | `chat` | die letzte Nachricht jedes Gastes (eine Zeile je Gast, kein Verlauf; sie geht mit dem Gast) |
 | `radio` | das Radio des Raums: an oder aus, wer es zuletzt umgeschaltet hat (kein Eintrag: an; leer, wenn alle gegangen sind) |
+| `lights` | das Putzlicht: an oder aus, wer es zuletzt umgeschaltet hat (kein Eintrag: aus) |
 | `sitout` | (privat) unbenutzt; bleibt, damit das Veröffentlichen keine Daten löschen muss |
 | `lobby` | (öffentlich) wer angemeldet ist, aber noch nicht im Raum (Wahl an der Bar): Name, Land, Gesicht, Geld; verschwindet mit `join_room` |
 | `account`, `link` | (privat) das Konto je Schlüssel (Geld, Name, Land, Gesicht) und welche Verbindung gerade angemeldet ist |
@@ -38,6 +39,7 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `create_account`, `enter`, `join_room` | Konto anlegen (der Browser würfelt den Schlüssel `XXXX-XXXX-XXXX-XXXX-XXXX`, Name, Land und Gesicht werden geprüft, 15.000 $) und mit einem Schlüssel anmelden (`enter`; nur angemeldet, noch nicht im Raum); `join_room` betritt den Raum. Es gibt **einen** Raum für alle, jeder kommt als Zuschauer; eine Verbindung je Konto (ein zweites Gerät loggt das erste aus); gesetzt wird nur mit `take_seat` oder einem Gebot |
 | `say`, `clear_say` | die eigene Chat-Nachricht setzen (1 bis 90 Zeichen, keine Steuer- oder Formatzeichen, mindestens 2 s nach der letzten) und löschen |
 | `set_radio` | das Radio für alle im Raum ein- oder ausschalten (höchstens alle 5 s, von wem auch immer) |
+| `set_lights` | das Putzlicht für alle ein- oder ausschalten (höchstens jede Sekunde) |
 | `leave_table`, `take_seat` | Vom Tisch aufstehen (ein laufendes Spiel ist verloren) und sich an einen freien Platz setzen (Münzbox); niemand wird von selbst gesetzt |
 | `refresh_ranking` | die Weltrangliste und die Plätze neu berechnen (höchstens alle 5 s, wer immer fragt) |
 | `buy` | Getränk oder Packung kaufen: Preis aus dem Modul (`PRICES`), der Server zieht vom Konto ab oder lehnt ab; das Geld zählt nur der Server (`player.money` ist die Anzeige) |

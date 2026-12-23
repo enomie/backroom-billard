@@ -36,6 +36,7 @@ Beim Öffnen steht zuerst ein schlichter Startscreen auf `#1c1c1a`, zentriert: *
 | Leeres Glas: Getränkekarte, Klick auf ein Getränk kauft es | Maus oder Touch |
 | Flügel, Schlagzeug und Kontrabass: in der freien Kamera nah dran hinsetzen und spielen (auch per USB-MIDI), im Mehrspieler auch zusammen live, siehe [`_docs/instruments.md`](_docs/instruments.md) | `F`, dann Maus, Tastatur oder MIDI-Gerät; `⌫` steht auf |
 | Schach: in der freien Kamera nah am Schachtisch hinsetzen (allein zieht man beide Farben) | `F`, dann Figur und Feld anklicken; `⌫` steht auf |
+| Putzlicht: Kippschalter auf der Messingplatte rechts neben der Tür (im Mehrspieler für alle) | Klick |
 | Neu aufbauen | `N` oder „Re-rack“ in den Einstellungen (Zahnrad oben rechts) |
 | Ziehen an der Zigarette (halten = stärker) und ausatmen (loslassen) | `T` halten oder den Knopf „Smoke“ unten rechts gedrückt halten (Maus oder Touch) |
 
@@ -62,7 +63,7 @@ Stand: volle Bildrate des Monitors (75 fps bei 75 Hz, 120 fps auf einem 120-Hz-M
 - **Physik:** im Ruhezustand wird nichts berechnet (siehe `_docs/physics.md`).
 - **Nebel und Rauch:** Fragmente ohne Wirkung werden vor der Lichtberechnung verworfen. HUD und Audio-Hörer schreiben nur bei Änderung.
 - Statische Gruppen (`STATIC_GROUPS`) berechnen ihre Matrizen nicht jedes Bild neu.
-- **Debug-Flaggen:** `?debug=cam&cam=x,y,z,Blickx,Blicky,Blickz` hält die Kamera fest, `L` schreibt die aktuelle Ansicht in die Konsole; Screenshots davon: `node _Scripts/screenshot.mjs` (`src/debug-camera.js`). Mit `?debug=face` (hinter der Adresse) erscheint der Dummy-Kopf neben der Bar wieder (dein eigenes Gesicht als Kugel mit Name und Flagge), mit `?debug=face,chat` dazu eine lange Beispielnachricht über ihm (`src/debug-flags.js`); mit `?debug=carried` hat der Einzelspieler keinen Platz wie ein Zuschauer (Glas, Zigarette und Feuerzeug erscheinen nur beim Benutzen in der Hand).
+- **Debug-Flaggen:** `?debug=cam&cam=x,y,z,Blickx,Blicky,Blickz` hält die Kamera fest, `L` schreibt die aktuelle Ansicht in die Konsole; Screenshots davon: `node _Scripts/screenshot.mjs` (`src/debug-camera.js`). Mit `?debug=light` ist das Putzlicht von Anfang an an (damit man beim Debuggen etwas sieht). Mit `?debug=face` (hinter der Adresse) erscheint der Dummy-Kopf neben der Bar wieder (dein eigenes Gesicht als Kugel mit Name und Flagge), mit `?debug=face,chat` dazu eine lange Beispielnachricht über ihm (`src/debug-flags.js`); mit `?debug=carried` hat der Einzelspieler keinen Platz wie ein Zuschauer (Glas, Zigarette und Feuerzeug erscheinen nur beim Benutzen in der Hand).
 - **Messen:** Mit `?perf` hinter der Adresse (z. B. `http://localhost:5173/?perf`) erscheint unten rechts ein Entwickler-Overlay (`src/perf-hud.js`): fps, CPU-Zeit der Schleife und von `render`, **GPU-Zeit** (Timer-Query), Draw-Calls, Dreiecke, Programme, dazu Schalter für Nebelschichten, Schatten und Pixelverhältnis. Ist `loop`/`render` klein und `gpu` groß, begrenzt die Grafikkarte.
 - **Reserve für schwächere Geräte** (nicht umgesetzt, die Optik soll bleiben): Materialien mit Klarlack (Vertäfelung, Kugeln), die 11 Nebelschichten, Retina-Pixelverhältnis 2 (4× Pixel), die 4 Kerzen-Punktlichter (bleiben wie sie sind).
 

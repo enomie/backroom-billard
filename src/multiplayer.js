@@ -417,6 +417,13 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
         conn.db.radio.onInsert((_ctx, row) => looked && tellRadio(row.on, row.byName, hex(row.by) === myId, false));
         conn.db.radio.onUpdate((_ctx, _old, row) => looked && tellRadio(row.on, row.byName, hex(row.by) === myId, false));
         conn.db.radio.onDelete(() => looked && tellRadio(true, "", false, true)); // (nobody was here: on again)
+        // the cleaning light: the same as the radio, but off without a row
+        const tellLights = (on, byName, mine, quiet) => onGame({ kind: "lights", on, byName, mine, quiet });
+        conn.db.lights.onInsert((_ctx, row) => tellLights(row.on, row.byName, hex(row.by) === myId, !looked));
+        conn.db.lights.onUpdate((_ctx, _old, row) => tellLights(row.on, row.byName, hex(row.by) === myId, !looked));
+        conn.db.lights.onDelete(() => tellLights(false, "", false, true));
+        // (a subscription of its own: a database without this table must not take the rest of the room with it)
+        conn.subscriptionBuilder().subscribe([tables.lights]);
         // the countdown of the one who is up: when his turn began (the database's time) and whether his shot is on its way
         const tellClock = (row) => onGame({ kind: "clock", startedAt: Number(row.startedAt.microsSinceUnixEpoch / 1000n), running: row.running });
         conn.db.turn.onInsert((_ctx, row) => tellClock(row));
@@ -553,6 +560,10 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
     /** Switch the radio on or off for everybody in the room (the database allows it every 5 seconds). */
     setRadio(on) {
       call(() => connection?.reducers.setRadio({ on }));
+    },
+    /** Switch the cleaning light on or off for everybody in the room. */
+    setLights(on) {
+      call(() => connection?.reducers.setLights({ on }));
     },
     /** Get up from the table (a game that runs is lost); he sits down again with takeSeat or a table bet. */
     leaveTable() {

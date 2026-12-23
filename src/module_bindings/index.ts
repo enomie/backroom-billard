@@ -59,6 +59,7 @@ import SayReducer from "./say_reducer";
 import SetAimReducer from "./set_aim_reducer";
 import SetHandReducer from "./set_hand_reducer";
 import SetKitReducer from "./set_kit_reducer";
+import SetLightsReducer from "./set_lights_reducer";
 import SetPresenceReducer from "./set_presence_reducer";
 import SetRadioReducer from "./set_radio_reducer";
 import SetReadyReducer from "./set_ready_reducer";
@@ -84,6 +85,7 @@ import DrumsRow from "./drums_table";
 import GameRow from "./game_table";
 import HandRow from "./hand_table";
 import KitRow from "./kit_table";
+import LightsRow from "./lights_table";
 import LobbyRow from "./lobby_table";
 import PianoRow from "./piano_table";
 import PlaceRow from "./place_table";
@@ -213,6 +215,17 @@ const tablesSchema = __schema({
       { name: 'kit_identity_key', constraint: 'unique', columns: ['identity'] },
     ],
   }, KitRow),
+  lights: __table({
+    name: 'lights',
+    indexes: [
+      { accessor: 'id', name: 'lights_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+    ],
+    constraints: [
+      { name: 'lights_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, LightsRow),
   lobby: __table({
     name: 'lobby',
     indexes: [
@@ -400,6 +413,7 @@ const reducersSchema = __reducers(
   __reducerSchema("set_aim", SetAimReducer),
   __reducerSchema("set_hand", SetHandReducer),
   __reducerSchema("set_kit", SetKitReducer),
+  __reducerSchema("set_lights", SetLightsReducer),
   __reducerSchema("set_presence", SetPresenceReducer),
   __reducerSchema("set_radio", SetRadioReducer),
   __reducerSchema("set_ready", SetReadyReducer),

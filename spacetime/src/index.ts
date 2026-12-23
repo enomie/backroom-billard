@@ -48,6 +48,7 @@ const PRICES: Record<string, number> = {
 const KEY_PATTERN = /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){4}$/;
 const CHAT_MAX_CHARS = 90; // the last message of a guest, shown over his head
 const CHAT_COOLDOWN_MICROS = 2_000_000n; // at least this long between two messages of one guest
+const LIGHT_COOLDOWN_MICROS = 1_000_000n; // the cleaning light can be switched at most every second (by anybody)
 const RADIO_COOLDOWN_MICROS = 5_000_000n; // the radio can be switched at most every 5 s (by anybody)
 const RANKING_SIZE = 100; // the world ranking shows the richest hundred
 const RANKING_EVERY_MICROS = 5_000_000n; // and is worked out at most every 5 s
@@ -272,6 +273,18 @@ const spacetimedb = schema({
 
   /** The radio on the sideboard, for everybody in the room (row id 1; no row: on). Who switched it last is shown to the others. */
   radio: table(
+    { public: true },
+    {
+      id: t.u8().primaryKey(),
+      on: t.bool(),
+      by: t.identity(),
+      byName: t.string(),
+      at: t.timestamp(),
+    }
+  ),
+
+  /** The cleaning light (row id 1; no row: off), switched at the door for everybody in the room. */
+  lights: table(
     { public: true },
     {
       id: t.u8().primaryKey(),
@@ -702,6 +715,18 @@ export const set_radio = spacetimedb.reducer({ on: t.bool() }, (ctx, { on }) => 
   else ctx.db.radio.insert(next);
 });
 
+/** Switch the cleaning light on or off for everybody in the room. */
+export const set_lights = spacetimedb.reducer({ on: t.bool() }, (ctx, { on }) => {
+  if (limited(ctx)) return;
+  const player = me(ctx);
+  const row = ctx.db.lights.id.find(1);
+  if ((row ? row.on : false) === on) return; // (it is so already)
+  if (row && ctx.timestamp.microsSinceUnixEpoch - row.at.microsSinceUnixEpoch < LIGHT_COOLDOWN_MICROS) throw new SenderError('light was just switched');
+  const next = { id: 1, on, by: ctx.sender, byName: player.name, at: ctx.timestamp };
+  if (row) ctx.db.lights.id.update(next);
+  else ctx.db.lights.insert(next);
+});
+
 /** Buy a drink or a pack of cigarettes at the bar: the price is the module's, the money is taken from the account or the call is refused. */
 export const buy = spacetimedb.reducer({ item: t.string() }, (ctx, { item }) => {
   if (limited(ctx)) return;
@@ -845,6 +870,7 @@ function tidyTable(ctx: Ctx) {
   if (game.state === GAME_PLAYING) return;
   for (const p of [...ctx.db.player.iter()]) if (isGone(ctx, p) && !holdsChair(ctx, p)) dropGuest(ctx, p.identity);
   if (ctx.db.player.count() === 0n) ctx.db.radio.id.delete(1); // nobody is here any more: the radio is on again for the next one
+  if (ctx.db.player.count() === 0n) ctx.db.lights.id.delete(1); // and the cleaning light off
   syncStaking(ctx); // (the winner of the last game stays in `game` until the next one begins: the clients need it for the end message)
 }
 

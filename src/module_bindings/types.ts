@@ -108,6 +108,15 @@ export const Kit = __t.object("Kit", {
 });
 export type Kit = __Infer<typeof Kit>;
 
+export const Lights = __t.object("Lights", {
+  id: __t.u8(),
+  on: __t.bool(),
+  by: __t.identity(),
+  byName: __t.string(),
+  at: __t.timestamp(),
+});
+export type Lights = __Infer<typeof Lights>;
+
 export const Link = __t.object("Link", {
   identity: __t.identity(),
   key: __t.string(),

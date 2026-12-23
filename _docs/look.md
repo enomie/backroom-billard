@@ -114,3 +114,7 @@ Der Filz ist nicht mehr einfarbig (`src/felt-texture.js`, Werte in `felt-constan
 - Wanddekoration (Poster, Tapete, Fenster).
 - Die Tür ist eine Attrappe: kein Foyer dahinter (kostete zu viel Bildrate), sie öffnet sich nicht.
 - Feintuning von Armlänge, Höhe und Verteilung der Wandleuchten und des Abstands der Deckenleuchten.
+
+## Lichtschalter und Putzlicht
+
+Rechts neben der Tür sitzt ein US-Kippschalter der 50er auf einer Messingplatte mit rotem Kontrolllämpchen (oben = an). Er schaltet das Putzlicht: kaltes Licht von überall, Röhren an der Decke, dünnerer Rauch; beim Start flackern die Röhren kurz. Im Mehrspieler gilt es für alle (Tabelle `lights`). Werte in `src/light-switch-constants.js`, Code in `src/light-switch.js`.
