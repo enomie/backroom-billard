@@ -131,6 +131,7 @@ Die Oberfläche ist Englisch (Standard) und Deutsch; in den Einstellungen (Symbo
 - [`_docs/table.md`](_docs/table.md) — Maße und Geometrie von Tisch, Bande und Taschen
 - [`_docs/physics.md`](_docs/physics.md) — Physik-Modell und Stellschrauben
 - [`_docs/games.md`](_docs/games.md) — Plan (teilweise umgesetzt): mehrere Spiele im Backroom (Billard, Schach, später Dart), Interface in Raum, Gast und Spiel getrennt
+- [`_docs/dart.md`](_docs/dart.md) — Plan: Dart-Automat für bis zu 4 Spieler (Regeln, Aufbau, Bedienung)
 - [`_docs/chess-table.md`](_docs/chess-table.md) — Schachtisch mit zwei Holzstühlen und Stechuhr-Box zwischen Radio und Eingangstür (ohne Einsatz)
 - [`_docs/game-concept.md`](_docs/game-concept.md) — Spielkonzept: Zustand (Balken), Trinken, Rauchen, Geld; Ideen (Mehrspieler, Wette)
 - [`_docs/instruments.md`](_docs/instruments.md) — Flügel, Jazz-Schlagzeug und Kontrabass über den Synth von Beat Studio, USB-MIDI

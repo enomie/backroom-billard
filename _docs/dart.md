@@ -1,0 +1,102 @@
+# Dart-Automat
+
+> **Status: Plan, noch nichts umgesetzt.** „Vorschlag“ heißt: noch nicht entschieden.
+
+Das dritte Spiel im Backroom, für **1 bis 4 Spieler** ([`games.md`](games.md)). Geworfen, getrunken und geraucht wird wie beim Billard und Schach: Wer betrunken, durstig oder nervös ist, trifft schlechter.
+
+## So geht Dart
+
+**Scheibe:** 20 Felder, im Uhrzeigersinn ab oben `20 1 18 4 13 6 10 15 2 17 3 19 7 16 8 11 14 9 12 5`.
+
+| Treffer | Punkte |
+|---------|--------|
+| Feld | die Zahl |
+| schmaler äußerer Ring (Double) | Zahl × 2 |
+| schmaler innerer Ring (Triple) | Zahl × 3 |
+| grüner Ring in der Mitte (Bull) | 25 |
+| roter Punkt in der Mitte (Bullseye) | 50 |
+| daneben | 0 |
+
+**Ein Zug** sind **3 Pfeile**, dann ist der Nächste dran (höchstens 180 Punkte).
+
+**301:** Jeder beginnt mit 301 und zieht seine Treffer ab. Wer zuerst **genau 0** erreicht, gewinnt. Wer unter 0 kommt, hat **überworfen**: Der Zug zählt nicht, der Stand von vor dem Zug gilt wieder.
+
+| Spieler | Ablauf |
+|---------|--------|
+| **1** | Übung: von 301 auf 0 mit möglichst wenigen Pfeilen, ohne Einsatz |
+| **2 bis 4** | jeder gegen jeden, reihum in der Reihenfolge der Plätze; der Erste auf 0 gewinnt |
+
+**Vorschläge:**
+
+- Erst einmal **nur 301**, Abschluss mit **jedem Feld**. (Üblich ist auch „Double Out“: der letzte Pfeil muss ein Double sein; betrunken dauert das ewig.)
+- Höchstens **15 Runden**, danach gewinnt der kleinste Rest (Gleichstand: Einsatz zurück).
+- Später möglich: 501, „Rund um die Uhr“ (1 bis 20 der Reihe nach), Cricket (braucht mehr Anzeigen), 2 gegen 2.
+
+## Der Automat
+
+Vintage **60er**, schlicht und kantig, aus **unserem Mahagoni** (wie Vertäfelung und Tür, `wainscotWoodMaterial`). Eigener Entwurf mit eigenem Schriftzug, kein Nachbau einer Marke.
+
+| Teil (von oben) | Inhalt |
+|-----------------|--------|
+| Kopf | leuchtendes Schild „DARTS“ |
+| Scheibe | im Gehäuse versenkt, Zahlen rundherum, Mitte auf **1,73 m** |
+| Pult (schräg) | **4 Punkte-Anzeigen** (rote LED-Ziffern, 3 Stellen), darüber je eine **Lampe**: wer dran ist |
+| Front | **Münzklappe** mit rotem Knopf: Anmelden |
+
+- Metallteile (Münzklappe, Eckschrauben) abgenutzt wie bei der Münzbox und der Schach-Stechuhr.
+- Maße (Vorschlag): 70 cm breit, unten 50 cm tief, 2,15 m hoch; Werte in `src/dart-constants.js`.
+- **Wurflinie:** Messingleiste im Boden, **2,37 m** vor der Scheibe.
+
+## Platz im Raum
+
+An der **Bar-Wand**, in der Mitte zwischen den zwei runden Tischen rechts und links davon (`z ≈ 7,8`).
+
+Links und rechts des Automaten je ein **kleiner runder Tisch**, dasselbe Modell wie beim Kontrabass (`instrument-furniture.js`), wenn nötig etwas größer:
+
+| Tisch | Spieler | Darauf |
+|-------|---------|--------|
+| links | 1 und 3 | 2 Sätze (Glas, Packung, Feuerzeug), 1 Aschenbecher, 1 Kerze |
+| rechts | 2 und 4 | ebenso |
+
+Jeder benutzt nur **sein** Kit (`seats.js`, [`trinken-rauchen.md`](trinken-rauchen.md)). Neu ist: Zwei Gäste teilen sich einen Aschenbecher.
+
+## Ablauf und Bedienung
+
+- **Anmelden:** an der Münzklappe mit `F`, Aufstehen mit `⌫`. Die Plätze 1 bis 4 werden der Reihe nach vergeben.
+- **Blick:** Wer dran ist, steht an der Wurflinie. Die anderen stehen an ihrem Tisch und schauen zu.
+- **Werfen (Vorschlag, wie beim Billard):** mit Maus oder Finger auf die Scheibe zielen, Kraft-Regler, `E` oder der Knopf **Throw**. Zu schwach landet tiefer, zu stark höher.
+- **Zielen:** Das Fadenkreuz kreist. Anders als beim Billard wackelt es **auch nüchtern ein wenig** (sonst trifft man immer Triple 20); Durst, Rausch, Nerven und Verlangen kommen wie beim Billard dazu (`player-state.js`), betrunken außerdem ein zufälliger Fehler beim Wurf. Werte in `src/dart-constants.js`.
+- Nach 3 Pfeilen werden sie abgezogen, und die Lampe springt weiter.
+
+## UI
+
+| Ebene ([`games.md`](games.md)) | Inhalt |
+|--------------------------------|--------|
+| Raum und Gast | wie immer: Zustandsbalken, **Drink**, **Smoke**, Name und Geld, Chat |
+| Spiel (nur Dart-Spieler) | **Throw**, Kraft-Regler, Fadenkreuz, übrige Pfeile, Aufstehen |
+| Anzeige oben (auch Zuschauer) | bis 4 Namen mit Rest, wer dran ist, Einsatz, Uhr |
+
+Alle Texte über `src/i18n`.
+
+## Mehrspieler
+
+- Der Werfer rechnet den Treffpunkt selbst und schickt ihn; alle anderen sehen den Pfeil fliegen. **Punkte, Reihenfolge und Sieger führt die Datenbank.**
+- **Einsatz (Vorschlag):** wie beim Billard gilt der kleinste Betrag, und alle drücken Ready; der Sieger bekommt alles. **Keine Tischwette** in der ersten Version: Nach dem Spiel bleiben alle sitzen, Zuschauer nehmen freie Plätze.
+- **Start (Vorschlag):** Ab 2 Spielern öffnet sich das Einsatz-Fenster; wer danach kommt, spielt die nächste Runde mit.
+- **Frist (Vorschlag):** 1 Minute je Zug, danach verfällt der Zug. Zweimal nacheinander: ausgeschieden.
+- **Aufstehen oder 10 s ohne Verbindung:** ausgeschieden, der Einsatz bleibt im Topf. Die anderen spielen weiter; bleibt einer übrig, gewinnt er.
+
+## Schritte
+
+1. Automat, Wurflinie, Tische und Kerzen (nur Möbel).
+2. Einzelspiel: Zielen, Werfen, Punkte, Anzeigen, Trinken und Rauchen am Tisch.
+3. Mehrspieler für bis zu 4 Spieler (Datenbank-Modul).
+4. Einsatz.
+
+Nach jedem Schritt: `npm run build` und im Browser prüfen, auch am Handy.
+
+## Offene Fragen
+
+- Nur 301, oder gleich 501 zur Wahl?
+- LED-Ziffern, oder Nixie-Röhren (passen besser zu den 60ern)?
+- Was macht ein einzelner Spieler in der Übung mit den drei anderen Plätzen: alle Sätze bis auf seinen leer?

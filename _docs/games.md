@@ -82,7 +82,7 @@ Der Einsatz steht erst ab einem echten Betrag da.
 ## Entschieden
 
 - **Nur ein Spiel zugleich:** Wer an einem Spiel angemeldet ist, kann sich an keinem anderen anmelden; erst aufstehen.
-- **Dart** hat bis zu **4 Plätze**.
+- **Dart** hat bis zu **4 Plätze** (Plan: [`dart.md`](dart.md)).
 - Der Name bleibt vorerst **Backroom Billard**.
 
 ## Offene Fragen
