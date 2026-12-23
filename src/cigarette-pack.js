@@ -4,7 +4,7 @@
  * _docs/cigarettes.md.
  */
 import * as THREE from "three";
-import { receiveWallLampsDeep } from "./wall-lamp-light.js";
+import { receiveWallLamps } from "./wall-lamp-light.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { FURNITURE_TABLES, FURNITURE_TABLE_HEIGHT, FURNITURE_TABLE_RADIUS } from "./furniture-constants.js";
 import { PLAY_W, TABLE_H, CUSHION_NOSE_TO_BED, CUSHION_PROFILE_WIDTH, RAIL_WOOD_DEPTH } from "./table-constants.js";
@@ -51,7 +51,7 @@ function random(seed) {
   };
 }
 
-/** Smart Export: white top with the tax strip, a black field with script name, stripes and the Europe seal, the warning below. */
+/** Smart Export: white top with the tax strip, a black field with script name, stripes and the Europe seal. */
 function drawSmart(ctx, w, h) {
   const black = "#1d1d1b";
   const gold = "#b79a55";
@@ -71,7 +71,7 @@ function drawSmart(ctx, w, h) {
   box(black, 0, 64, w, 208);
   // tax strip over the top
   box("#c8ad7c", 66, 0, 100, 54);
-  ["ZUM VERKAUF", "IN ÖSTERREICH", "BESTIMMT"].forEach((line, i) => text(line, "bold 11px sans-serif", black, w / 2, 14 + i * 13));
+  ["BACKROOM BAR", "HOUSE STOCK", "NOT FOR RESALE"].forEach((line, i) => text(line, "bold 11px sans-serif", black, w / 2, 14 + i * 13));
   text("Smart", "italic 58px 'Snell Roundhand', 'Segoe Script', cursive", white, w / 2, 96);
   [gold, white, white, white, gold].forEach((color, i) => box(color, 0, 128 + i * 25, w, 4));
   // the seal: Europe in gold on white, the motto around it
@@ -100,11 +100,11 @@ function drawSmart(ctx, w, h) {
     });
   };
   around("SEMPER ET UBIQUE", Math.PI * 1.12, Math.PI * 1.88, 40, false);
-  around("IMMER UND ÜBERALL", Math.PI * 0.88, Math.PI * 0.12, 40, true);
+  around("ALWAYS EVERYWHERE", Math.PI * 0.88, Math.PI * 0.12, 40, true);
   text("E X P O R T", "17px sans-serif", white, w / 2, 252);
   box(black, 0, 272, w, h - 272);
-  box(white, 10, 278, w - 20, 64);
-  ["Rauchen kann", "tödlich sein."].forEach((line, i) => text(line, "bold 25px sans-serif", black, w / 2, 297 + i * 28));
+  box(gold, 0, 290, w, 4);
+  box(white, 0, 326, w, h - 326);
 }
 
 /** Front art for a design: colored card, a band with the name, lines. */
@@ -206,6 +206,8 @@ export function createCigarettePacks(scene, taken) {
   const paperMat = new THREE.MeshStandardMaterial({ color: CIGARETTE_COLOR_PAPER, roughness: 0.85 });
   const filterMat = new THREE.MeshStandardMaterial({ color: CIGARETTE_COLOR_FILTER, roughness: 0.8 });
   const cigs = cigaretteGeometries();
+  // the lamps over the bar and at the walls: every material, also of a design that no pack has yet (or it would be black there)
+  [...designs.flatMap((d) => Object.values(d)), paperMat, filterMat].forEach(receiveWallLamps);
 
   /** Merge all cardboard plates of a (still, unplaced) pack into one mesh per material. */
   const mergePlates = (pack) => {
@@ -354,7 +356,6 @@ export function createCigarettePacks(scene, taken) {
     state.design = design;
   };
 
-  receiveWallLampsDeep(group); // the lamps over the bar and at the walls (packs made later share these materials)
   scene.add(group);
   return {
     group,
