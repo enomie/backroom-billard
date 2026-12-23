@@ -1,8 +1,8 @@
 /** A small jazz drum kit with its stool and a side table. Sizes: drums-constants.js; see _docs/instruments.md. */
-import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import * as C from "./drums-constants.js";
+import { addDrum, cymbalGeometry, drumMaterials } from "./drum-model.js";
 import { createDrumsSound } from "./drums-sound.js";
 import { PLAYED_DRUM } from "./multiplayer-constants.js";
 import { addSideTable, addWoodStool } from "./instrument-furniture.js";
@@ -14,10 +14,8 @@ export function createDrums(scene, onPlay) {
   root.position.set(C.DRUMS_X, 0, C.DRUMS_Z);
   root.rotation.y = C.DRUMS_TURN;
 
-  const shell = new THREE.MeshPhysicalMaterial({ color: C.DRUMS_COLOR_SHELL, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.08 });
-  const head = new THREE.MeshStandardMaterial({ color: C.DRUMS_COLOR_HEAD, roughness: 0.7 });
-  const chrome = metalMaterial({ color: C.DRUMS_COLOR_CHROME, roughness: 0.1 });
-  const brass = metalMaterial({ color: C.DRUMS_COLOR_BRASS, roughness: 0.32, side: THREE.DoubleSide });
+  const materials = drumMaterials();
+  const { chrome, brass } = materials;
 
   const mesh = (geometry, material, x, y, z, parent = root) => {
     const m = new THREE.Mesh(geometry, material);
@@ -43,20 +41,15 @@ export function createDrums(scene, onPlay) {
     group.name = name;
     root.add(group);
     if (depth === 0) {
-      const profile = [[0.001, 0.028], [radius * 0.2, 0.022], [radius * 0.25, 0.01], [radius, 0]].map(([r, h]) => new THREE.Vector2(r, h));
-      group.add(new THREE.Mesh(new THREE.LatheGeometry(profile, 32), brass));
-      if (name === "hat") mesh(new THREE.LatheGeometry(profile, 32), brass, 0, -0.012, 0, group).rotation.x = Math.PI;
+      const cymbal = cymbalGeometry(radius);
+      group.add(new THREE.Mesh(cymbal, brass));
+      if (name === "hat") mesh(cymbal, brass, 0, -0.012, 0, group).rotation.x = Math.PI;
       stand(x, z, y);
     } else {
       // the head is the top of the cylinder; the bass drum lies on its side, its front head to the audience
       const body = new THREE.Group();
       group.add(body);
-      mesh(new THREE.CylinderGeometry(radius, radius, depth, 32, 1, true), shell, 0, name === "kick" ? 0 : -depth / 2, 0, body);
-      const ends = name === "kick" ? [depth / 2, -depth / 2] : [0, -depth];
-      for (const end of ends) {
-        mesh(new THREE.CircleGeometry(radius - 0.008, 32), head, 0, end, 0, body).rotation.x = end === ends[0] ? -Math.PI / 2 : Math.PI / 2;
-        mesh(new THREE.TorusGeometry(radius, 0.008, 8, 40), chrome, 0, end, 0, body).rotation.x = Math.PI / 2;
-      }
+      addDrum(body, name, radius, depth, materials);
       if (name === "snare") stand(x, z, y - depth);
       if (name === "tomlow") for (const dx of [-radius, radius]) mesh(new THREE.CylinderGeometry(0.009, 0.009, y - 0.1, 8), chrome, x + dx, (y - 0.1) / 2, z);
       if (name === "tomhigh") mesh(new THREE.CylinderGeometry(0.012, 0.012, y - depth - 0.45, 8), chrome, x, (y - depth + 0.45) / 2, z + 0.03);

@@ -150,6 +150,7 @@ src/
 ├── fullscreen.js
 ├── furniture-constants.js
 ├── furniture.js
+├── drum-model.js      (look of the drum kit: shells, heads, hardware, cymbals)
 ├── seating-constants.js
 ├── seating.js         (green leather, round cushion, bar stool)
 ├── glasses-constants.js

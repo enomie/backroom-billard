@@ -24,8 +24,14 @@ export const DRUMS_SIDE_TABLE = [0.84, -0.53, 0.66, 0.23];
 /** His things on it: offsets from its middle. */
 export const DRUMS_SPOTS = { glass: [-0.06, 0.05], ashtray: [0.08, 0.04], pack: [-0.02, -0.08], lighter: [0.08, -0.08] };
 
-export const DRUMS_COLOR_SHELL = 0x5a1a12;
-export const DRUMS_COLOR_HEAD = 0xe9e3d2;
+export const DRUMS_COLOR_SHELL = 0x1fc4bc; // turquoise metallic chrome
+export const DRUMS_COLOR_HEAD = "#e9e3d2";
+/** How much the heads shine by themselves, so that they stay light in the dim room. */
+export const DRUMS_HEAD_GLOW = 0.32;
+/** Marks of the strokes on the heads (1 = a lot). */
+export const DRUMS_HEAD_WEAR = { kick: 0.7, snare: 1.6, tomhigh: 0.6, tomlow: 0.6 };
+/** Lugs around each drum. */
+export const DRUMS_LUGS = { kick: 10, snare: 8, tomhigh: 6, tomlow: 8 };
 export const DRUMS_COLOR_CHROME = 0xc8ccd0;
 export const DRUMS_COLOR_BRASS = 0xc9a24a;
 

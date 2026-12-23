@@ -9,6 +9,7 @@ Flügel, Schlagzeug und Kontrabass werden vom Synth aus **Beat Studio** (eigenes
 - `src/beat-studio/` ist eine **Kopie** (Synth, Presets, Drumkits, MIDI-Eingang). **Nicht hier ändern:** in Beat Studio ändern, dann `npm run sync:synth`.
 - `src/synth-engine.js`: ein Audio-Worklet je Klang, an seinem Ort im Raum (Richtung und Entfernung folgen der Kamera). Der Ton geht erst nach dem Startscreen (Klick des Browsers).
 - **Flügel:** Preset „Grand piano“ (`piano-sound.js`), Lautstärke `PIANO_GAIN`.
+- **Aussehen des Schlagzeugs** (`drum-model.js`): Kessel in türkisem Metallic-Chrom mit Flitter, bespielte cremeweiße Felle („Bad Habits“ vorne auf der Bassdrum), Spannreifen, Spannschrauben und Böckchen, Snare-Hebel, gerillte Becken mit Kuppe.
 - **Schlagzeug:** Kit „Jazz“ (`drums-sound.js`) mit dessen Lautstärken und Stereoplätzen, Lautstärke `DRUMS_GAIN`.
 - **Kontrabass:** Preset „Kontrabass (pizzicato)“ (`bass-sound.js`), Lautstärke `BASS_GAIN`.
 
