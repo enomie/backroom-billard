@@ -10,7 +10,7 @@ export const BASS_TURN = -0.35;
 
 /** The instrument itself: turned a little (rad) and leaning back towards the player (rad). */
 export const BASS_BODY_TURN = 0.15;
-export const BASS_BODY_LEAN = -0.12;
+export const BASS_BODY_LEAN = -0.25;
 /** End pin, then the body from bottom to top, and its thickness. */
 export const BASS_PIN = 0.14;
 export const BASS_BODY_HEIGHT = 1.1;
@@ -28,7 +28,7 @@ export const BASS_OPEN_NOTES = [28, 33, 38, 43];
 export const BASS_TOP_NOTE = 67;
 
 /** The bar stool: x, z, seat height, radius. */
-export const BASS_STOOL = [0.16, -0.44, 0.74, 0.17];
+export const BASS_STOOL = [-0.14, -0.42, 0.74, 0.17];
 /** A small round table beside the stool: x, z, height, radius. */
 export const BASS_SIDE_TABLE = [0.88, -0.58, 0.66, 0.23];
 /** The things on it: offsets from its middle. */
@@ -41,11 +41,12 @@ export const BASS_COLOR_STRING = 0xd8d4c8;
 
 export const BASS_ENTER_DISTANCE = 1.4;
 /**
- * Where the player's eyes are and what he looks at, both in the instrument's own frame (x to the side of the neck, y up,
- * z out of the belly): his head is bent over the upper body, so that he looks down onto the strings.
+ * The player's head: beside the neck, on its right as he sees it, just in front of the strings (the instrument's own frame:
+ * x to the side of the neck, y up, z out of the belly). He looks steeply down along the fingerboard: BASS_VIEW is that
+ * direction in the bass's frame.
  */
-export const BASS_EYE = [0.22, 1.75, 0.52];
-export const BASS_LOOK = [0, 0.92, 0.16];
+export const BASS_EYE = [-0.11, 1.82, 0.26];
+export const BASS_VIEW = [0.01, -1, 0.17];
 /** A point of the instrument in the bass's frame (leaning, then turned): [x, y, z]. */
 export function bassPoint([x, y, z]) {
   const up = y * Math.cos(BASS_BODY_LEAN) - z * Math.sin(BASS_BODY_LEAN);

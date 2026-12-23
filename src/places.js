@@ -19,7 +19,7 @@ import {
   PIANO_SEAT_BACK,
 } from "./piano-constants.js";
 import { DRUMS_X, DRUMS_Z, DRUMS_TURN, DRUMS_STOOL, DRUMS_SIDE_TABLE, DRUMS_SPOTS, DRUMS_EYE_HEIGHT } from "./drums-constants.js";
-import { BASS_X, BASS_Z, BASS_TURN, BASS_STOOL, BASS_SIDE_TABLE, BASS_SPOTS, BASS_EYE, BASS_LOOK, bassPoint } from "./bass-constants.js";
+import { BASS_X, BASS_Z, BASS_TURN, BASS_STOOL, BASS_SIDE_TABLE, BASS_SPOTS, BASS_EYE, BASS_VIEW, bassPoint } from "./bass-constants.js";
 import {
   PLACE_CHAIR_EYE_HEIGHT,
   PLACE_STOOL_EYE_HEIGHT,
@@ -124,7 +124,7 @@ function bassStool(id) {
   const [sx, sz] = BASS_STOOL;
   const [tx, tz, height] = BASS_SIDE_TABLE;
   const [eyeX, eyeY, eyeZ] = bassPoint(BASS_EYE);
-  const [lookX, lookY, lookZ] = bassPoint(BASS_LOOK);
+  const [lookX, lookY, lookZ] = [eyeX + BASS_VIEW[0], eyeY + BASS_VIEW[1], eyeZ + BASS_VIEW[2]];
   const [ex, ez] = local.at(eyeX, eyeZ);
   const [lx, lz] = local.at(lookX, lookZ);
   return place(id, local.at(sx, sz), [ex, eyeY, ez], [lx, lookY, lz], height, spotsAt(BASS_SPOTS, (x, z) => local.at(tx + x, tz + z)));

@@ -11,7 +11,7 @@ export const PLACE_STOOL_EYE_HEIGHT = 1.5;
 export const PLACE_EYE_BACK = 0.05;
 /** How far the head turns to either side of the sitting direction, and how far down and up (rad). */
 export const PLACE_LOOK_YAW = 2;
-export const PLACE_LOOK_DOWN = 1.2;
+export const PLACE_LOOK_DOWN = 1.45;
 export const PLACE_LOOK_UP = 0.6;
 /** Look sensitivity by touch (rad per pixel). */
 export const PLACE_LOOK_TOUCH = 0.005;

@@ -84,7 +84,7 @@ export function createBass(scene, onPlay) {
     return { line, x: line.position.x, open, struck: 0 };
   });
   // (an unseen wide strip over the strings: easy to hit with the pointer)
-  const touch = box(0.19, C.BASS_NUT_Y - C.BASS_BRIDGE_Y, 0.02, new THREE.MeshBasicMaterial({ visible: false }), 0, (C.BASS_NUT_Y + C.BASS_BRIDGE_Y) / 2, 0);
+  const touch = box(0.3, C.BASS_NUT_Y - C.BASS_BRIDGE_Y, 0.02, new THREE.MeshBasicMaterial({ visible: false }), 0, (C.BASS_NUT_Y + C.BASS_BRIDGE_Y) / 2, 0);
   touch.position.z = (zBridge + zNut) / 2;
   touch.rotation.x = Math.atan2(zNut - zBridge, C.BASS_NUT_Y - C.BASS_BRIDGE_Y);
 
