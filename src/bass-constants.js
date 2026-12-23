@@ -32,7 +32,6 @@ export const BASS_SIDE_TABLE = [-0.54, 0.48, 0.66, 0.23];
 /** The things on it: offsets from its middle. */
 export const BASS_SPOTS = { glass: [-0.09, -0.02], ashtray: [-0.01, 0.11], pack: [-0.02, -0.11], lighter: [0.09, 0.09] };
 
-export const BASS_COLOR_WOOD = 0x7a3b12;
 export const BASS_COLOR_EBONY = 0x0d0b0a;
 export const BASS_COLOR_BRIDGE = 0xc99c66;
 export const BASS_COLOR_STRING = 0xd8d4c8;

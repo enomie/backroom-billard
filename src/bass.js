@@ -6,6 +6,7 @@ import * as C from "./bass-constants.js";
 import { createBassSound } from "./bass-sound.js";
 import { PLAYED_BASS } from "./multiplayer-constants.js";
 import { addSideTable } from "./instrument-furniture.js";
+import { mahoganyMaterial } from "./wood.js";
 
 /** @param {(what: number, note: number, velocity: number) => void} [onPlay] — what this guest plays (for the others) */
 export function createBass(scene, onPlay) {
@@ -17,8 +18,8 @@ export function createBass(scene, onPlay) {
   instrument.rotation.set(C.BASS_BODY_LEAN, C.BASS_BODY_TURN, 0, "YXZ");
   root.add(instrument);
 
-  // (the corner is dark: a little of its own colour keeps the wood visible)
-  const wood = new THREE.MeshPhysicalMaterial({ color: C.BASS_COLOR_WOOD, emissive: C.BASS_COLOR_WOOD, emissiveIntensity: 0.07, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.12 });
+  const wood = mahoganyMaterial();
+  wood.map.rotation = Math.PI / 2; // the grain runs up the instrument
   const ebony = new THREE.MeshStandardMaterial({ color: C.BASS_COLOR_EBONY, roughness: 0.4 });
   const maple = new THREE.MeshStandardMaterial({ color: C.BASS_COLOR_BRIDGE, roughness: 0.6 });
   const steel = metalMaterial({ color: C.BASS_COLOR_STRING, roughness: 0.22 });

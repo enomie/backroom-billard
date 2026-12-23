@@ -1,14 +1,12 @@
 /**
- * Round pedestal tables (varnished mahogany, brass column) with club armchairs in wine-red
+ * Round pedestal tables (varnished mahogany) with club armchairs in wine-red
  * leather. Built from simple shapes; the chairs are instanced. Layout: furniture-constants.js.
  */
-import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mahoganyMaterial } from "./wood.js";
 import { receiveWallLamps } from "./wall-lamp-light.js";
-import { WALL_LAMP_COLOR_BRASS } from "./room-constants.js";
 import {
   FURNITURE_TABLE_RADIUS,
   FURNITURE_TABLE_HEIGHT,
@@ -101,7 +99,6 @@ export function createFurniture(scene) {
   group.name = "furniture";
 
   const woodMat = mahoganyMaterial();
-  const brassMat = metalMaterial({ color: WALL_LAMP_COLOR_BRASS, roughness: 0.25 });
   const leatherMat = new THREE.MeshPhysicalMaterial({
     color: CHAIR_COLOR_LEATHER,
     roughness: 0.55,
@@ -136,8 +133,8 @@ export function createFurniture(scene) {
   let index = 0;
   // The parts of the tables are the same everywhere: one instanced mesh each
   const plates = new THREE.InstancedMesh(plateGeo, woodMat, FURNITURE_TABLES.length);
-  const columns = new THREE.InstancedMesh(columnGeo, brassMat, FURNITURE_TABLES.length);
-  const bases = new THREE.InstancedMesh(baseGeo, brassMat, FURNITURE_TABLES.length);
+  const columns = new THREE.InstancedMesh(columnGeo, woodMat, FURNITURE_TABLES.length);
+  const bases = new THREE.InstancedMesh(baseGeo, woodMat, FURNITURE_TABLES.length);
   for (const m of [plates, columns, bases]) {
     m.receiveShadow = true;
     group.add(m);
