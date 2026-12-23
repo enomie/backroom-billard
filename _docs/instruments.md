@@ -1,10 +1,10 @@
-# Instrumente: Flügel, Jazz-Schlagzeug, USB-MIDI
+# Instrumente: Flügel, Jazz-Schlagzeug, Kontrabass, USB-MIDI
 
 > **Status: umgesetzt.** USB-MIDI ist mit simulierten Nachrichten geprüft, nicht mit einem echten Gerät. Das Zusammenspiel im Mehrspieler ist nur auf der Datenbank-Seite geprüft (zwei Test-Clients), noch nicht im Browser.
 
 ## Klang: der Synth von Beat Studio
 
-Flügel und Schlagzeug werden vom Synth aus **Beat Studio** (eigenes Projekt, Ordner `../beat-studio-v5`) gespielt. Ein Klang ist dort nur ein Satz von Reglerwerten (Preset).
+Flügel, Schlagzeug und Kontrabass werden vom Synth aus **Beat Studio** (eigenes Projekt, Ordner `../beat-studio-v5`) gespielt. Ein Klang ist dort nur ein Satz von Reglerwerten (Preset).
 
 - `src/beat-studio/` ist eine **Kopie** (Synth, Presets, Drumkits, MIDI-Eingang). **Nicht hier ändern:** in Beat Studio ändern, dann `npm run sync:synth`.
 - `src/synth-engine.js`: ein Audio-Worklet je Klang, an seinem Ort im Raum (Richtung und Entfernung folgen der Kamera). Der Ton geht erst nach dem Startscreen (Klick des Browsers).
@@ -18,6 +18,15 @@ Links neben dem Flügel (`src/drums.js`, Maße in `drums-constants.js`): Bassdru
 - **Hinsetzen:** freie Kamera nah daran, `F` oder der Knopf; `⌫` steht auf.
 - **Spielen:** Trommeln anklicken (Mitte lauter, Rand leiser) oder antippen; Computertastatur: `Leertaste` Bassdrum, `S` Snare, `D` Hi-Hat, `A` Hi-Hat-Pedal, `F`/`G` Toms, `J` Ride, `K` Splash, `L` Besen. Getroffene Teile wippen.
 - **Mehrspieler:** Es sitzt nur einer am Schlagzeug, und alle hören ihn und sehen die Teile wippen. So können ein Pianist und ein Drummer zusammen spielen (Regeln in [`multiplayer.md`](multiplayer.md)).
+
+## Kontrabass
+
+Rechts neben dem Flügel (`src/bass.js`, Maße in `bass-constants.js`): Kontrabass auf seinem Stachel, Barhocker und Beistelltisch mit Kerze. Klang: Preset „Kontrabass (pizzicato)“ (`bass-sound.js`).
+
+- **Hinsetzen:** wie am Schlagzeug (`F`, `⌫`).
+- **Spielen:** je Saite eine Tastenreihe, jede Taste ein Halbton höher: `Z X C …` E-Saite, `A S D …` A-Saite, `Q W E …` D-Saite, `1 2 3 …` G-Saite. Oder die Saiten anklicken: unten die leere Saite, auf dem Griffbrett nach oben höher (eine Oktave). Halten = klingt, Loslassen = gedämpft. Die Saite schwingt.
+- **USB-MIDI:** wer am Bass sitzt, spielt ihn (E1 bis G4).
+- **Mehrspieler:** wie am Flügel (Tabelle `bass`, `sit_bass`, `leave_bass`).
 
 ## USB-MIDI
 

@@ -1,0 +1,69 @@
+/**
+ * The double bass with its bar stool and side table (meters), at the wall opposite the door, right of the grand piano.
+ * Local frame: origin on the floor at the end pin, +z = towards the audience, +x = the side of the stool.
+ * See _docs/instruments.md.
+ */
+export const BASS_X = 2.7;
+export const BASS_Z = -11.3;
+/** Turn about the vertical axis (rad): towards the billard table. */
+export const BASS_TURN = -0.35;
+
+/** The instrument itself: turned towards the stool (rad) and leaning back (rad). */
+export const BASS_BODY_TURN = 1.1;
+export const BASS_BODY_LEAN = -0.08;
+/** End pin, then the body from bottom to top, and its thickness. */
+export const BASS_PIN = 0.14;
+export const BASS_BODY_HEIGHT = 1.1;
+export const BASS_BODY_DEPTH = 0.2;
+/** Half the outline of the body, bottom to top: [half width, height above the bottom edge]. */
+export const BASS_OUTLINE = [[0, 0], [0.22, 0.02], [0.32, 0.14], [0.33, 0.27], [0.28, 0.41], [0.19, 0.48], [0.18, 0.62], [0.25, 0.71], [0.26, 0.82], [0.22, 0.94], [0.1, 1.06], [0, BASS_BODY_HEIGHT]];
+/** The strings from the bridge to the nut: heights above the floor, distance in front of the belly, spread at both ends. */
+export const BASS_BRIDGE_Y = 0.55;
+export const BASS_NUT_Y = 1.7;
+export const BASS_STRING_Z = [0.19, 0.12]; // at the bridge, at the nut
+export const BASS_STRING_SPREAD = [0.034, 0.014]; // between two strings, at the bridge, at the nut
+/** Open strings as MIDI notes, from the viewer's left: E1 A1 D2 G2. */
+export const BASS_OPEN_NOTES = [28, 33, 38, 43];
+/** The highest note that can be played (G4). */
+export const BASS_TOP_NOTE = 67;
+
+/** The bar stool: x, z, seat height, radius. */
+export const BASS_STOOL = [0.56, 0.08, 0.74, 0.17];
+/** A small round table beside the stool: x, z, height, radius. */
+export const BASS_SIDE_TABLE = [1.05, -0.2, 0.66, 0.23];
+/** The things on it: offsets from its middle. */
+export const BASS_SPOTS = { glass: [-0.08, -0.03], ashtray: [0.06, -0.08], pack: [0.09, 0.04], lighter: [-0.03, -0.11] };
+
+export const BASS_COLOR_WOOD = 0x7a3b12;
+export const BASS_COLOR_EBONY = 0x0d0b0a;
+export const BASS_COLOR_BRIDGE = 0xc99c66;
+export const BASS_COLOR_STRING = 0xd8d4c8;
+
+export const BASS_ENTER_DISTANCE = 1.4;
+/** Where his eyes are (x, z, height): a step back from the strings, so that he sees them. */
+export const BASS_EYE = [0.74, 0.32];
+export const BASS_EYE_HEIGHT = 1.55;
+export const BASS_CLICK_DISTANCE = 3;
+/** How long a plucked string swings (s). */
+export const BASS_SHAKE_SECONDS = 0.8;
+/** Level of the synth's double bass in the room (the sound itself is a preset of Beat Studio). */
+export const BASS_GAIN = 1;
+
+/** Computer keys while seated: one keyboard row per string (E, A, D, G), each key one half tone higher, the first key = the open string. */
+export const BASS_KEY_ROWS = [
+  ["KeyZ", "KeyX", "KeyC", "KeyV", "KeyB", "KeyN", "KeyM", "Comma", "Period", "Slash"],
+  ["KeyA", "KeyS", "KeyD", "KeyF", "KeyG", "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon", "Quote"],
+  ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY", "KeyU", "KeyI", "KeyO", "KeyP", "BracketLeft", "BracketRight"],
+  ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal"],
+];
+
+/** A candle on the side table (offset from its middle). */
+export const BASS_CANDLE_LOCAL = [0.04, 0.13];
+/** Its place in the room: { x, y, z }. */
+export function bassCandleSpot() {
+  const x = BASS_SIDE_TABLE[0] + BASS_CANDLE_LOCAL[0];
+  const z = BASS_SIDE_TABLE[1] + BASS_CANDLE_LOCAL[1];
+  const cos = Math.cos(BASS_TURN);
+  const sin = Math.sin(BASS_TURN);
+  return { x: BASS_X + x * cos + z * sin, y: BASS_SIDE_TABLE[2] + 0.004, z: BASS_Z - x * sin + z * cos };
+}
