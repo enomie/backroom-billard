@@ -122,6 +122,8 @@ import {
   FP_CAM_FOCUS_RATE,
   SHOT_REST_DELAY,
   ROOM_LENGTH,
+  DOOR_SPAWN_DISTANCE,
+  DOOR_SPAWN_EYE_HEIGHT,
   ROOM_WIDTH,
   ROOM_HEIGHT,
   ROOM_AMBIENT_COLOR,
@@ -1620,6 +1622,16 @@ function placeFreeCameraBehindCue() {
   confineFreeCamera();
 }
 
+/** Multiplayer: whoever comes into the room stands in front of the entrance door (no flight there). */
+function placeFreeCameraAtDoor() {
+  setCamMode("free");
+  freePosition.set(0, DOOR_SPAWN_EYE_HEIGHT, ROOM_LENGTH / 2 - DOOR_SPAWN_DISTANCE);
+  freeYaw = 0;
+  freePitch = 0;
+  confineFreeCamera(); // (not into the head of a guest who still stands there)
+  cameraMove.active = false;
+}
+
 const _freeForward = new THREE.Vector3();
 const _freeRight = new THREE.Vector3();
 const _freeMove = new THREE.Vector3();
@@ -2687,6 +2699,7 @@ export async function startGame(choice) {
     radio.setToggleHandler((on) => multiplayer.setRadio(on)); // the radio is the room's: the knob asks the database
     chatBox.setEnabled(true);
     await multiplayer.join();
+    if (!canPlay()) placeFreeCameraAtDoor();
     if (choice.firstDrink) multiplayer.buy(choice.firstDrink); // the first drink and the first pack
     if (choice.firstPack !== null) multiplayer.buy("pack");
     faceBall?.show(JSON.parse(choice.face), choice.name, choice.country);

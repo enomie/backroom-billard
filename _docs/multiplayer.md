@@ -83,7 +83,7 @@ Meldungen gibt es nur über das, was **nach** dem eigenen Beitritt geschieht: We
 
 Nur im Mehrspieler; das Einzelspiel hat keine Zuschauer.
 
-1. **Betreten:** Jeder kommt als **Zuschauer** in den Raum: freie Kamera, kein Cue, kein Kamera-Knopf, kein Re-rack.
+1. **Betreten:** Jeder kommt als **Zuschauer** in den Raum: freie Kamera, kein Cue, kein Kamera-Knopf, kein Re-rack. Man steht 4 m vor der Eingangstür (Augenhöhe 1,70 m) und schaut geradeaus in den Raum.
 2. **Abstand:** Zuschauer halten **30 cm** Abstand zum Tisch (`SPECTATOR_TABLE_DISTANCE`).
 3. **Box:** Wer nah genug steht (`COIN_BOX_REACH`), sieht links den Knopf (Taste `F`). Die Box ist der **einzige Ort** zum Anmelden und Bieten.
 4. **Platz frei:** „Mitspielen“ (`take_seat`) gibt einen Platz und den Satz am Tisch; die Kamera geht an den Cue.
