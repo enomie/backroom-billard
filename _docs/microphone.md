@@ -1,6 +1,6 @@
 # Mikrofonplatz für die Sängerin (Planung)
 
-> **Status: Schritte 1 und 2 umgesetzt** (das Mikrofon steht im Raum, `src/mic.js`, Maße in `src/mic-constants.js`; der Datenbank-Teil ist lokal geprüft, **noch nicht auf Maincloud veröffentlicht**); alles andere ist geplant. Ziel: gleich die vollständige Fassung, kein Wegwerf-Test.
+> **Status: Schritte 1 und 2 umgesetzt** (das Mikrofon steht im Raum, `src/mic.js`, Maße in `src/mic-constants.js`; der Datenbank-Teil ist geprüft und auf Maincloud veröffentlicht); alles andere ist geplant. Ziel: gleich die vollständige Fassung, kein Wegwerf-Test.
 
 Vor dem Flügel steht ein Mikrofon. Wer sich daran stellt, wird **live** von allen im Multiplayer-Raum gehört, mit dem Ton **vom Mikrofon aus** (Richtung und Entfernung folgen der Kamera). Der Ton läuft per **WebRTC** über einen externen **Relay-Server (TURN)**; SpacetimeDB vermittelt nur.
 
