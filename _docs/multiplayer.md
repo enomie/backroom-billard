@@ -170,7 +170,7 @@ Die Tabelle `place` hält, **wer** auf welchem Sessel oder Hocker sitzt (ein Gas
 
 ## Klavier im Mehrspieler (umgesetzt)
 
-Das **Schlagzeug** ist davon nicht betroffen: Es ist nur lokal, ohne Tabelle und ohne Übertragung ([`instruments.md`](instruments.md)).
+Am **Schlagzeug** gilt dasselbe wie am Flügel: ein Sitz (Tabelle `drums`, `sit_drums`, `leave_drums`), wer am Tisch dran ist, steht auf. Gespieltes (Tasten mit Anschlagstärke, Pedal, Schläge) geht über den Reducer `play` in die Ereignis-Tabelle `played`, die nichts speichert. Die anderen hören es mit der Verzögerung des Netzes: zum lockeren Zusammenspiel, nicht taktgenau. Wer später kommt, hört erst die nächsten Töne.
 
 Am Flügel sitzt **immer nur einer**; was er spielt, hören und sehen alle.
 

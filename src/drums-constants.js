@@ -51,6 +51,8 @@ export const DRUMS_COMPUTER_KEYS = {
   KeyK: "splash",
   KeyL: "swirl",
 };
+/** The sounds as numbers for the database (its DRUM_ROLES is the length): only add at the end. */
+export const DRUMS_ROLES = ["kick", "snare", "hat", "pedalhat", "tomhigh", "tomlow", "ride", "splash", "swirl"];
 /** MIDI notes (General MIDI drum map) → sound of the Jazz kit. */
 export const DRUMS_MIDI = {
   35: "kick", 36: "kick",

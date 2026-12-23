@@ -8,7 +8,6 @@ import * as THREE from "three";
 import { DbConnection, tables } from "./module_bindings/index.ts";
 import { createFaceBall } from "./face-ball.js";
 import { isFace } from "./face.js";
-import { encodeKeys, decodeKeys } from "./piano-keys.js";
 import { makeKey, loadKey, saveKey } from "./account-key.js";
 import {
   MULTIPLAYER_URI,
@@ -422,9 +421,17 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
         const tellClock = (row) => onGame({ kind: "clock", startedAt: Number(row.startedAt.microsSinceUnixEpoch / 1000n), running: row.running });
         conn.db.turn.onInsert((_ctx, row) => tellClock(row));
         conn.db.turn.onUpdate((_ctx, _old, row) => tellClock(row));
-        // the grand piano: who sits there and which keys are down (a guest who comes later gets the state at once)
+        // the grand piano and the drums: who sits there (a guest who comes later gets the state at once)
         const tellPiano = (row) =>
-          onGame({ kind: "piano", sitter: row.sitter ? (roster.get(hex(row.sitter))?.name ?? "") : null, sitterId: row.sitter ? hex(row.sitter) : null, mine: !!row.sitter && hex(row.sitter) === myId, midis: decodeKeys(row.keys) });
+          onGame({ kind: "piano", sitter: row.sitter ? (roster.get(hex(row.sitter))?.name ?? "") : null, sitterId: row.sitter ? hex(row.sitter) : null, mine: !!row.sitter && hex(row.sitter) === myId });
+        const tellDrums = (row) =>
+          onGame({ kind: "drums", sitter: row.sitter ? (roster.get(hex(row.sitter))?.name ?? "") : null, sitterId: row.sitter ? hex(row.sitter) : null, mine: !!row.sitter && hex(row.sitter) === myId });
+        conn.db.drums.onInsert((_ctx, row) => looked && tellDrums(row));
+        conn.db.drums.onUpdate((_ctx, _old, row) => looked && tellDrums(row));
+        // what the others play (my own notes have sounded already)
+        conn.db.played.onInsert((_ctx, row) => {
+          if (looked && hex(row.by) !== myId) onGame({ kind: "played", what: row.kind, note: row.note, velocity: row.velocity / 127 });
+        });
         // the chairs and bar stools that are taken: the whole list after each change
         let placesQueued = false;
         const tellPlaces = () => {
@@ -476,6 +483,8 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
             tellTableNow();
             const piano = conn.db.piano.id.find(1);
             if (piano) tellPiano(piano);
+            const drums = conn.db.drums.id.find(1);
+            if (drums) tellDrums(drums);
             tellPlaces();
             tellChess();
             const turn = conn.db.turn.id.find(1);
@@ -485,7 +494,7 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
             const game = conn.db.game.id.find(1);
             if (game?.state === 1) onGame({ kind: "init", myTurn: game.turnSeat === mySeat(), turnSeat: game.turnSeat });
           })
-          .subscribe([tables.player, tables.presence, tables.game, tables.ball, tables.aim, tables.shotChunk, tables.hand, tables.kit, tables.pocket, tables.stake, tables.bid, tables.piano, tables.lobby, tables.ranking, tables.standing, tables.turn, tables.radio, tables.chat, tables.place, tables.chess]);
+          .subscribe([tables.player, tables.presence, tables.game, tables.ball, tables.aim, tables.shotChunk, tables.hand, tables.kit, tables.pocket, tables.stake, tables.bid, tables.piano, tables.drums, tables.played, tables.lobby, tables.ranking, tables.standing, tables.turn, tables.radio, tables.chat, tables.place, tables.chess]);
         runLogin(conn); // (also after a lost connection: log in again, and come back into the room if he was in it)
         console.info("[Backroom Billard] multiplayer: connected as", myId.slice(0, 8));
       })
@@ -618,10 +627,17 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
     leavePiano() {
       call(() => connection?.reducers.leavePiano());
     },
-    /** The keys of the grand piano I hold (midi numbers); sent when they change, the others hear them. */
-    playKeys(midis) {
-      const keys = encodeKeys(midis);
-      call(() => connection?.reducers.playKeys({ keys }));
+    /** Sit down at the drums (like the piano). */
+    sitDrums() {
+      call(() => connection?.reducers.sitDrums());
+    },
+    leaveDrums() {
+      call(() => connection?.reducers.leaveDrums());
+    },
+    /** A key, the pedal or a drum hit of mine (velocity 0…1; 0 = let go), for the others. */
+    play(what, note, velocity) {
+      const strength = velocity > 0 ? Math.max(1, Math.round(Math.min(1, velocity) * 127)) : 0;
+      call(() => connection?.reducers.play({ kind: what, note, velocity: strength }));
     },
     /** The stake window: my offer (the stake is the smaller of the two offers). */
     setStake(amount) {

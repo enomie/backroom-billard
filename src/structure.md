@@ -157,7 +157,6 @@ src/
 ├── physics-rapier.js
 ├── physics-world.js
 ├── piano-constants.js
-├── piano-keys.js
 ├── piano-sound.js
 ├── piano.js
 ├── place-kits.js

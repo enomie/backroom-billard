@@ -3,8 +3,10 @@ import * as THREE from "three";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import * as C from "./drums-constants.js";
 import { createDrumsSound } from "./drums-sound.js";
+import { PLAYED_DRUM } from "./multiplayer-constants.js";
 
-export function createDrums(scene) {
+/** @param {(what: number, note: number, velocity: number) => void} [onPlay] — what this guest plays (for the others) */
+export function createDrums(scene, onPlay) {
   const root = new THREE.Group();
   root.name = "drums";
   root.position.set(C.DRUMS_X, 0, C.DRUMS_Z);
@@ -90,7 +92,7 @@ export function createDrums(scene) {
     if (moving.size) frame = requestAnimationFrame(animate);
   }
 
-  function hit(role, velocity = 0.8) {
+  function strike(role, velocity) {
     sound.hit(role, velocity);
     // the pedal and the brushes have no piece of their own
     const piece = pieces[{ pedalhat: "hat", swirl: "snare" }[role] ?? role];
@@ -100,6 +102,12 @@ export function createDrums(scene) {
     frame ||= requestAnimationFrame(animate);
   }
 
+  /** A hit of this guest. */
+  function hit(role, velocity = 0.8) {
+    strike(role, velocity);
+    onPlay?.(PLAYED_DRUM, C.DRUMS_ROLES.indexOf(role), velocity);
+  }
+
   return {
     group: root,
     isNear(camera) {
@@ -107,6 +115,11 @@ export function createDrums(scene) {
       return Math.hypot(camera.position.x - eyes.x, camera.position.z - eyes.z) < C.DRUMS_ENTER_DISTANCE;
     },
     hit,
+    /** A hit of the guest at the drums (not me). */
+    remoteHit(note, velocity) {
+      const role = C.DRUMS_ROLES[note];
+      if (role) strike(role, velocity);
+    },
     /** A computer key (true if the key belongs to the drums). */
     keyDown(code, repeat) {
       const role = C.DRUMS_COMPUTER_KEYS[code];

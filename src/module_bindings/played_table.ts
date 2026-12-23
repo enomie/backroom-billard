@@ -10,6 +10,9 @@ import {
   type Infer as __Infer,
 } from "spacetimedb";
 
-export default {
-  keys: __t.byteArray(),
-};
+export default __t.row({
+  by: __t.identity(),
+  kind: __t.u8(),
+  note: __t.u8(),
+  velocity: __t.u8(),
+});

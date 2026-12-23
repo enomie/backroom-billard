@@ -43,6 +43,7 @@ import {
   PIANO_COMPUTER_KEYS,
   PIANO_MIDDLE_C,
 } from "./piano-constants.js";
+import { PLAYED_PIANO, PLAYED_PEDAL } from "./multiplayer-constants.js";
 import { createPianoSound } from "./piano-sound.js";
 
 /**
@@ -74,9 +75,9 @@ function slab(shape, from, to, material) {
 
 /**
  * @param {THREE.Scene} scene
- * @param {(midis: number[]) => void} [onKeys] — the keys this guest holds changed (multiplayer sends them to the others)
+ * @param {(what: number, note: number, velocity: number) => void} [onPlay] — what this guest plays (multiplayer sends it to the others)
  */
-export function createPiano(scene, onKeys) {
+export function createPiano(scene, onPlay) {
   const root = new THREE.Group();
   root.name = "piano";
   root.position.set(PIANO_X, 0, -ROOM_LENGTH / 2 + PIANO_WALL_DISTANCE);
@@ -210,9 +211,9 @@ export function createPiano(scene, onKeys) {
   let pedal = false;
   const keyPosition = new THREE.Vector3();
   const remote = new Map(); // the keys the guest at the piano holds (multiplayer): midi → { key, id }
+  const remoteSustained = new Set(); // ids he let go while his pedal is down
+  let remotePedal = false;
   const keyOf = (midi) => keys.find((k) => k.midi === midi);
-  /** The keys I hold now, told to the others. */
-  const changed = () => onKeys?.([...heldBy.values()].map((n) => n.key.midi));
   /** A key stays down while any source holds it. */
   const show = (key) => setKey(key, [...heldBy.values(), ...remote.values()].some((n) => n.key === key));
   const strength = (key) => (key.black ? 0.7 : 0.8);
@@ -220,7 +221,7 @@ export function createPiano(scene, onKeys) {
   function press(source, key, velocity = strength(key)) {
     heldBy.set(source, { key, id: sound.noteOn(key.midi, velocity) });
     setKey(key, true);
-    changed();
+    onPlay?.(PLAYED_PIANO, key.midi, velocity);
   }
   function lift(source) {
     const note = heldBy.get(source);
@@ -229,11 +230,12 @@ export function createPiano(scene, onKeys) {
     if (pedal) sustained.add(note.id);
     else sound.noteOff(note.id);
     show(note.key);
-    changed();
+    if (![...heldBy.values()].some((n) => n.key === note.key)) onPlay?.(PLAYED_PIANO, note.key.midi, 0);
     return true;
   }
   function setPedal(down) {
-    pedal = down;
+    if (!!down !== pedal) onPlay?.(PLAYED_PEDAL, 0, down ? 1 : 0);
+    pedal = !!down;
     if (down) return;
     for (const id of sustained) sound.noteOff(id);
     sustained.clear();
@@ -300,21 +302,30 @@ export function createPiano(scene, onKeys) {
     release() {
       lift("mouse");
     },
-    /** The guest at the piano (not me) holds these keys now: the new ones sound, the ones let go end (from the piano's place in the room). */
-    setRemoteKeys(midis) {
-      const down = new Set(midis);
-      for (const [midi, note] of [...remote]) {
-        if (down.has(midi)) continue;
-        sound.noteOff(note.id);
+    /** A key of the guest at the piano (not me); velocity 0: he lets go. It sounds from the piano's place in the room. */
+    remoteKey(midi, velocity) {
+      const key = keyOf(midi);
+      if (!key) return;
+      const note = remote.get(midi);
+      if (note) {
         remote.delete(midi);
-        show(note.key);
+        if (remotePedal && !velocity) remoteSustained.add(note.id);
+        else sound.noteOff(note.id);
       }
-      for (const midi of down) {
-        const key = keyOf(midi);
-        if (!key || remote.has(midi)) continue;
-        remote.set(midi, { key, id: sound.noteOn(midi, strength(key)) });
-        setKey(key, true);
-      }
+      if (velocity) remote.set(midi, { key, id: sound.noteOn(midi, velocity) });
+      show(key);
+    },
+    /** His sustain pedal. */
+    setRemotePedal(down) {
+      remotePedal = down;
+      if (down) return;
+      for (const id of remoteSustained) sound.noteOff(id);
+      remoteSustained.clear();
+    },
+    /** He is gone: all his notes end. */
+    releaseRemote() {
+      this.setRemotePedal(false);
+      for (const midi of [...remote.keys()]) this.remoteKey(midi, 0);
     },
   };
 }

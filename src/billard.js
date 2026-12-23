@@ -42,6 +42,7 @@ import { createNeonSign } from "./neon-sign.js";
 import { createPiano } from "./piano.js";
 import { createDrums } from "./drums.js";
 import { DRUMS_MIDI } from "./drums-constants.js";
+import { PLAYED_PIANO, PLAYED_PEDAL, PLAYED_DRUM } from "./multiplayer-constants.js";
 import { onMidi, startMidi } from "./beat-studio/midiin.js";
 import { createPlayerState } from "./player-state.js";
 import { SWAY_PITCH_OFFSET } from "./player-constants.js";
@@ -245,6 +246,9 @@ let drums = null; // jazz drum kit, played with the mouse, the keys and MIDI (dr
 let pianoMine = false; // multiplayer: the database says that I sit at the piano
 let pianoSitter = null; // multiplayer: the name of the guest who sits there (not me), or null
 let pianoSitterId = null; // and who he is
+let drumsMine = false; // the same for the drums
+let drumsSitter = null;
+let drumsSitterId = null;
 let placeKitFactory = null; // the things at a chair or stool (place-kits.js)
 let chess = null; // the game on the chess table (chess-game.js)
 let chessGuests = [null, null]; // multiplayer: who sits on the chess chairs [white, black]
@@ -422,8 +426,8 @@ function setupLightingAndRoom() {
   createWallLamps(scene);
   createDoor(scene); // the (dummy) door in the wall behind the player at the start
   createNeonSign(scene); // the neon sign on the wall opposite
-  piano = createPiano(scene, (midis) => pianoMine && multiplayer.playKeys(midis)); // the grand piano beside it (the keys I hold go to the others)
-  drums = createDrums(scene);
+  piano = createPiano(scene, (what, note, velocity) => pianoMine && multiplayer.play(what, note, velocity)); // the grand piano beside it (what I play goes to the others)
+  drums = createDrums(scene, (what, note, velocity) => drumsMine && multiplayer.play(what, note, velocity));
   connectMidi();
   createFurniture(scene);
   chess = createChessGame(scene, createChessTable(scene).showClock, {
@@ -1095,6 +1099,7 @@ function setupControls() {
 
   /** A press on a drum or cymbal strikes it, seated at the drums (true if one was hit). */
   function tryDrumsHit(e) {
+    if (mpMode && !drumsMine) return false;
     return myPlace === DRUMS_PLACE && !cameraMove.active && !!drums?.pressAt(camera, pointerNdc(e));
   }
 
@@ -1146,7 +1151,7 @@ function setupControls() {
       } else if (e.code === "Backspace") {
         requestLeave(); // (Backspace gets up: it is no note, and Escape would also end the full screen)
       } else if (myPlace === DRUMS_PLACE) {
-        if (cameraMove.active || !drums.keyDown(e.code, e.repeat)) return; // (the other keys keep working at the drums)
+        if (cameraMove.active || (mpMode && !drumsMine) || !drums.keyDown(e.code, e.repeat)) return; // (the other keys keep working at the drums)
       } else if (myPlace !== PIANO_PLACE) {
         return;
       } else if (!cameraMove.active) {
@@ -1444,6 +1449,7 @@ function connectMidi() {
     if (e.type !== "on") return;
     const atDrums = myPlace === DRUMS_PLACE || (!mpMode && myPlace !== PIANO_PLACE && e.channel === 9);
     if (atDrums) {
+      if (mpMode && !drumsMine) return;
       if (DRUMS_MIDI[e.note]) drums.hit(DRUMS_MIDI[e.note], e.velocity);
     } else if (mpMode ? pianoMine : true) {
       playing.add(source);
@@ -1456,6 +1462,7 @@ function connectMidi() {
 /** Somebody else sits there (multiplayer). */
 const isTaken = (place) => {
   if (place === PIANO_PLACE) return !!pianoSitter;
+  if (place === DRUMS_PLACE) return !!drumsSitter;
   const chair = CHESS_PLACES.indexOf(place);
   if (chair >= 0) return !!chessGuests[chair] && chessMine !== "wb"[chair];
   return takenRows.some((r) => !r.mine && r.place === place.id);
@@ -1498,8 +1505,9 @@ function toggleSeat() {
 function sitDown(place) {
   if (myPlace || camMode !== "free" || cameraMove.active || isTaken(place)) return;
   if (mpMode && mpGame.running && mpGame.myTurn) return; // I am up at the table
-  if (mpMode && place !== DRUMS_PLACE) {
+  if (mpMode) {
     if (place === PIANO_PLACE) multiplayer.sitPiano();
+    else if (place === DRUMS_PLACE) multiplayer.sitDrums();
     else if (CHESS_PLACES.includes(place)) multiplayer.chessSit();
     else multiplayer.sitPlace(place.id);
   }
@@ -1514,8 +1522,9 @@ function sitDown(place) {
 function leaveSeat() {
   if (!myPlace) return;
   piano.releaseAll();
-  if (mpMode && myPlace !== DRUMS_PLACE) {
+  if (mpMode) {
     if (myPlace === PIANO_PLACE) multiplayer.leavePiano();
+    else if (myPlace === DRUMS_PLACE) multiplayer.leaveDrums();
     else if (CHESS_PLACES.includes(myPlace)) multiplayer.chessLeave();
     else multiplayer.leavePlace();
   }
@@ -1533,11 +1542,12 @@ function renderSeatButton() {
   const cap = myPlace ? "⌫" : "F"; // F sits down, Backspace (or the button) gets up
   const capElement = document.getElementById("seat-cap");
   if (capElement.textContent !== cap) capElement.textContent = cap;
-  const taken = near === PIANO_PLACE && !!pianoSitter;
+  const sitter = near === PIANO_PLACE ? pianoSitter : near === DRUMS_PLACE ? drumsSitter : null;
+  const taken = !!sitter;
   const atPiano = (myPlace ?? near) === PIANO_PLACE;
   const atDrums = (myPlace ?? near) === DRUMS_PLACE;
   const kind = atPiano ? "piano" : atDrums ? "drums" : null;
-  const label = taken ? t("piano.taken", { name: pianoSitter }) : t(kind ? `${kind}.${myPlace ? "leave" : "play"}` : myPlace ? "seat.leave" : "seat.sit");
+  const label = taken ? t(`${kind}.taken`, { name: sitter }) : t(kind ? `${kind}.${myPlace ? "leave" : "play"}` : myPlace ? "seat.leave" : "seat.sit");
   const button = document.getElementById("btn-seat");
   if (button.disabled !== taken) button.disabled = taken; // (somebody else sits there)
   const labelElement = document.getElementById("seat-label");
@@ -2509,6 +2519,7 @@ function updateTurnClock() {
 const REFUSED_TEXTS = [
   ["not enough money", "refused.money"],
   ["somebody sits at the piano", "refused.piano"],
+  ["somebody sits at the drums", "refused.drums"],
   ["the place is taken", "refused.place"],
   ["you are up", "refused.up"],
   ["only spectators bid", "refused.bid"],
@@ -2570,7 +2581,9 @@ function onMultiplayerGame(e) {
     leaveSeat();
     for (const guest of [...placeKits.keys()]) removePlaceKit(guest);
     takenRows = [];
-    pianoSitter = pianoSitterId = null;
+    pianoSitter = pianoSitterId = drumsSitter = drumsSitterId = null;
+    pianoMine = drumsMine = false;
+    piano.releaseRemote();
     mpMode = false;
     radio.setToggleHandler(null); // the radio is his own again
     chatBox.setEnabled(false);
@@ -2587,13 +2600,29 @@ function onMultiplayerGame(e) {
   if (e.kind === "piano") {
     // who sits at the grand piano and what he plays: it sounds from the piano for everybody; if the database stood me up (my turn), I get up
     const wasMine = pianoMine;
+    if (e.sitterId !== pianoSitterId) piano.releaseRemote(); // somebody else, or nobody
     pianoMine = e.mine;
     pianoSitter = e.sitter && !e.mine ? e.sitter : null;
     pianoSitterId = e.mine ? null : e.sitterId;
-    piano.setRemoteKeys(e.mine ? [] : e.midis);
     if (!e.mine && (wasMine || e.sitter) && myPlace === PIANO_PLACE) leaveSeat();
     syncRemotePlaces();
     renderSeatButton();
+    return;
+  }
+  if (e.kind === "drums") {
+    const wasMine = drumsMine;
+    drumsMine = e.mine;
+    drumsSitter = e.sitter && !e.mine ? e.sitter : null;
+    drumsSitterId = e.mine ? null : e.sitterId;
+    if (!e.mine && (wasMine || e.sitter) && myPlace === DRUMS_PLACE) leaveSeat();
+    syncRemotePlaces();
+    renderSeatButton();
+    return;
+  }
+  if (e.kind === "played") {
+    if (e.what === PLAYED_PIANO) piano.remoteKey(e.note, e.velocity);
+    else if (e.what === PLAYED_PEDAL) piano.setRemotePedal(e.velocity > 0);
+    else if (e.what === PLAYED_DRUM) drums.remoteHit(e.note, e.velocity);
     return;
   }
   if (e.kind === "chess") {
@@ -2616,7 +2645,7 @@ function onMultiplayerGame(e) {
   }
   if (e.kind === "places") {
     takenRows = e.rows;
-    if (myPlace && myPlace !== PIANO_PLACE && isTaken(myPlace)) leaveSeat(); // somebody was faster
+    if (myPlace && myPlace !== PIANO_PLACE && myPlace !== DRUMS_PLACE && isTaken(myPlace)) leaveSeat(); // somebody was faster
     syncRemotePlaces();
     renderSeatButton();
     return;
@@ -2919,6 +2948,7 @@ function syncRemotePlaces() {
   const where = new Map(takenRows.filter((r) => !r.mine).map((r) => [r.guest, SEAT_PLACES.find((p) => p.id === r.place)]));
   chessGuests.forEach((guest, chair) => guest && chessMine !== "wb"[chair] && where.set(guest, CHESS_PLACES[chair]));
   if (pianoSitterId) where.set(pianoSitterId, PIANO_PLACE);
+  if (drumsSitterId) where.set(drumsSitterId, DRUMS_PLACE);
   for (const [guest, at] of [...placeKits]) {
     if (guest === "me" || where.get(guest) === at.place) continue;
     removeRemoteHand(guest);

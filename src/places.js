@@ -106,7 +106,7 @@ const chairPlaces = chairs();
 export const SEAT_PLACES = [...chairPlaces, ...stools(chairPlaces.length + 1)];
 export const PIANO_PLACE = pianoStool(SEAT_PLACES.length + 1);
 
-/** The drummer's stool. Its id is outside the database's places: the drums are played locally only. */
+/** The drummer's stool. Its id is outside the database's places: the database keeps the drums in their own table. */
 function drumStool(id) {
   const local = frame(DRUMS_X, DRUMS_Z, DRUMS_TURN);
   const [sx, sz] = DRUMS_STOOL;

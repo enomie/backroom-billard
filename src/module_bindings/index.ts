@@ -46,11 +46,12 @@ import EndShotReducer from "./end_shot_reducer";
 import EnterReducer from "./enter_reducer";
 import HeartbeatReducer from "./heartbeat_reducer";
 import JoinRoomReducer from "./join_room_reducer";
+import LeaveDrumsReducer from "./leave_drums_reducer";
 import LeavePianoReducer from "./leave_piano_reducer";
 import LeavePlaceReducer from "./leave_place_reducer";
 import LeaveTableReducer from "./leave_table_reducer";
 import PlaceBidReducer from "./place_bid_reducer";
-import PlayKeysReducer from "./play_keys_reducer";
+import PlayReducer from "./play_reducer";
 import PushChunkReducer from "./push_chunk_reducer";
 import RefreshRankingReducer from "./refresh_ranking_reducer";
 import SayReducer from "./say_reducer";
@@ -61,6 +62,7 @@ import SetPresenceReducer from "./set_presence_reducer";
 import SetRadioReducer from "./set_radio_reducer";
 import SetReadyReducer from "./set_ready_reducer";
 import SetStakeReducer from "./set_stake_reducer";
+import SitDrumsReducer from "./sit_drums_reducer";
 import SitPianoReducer from "./sit_piano_reducer";
 import SitPlaceReducer from "./sit_place_reducer";
 import TakeSeatReducer from "./take_seat_reducer";
@@ -75,12 +77,14 @@ import BallRow from "./ball_table";
 import BidRow from "./bid_table";
 import ChatRow from "./chat_table";
 import ChessRow from "./chess_table";
+import DrumsRow from "./drums_table";
 import GameRow from "./game_table";
 import HandRow from "./hand_table";
 import KitRow from "./kit_table";
 import LobbyRow from "./lobby_table";
 import PianoRow from "./piano_table";
 import PlaceRow from "./place_table";
+import PlayedRow from "./played_table";
 import PlayerRow from "./player_table";
 import PocketRow from "./pocket_table";
 import PresenceRow from "./presence_table";
@@ -151,6 +155,17 @@ const tablesSchema = __schema({
       { name: 'chess_id_key', constraint: 'unique', columns: ['id'] },
     ],
   }, ChessRow),
+  drums: __table({
+    name: 'drums',
+    indexes: [
+      { accessor: 'id', name: 'drums_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+    ],
+    constraints: [
+      { name: 'drums_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, DrumsRow),
   game: __table({
     name: 'game',
     indexes: [
@@ -221,6 +236,14 @@ const tablesSchema = __schema({
       { name: 'place_sitter_key', constraint: 'unique', columns: ['sitter'] },
     ],
   }, PlaceRow),
+  played: __table({
+    name: 'played',
+    indexes: [
+    ],
+    constraints: [
+    ],
+    event: true,
+  }, PlayedRow),
   player: __table({
     name: 'player',
     indexes: [
@@ -350,11 +373,12 @@ const reducersSchema = __reducers(
   __reducerSchema("enter", EnterReducer),
   __reducerSchema("heartbeat", HeartbeatReducer),
   __reducerSchema("join_room", JoinRoomReducer),
+  __reducerSchema("leave_drums", LeaveDrumsReducer),
   __reducerSchema("leave_piano", LeavePianoReducer),
   __reducerSchema("leave_place", LeavePlaceReducer),
   __reducerSchema("leave_table", LeaveTableReducer),
   __reducerSchema("place_bid", PlaceBidReducer),
-  __reducerSchema("play_keys", PlayKeysReducer),
+  __reducerSchema("play", PlayReducer),
   __reducerSchema("push_chunk", PushChunkReducer),
   __reducerSchema("refresh_ranking", RefreshRankingReducer),
   __reducerSchema("say", SayReducer),
@@ -365,6 +389,7 @@ const reducersSchema = __reducers(
   __reducerSchema("set_radio", SetRadioReducer),
   __reducerSchema("set_ready", SetReadyReducer),
   __reducerSchema("set_stake", SetStakeReducer),
+  __reducerSchema("sit_drums", SitDrumsReducer),
   __reducerSchema("sit_piano", SitPianoReducer),
   __reducerSchema("sit_place", SitPlaceReducer),
   __reducerSchema("take_seat", TakeSeatReducer),

@@ -17,7 +17,7 @@ Links neben dem Flügel (`src/drums.js`, Maße in `drums-constants.js`): Bassdru
 
 - **Hinsetzen:** freie Kamera nah daran, `F` oder der Knopf; `⌫` steht auf.
 - **Spielen:** Trommeln anklicken (Mitte lauter, Rand leiser) oder antippen; Computertastatur: `Leertaste` Bassdrum, `S` Snare, `D` Hi-Hat, `A` Hi-Hat-Pedal, `F`/`G` Toms, `J` Ride, `K` Splash, `L` Besen. Getroffene Teile wippen.
-- **Mehrspieler:** Das Schlagzeug ist **nur lokal**: Die anderen hören es nicht und der Hocker wird nicht belegt (dafür bräuchte die Datenbank eine Erweiterung).
+- **Mehrspieler:** Es sitzt nur einer am Schlagzeug, und alle hören ihn und sehen die Teile wippen. So können ein Pianist und ein Drummer zusammen spielen (Regeln in [`multiplayer.md`](multiplayer.md)).
 
 ## USB-MIDI
 
@@ -27,6 +27,6 @@ Alle angeschlossenen Geräte verbinden sich **von selbst**, auch wenn man sie sp
 - **Am Flügel** spielt das Keyboard den Flügel: Anschlagstärke und Haltepedal (CC 64) wirken; Töne außerhalb A0 bis C8 gibt es nicht.
 - **Am Schlagzeug** spielt es das Schlagzeug nach der General-MIDI-Belegung (36 Bassdrum, 38 Snare, 42 Hi-Hat, 44 Pedal, 41/43/45 tiefes Tom, 47/48/50 hohes Tom, 49/55/57 Splash, 51/59 Ride, 39 Besen).
 - **Einzelspiel, ohne an einem Instrument zu sitzen:** Kanal 10 (Pads) spielt das Schlagzeug, alles andere den Flügel.
-- **Mehrspieler:** Nur wer am Flügel sitzt, spielt ihn. Die anderen hören die gedrückten Tasten, aber weder Anschlagstärke noch Pedal.
+- **Mehrspieler:** Nur wer am Instrument sitzt, spielt es. Die anderen hören Anschlagstärke und Haltepedal mit.
 
 In Beat Studio funktioniert USB-MIDI ebenfalls, siehe dort `docs/MIDI.md`.

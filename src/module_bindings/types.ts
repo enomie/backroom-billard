@@ -68,6 +68,12 @@ export const Chess = __t.object("Chess", {
 });
 export type Chess = __Infer<typeof Chess>;
 
+export const Drums = __t.object("Drums", {
+  id: __t.u8(),
+  sitter: __t.option(__t.identity()),
+});
+export type Drums = __Infer<typeof Drums>;
+
 export const Game = __t.object("Game", {
   id: __t.u8(),
   state: __t.u8(),
@@ -123,6 +129,14 @@ export const Place = __t.object("Place", {
   sitter: __t.identity(),
 });
 export type Place = __Infer<typeof Place>;
+
+export const Played = __t.object("Played", {
+  by: __t.identity(),
+  kind: __t.u8(),
+  note: __t.u8(),
+  velocity: __t.u8(),
+});
+export type Played = __Infer<typeof Played>;
 
 export const Player = __t.object("Player", {
   identity: __t.identity(),
