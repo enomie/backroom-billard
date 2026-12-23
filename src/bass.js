@@ -171,8 +171,12 @@ export function createBass(scene, onPlay) {
       return true;
     },
     keyUp: (code) => up(code),
-    /** A MIDI key: an octave lower, as bass parts are written (the key E2 plays the open E string). */
-    midiDown: (source, note, velocity) => down(source, note - 12, velocity),
+    /** A MIDI key: two octaves lower, so that a small keyboard sits in the bass's range (the key E3 plays the open E string). Keys below that fold up by octaves. */
+    midiDown(source, note, velocity) {
+      let low = note - 24;
+      while (low < C.BASS_OPEN_NOTES[0]) low += 12;
+      down(source, low, velocity);
+    },
     midiUp: up,
     /** A press of the mouse button: the string under the pointer. Plucked (the bridge half) it sounds open; on the fingerboard half it is stopped, from the nut downwards higher. */
     pressAt(camera, ndc) {
