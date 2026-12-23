@@ -54,6 +54,11 @@ export function glossyWoodMaterial(map, color = 0xffffff) {
   });
 }
 
+/** The mahogany of the round tables, also beside the instruments. */
+export function mahoganyMaterial() {
+  return glossyWoodMaterial(woodTexture({ base: "#6a3018", dark: "30,12,4", light: "150,80,45" }));
+}
+
 /** The vertical grain of the wall paneling (dark brown with lighter and darker streaks) on a canvas. */
 export function drawWainscotGrain(ctx, w, h) {
   ctx.fillStyle = WAINSCOT_WOOD_BASE;

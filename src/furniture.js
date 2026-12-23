@@ -6,7 +6,7 @@ import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { woodTexture, glossyWoodMaterial } from "./wood.js";
+import { mahoganyMaterial } from "./wood.js";
 import { receiveWallLamps } from "./wall-lamp-light.js";
 import { WALL_LAMP_COLOR_BRASS } from "./room-constants.js";
 import {
@@ -100,7 +100,7 @@ export function createFurniture(scene) {
   const group = new THREE.Group();
   group.name = "furniture";
 
-  const woodMat = glossyWoodMaterial(woodTexture({ base: "#6a3018", dark: "30,12,4", light: "150,80,45" }));
+  const woodMat = mahoganyMaterial();
   const brassMat = metalMaterial({ color: WALL_LAMP_COLOR_BRASS, roughness: 0.25 });
   const leatherMat = new THREE.MeshPhysicalMaterial({
     color: CHAIR_COLOR_LEATHER,
