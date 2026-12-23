@@ -145,16 +145,17 @@ export function createPiano(scene, onPlay) {
   whites.frustumCulled = blacks.frustumCulled = false;
   root.add(whites, blacks);
 
-  // three legs (tapered) and the brass feet
-  const legHeight = PIANO_RIM_BOTTOM;
+  // three legs (tapered), each on a flat brass disc
+  const disc = 0.005;
+  const legHeight = PIANO_RIM_BOTTOM - disc;
   const legGeo = new THREE.CylinderGeometry(PIANO_LEG_RADIUS_TOP, PIANO_LEG_RADIUS_FOOT, legHeight, 16);
-  const footGeo = new THREE.CylinderGeometry(PIANO_LEG_RADIUS_FOOT * 1.3, PIANO_LEG_RADIUS_FOOT * 1.1, 0.03, 16);
+  const footGeo = new THREE.CylinderGeometry(PIANO_LEG_RADIUS_FOOT * 1.3, PIANO_LEG_RADIUS_FOOT * 1.3, disc, 24);
   const legs = [[-PIANO_WIDTH / 2 + 0.12, front - 0.12], [PIANO_WIDTH / 2 - 0.12, front - 0.12], [-0.05, -front + 0.3]];
   for (const [x, z] of legs) {
     const leg = new THREE.Mesh(legGeo, lacquer);
-    leg.position.set(x, legHeight / 2 + 0.015, z);
+    leg.position.set(x, disc + legHeight / 2, z);
     const foot = new THREE.Mesh(footGeo, brass);
-    foot.position.set(x, 0.015, z);
+    foot.position.set(x, disc / 2, z);
     root.add(leg, foot);
   }
   // the pedal lyre under the keys: a box with three brass pedals
