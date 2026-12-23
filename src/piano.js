@@ -158,13 +158,15 @@ export function createPiano(scene, onPlay) {
     foot.position.set(x, disc / 2, z);
     root.add(leg, foot);
   }
-  // the pedal lyre under the keys: a box with three brass pedals
-  block(0.16, 0.2, 0.05, 0, PIANO_RIM_BOTTOM - 0.12, front + 0.18);
-  for (const x of [-0.05, 0, 0.05]) {
-    const pedal = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.008, 0.07), brass);
-    pedal.position.set(x, 0.07, front + 0.24);
-    root.add(pedal);
-  }
+  // the pedal lyre under the keys: a head block, two posts down to the pedal box, three brass pedals reaching out of it
+  const lyreZ = front + 0.18;
+  const headBottom = PIANO_RIM_BOTTOM - 0.12;
+  const boxBottom = 0.04;
+  const boxTop = 0.11;
+  block(0.18, PIANO_RIM_BOTTOM - headBottom, 0.06, 0, (PIANO_RIM_BOTTOM + headBottom) / 2, lyreZ);
+  for (const x of [-0.065, 0.065]) block(0.028, headBottom - boxTop, 0.028, x, (headBottom + boxTop) / 2, lyreZ);
+  block(0.22, boxTop - boxBottom, 0.08, 0, (boxTop + boxBottom) / 2, lyreZ);
+  for (const x of [-0.05, 0, 0.05]) block(0.028, 0.01, 0.07, x, 0.065, lyreZ + 0.07, brass); // their back ends sit in the box
 
   // the stool: padded seat on four legs, turned to the keyboard
   const stool = new THREE.Group();
