@@ -135,7 +135,7 @@ export function createBass(scene, onPlay) {
   const remote = new Map(); // note → id, what somebody else plays
 
   function down(source, note, velocity = 0.8) {
-    if (note < C.BASS_LOW_NOTE || note > C.BASS_TOP_NOTE) return;
+    if (note < C.BASS_OPEN_NOTES[0] || note > C.BASS_TOP_NOTE) return;
     up(source);
     held.set(source, { note, id: sound.noteOn(note, velocity) });
     swing(note);
@@ -171,11 +171,12 @@ export function createBass(scene, onPlay) {
       return true;
     },
     keyUp: (code) => up(code),
-    /** A MIDI key: three octaves lower (the key E3 plays E0). Keys below that fold up by octaves. */
+    /** A MIDI key (the note is already shifted): "played", or "low" / "high" if the bass does not reach it. */
     midiDown(source, note, velocity) {
-      let low = note - 36;
-      while (low < C.BASS_LOW_NOTE) low += 12;
-      down(source, low, velocity);
+      if (note < C.BASS_OPEN_NOTES[0]) return "low";
+      if (note > C.BASS_TOP_NOTE) return "high";
+      down(source, note, velocity);
+      return "played";
     },
     midiUp: up,
     /** A press of the mouse button: the string under the pointer. Plucked (the bridge half) it sounds open; on the fingerboard half it is stopped, from the nut downwards higher. */

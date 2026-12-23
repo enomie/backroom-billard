@@ -341,6 +341,44 @@ html {
   transform: translateY(-50%);
 }
 
+.midi-octave {
+  position: absolute;
+  top: 10rem; /* below the bars and the money */
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.375rem;
+  border: 1px solid #fcd34d;
+  border-radius: 0.75rem;
+  background: var(--neutral-950);
+  color: var(--amber-300);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.midi-octave[hidden] {
+  display: none;
+}
+
+.midi-octave__button {
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid #fcd34d;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.midi-octave__label {
+  min-width: 12rem;
+  text-align: center;
+}
+
 .edge-dock--piano {
   top: 22%;
 }

@@ -45,6 +45,7 @@ import { DRUMS_MIDI } from "./drums-constants.js";
 import { createBass } from "./bass.js";
 import { PLAYED_PIANO, PLAYED_PEDAL, PLAYED_DRUM, PLAYED_BASS } from "./multiplayer-constants.js";
 import { onMidi, startMidi } from "./beat-studio/midiin.js";
+import { createMidiOctave } from "./midi-octave.js";
 import { createPlayerState } from "./player-state.js";
 import { SWAY_PITCH_OFFSET } from "./player-constants.js";
 import { createWallet } from "./wallet.js";
@@ -250,6 +251,7 @@ let pianoSitterId = null; // and who he is
 let drumsMine = false; // the same for the drums
 let drumsSitter = null;
 let drumsSitterId = null;
+let midiOctave = null; // the − / + buttons for MIDI keyboards (midi-octave.js)
 let bass = null; // double bass, plucked with the mouse, the keys and MIDI (bass.js)
 let bassMine = false;
 let bassSitter = null;
@@ -1100,6 +1102,7 @@ function setupControls() {
   /** A press on a piano key plays the note (true if a key was hit). */
   function tryPianoPress(e) {
     if (mpMode && !pianoMine) return false; // multiplayer: only the one who sits there plays
+    if (myPlace && myPlace !== PIANO_PLACE) return false; // seated somewhere else: only that instrument
     return !!piano && piano.pressAt(camera, pointerNdc(e));
   }
 
@@ -1443,12 +1446,18 @@ function look(yaw, pitch) {
   freePitch = Math.max(-Math.PI / 2 + 0.01, Math.min(Math.PI / 2 - 0.01, freePitch + pitch));
 }
 
-/**
- * USB MIDI keyboards and pads. At the piano they play the piano, at the drums the drums; in the single-player game also
- * from anywhere else in the room (channel 10 = drums, all others = piano). In multiplayer only who sits there plays.
- */
+/** The instrument I sit at and may play ("piano", "drums", "bass"), or null. In multiplayer the seat must be mine. */
+function myInstrument() {
+  if (myPlace === PIANO_PLACE) return !mpMode || pianoMine ? "piano" : null;
+  if (myPlace === DRUMS_PLACE) return !mpMode || drumsMine ? "drums" : null;
+  if (myPlace === BASS_PLACE) return !mpMode || bassMine ? "bass" : null;
+  return null;
+}
+
+/** USB MIDI keyboards and pads play the instrument I sit at and nothing else; its octave is set with the − / + buttons. */
 function connectMidi() {
-  const playing = new Set(); // notes that sound on the piano
+  midiOctave = createMidiOctave();
+  const playing = new Set(); // sources of the notes that sound
   onMidi((e) => {
     const source = `midi:${e.device}:${e.channel}:${e.note}`;
     if (e.type === "off") {
@@ -1458,7 +1467,7 @@ function connectMidi() {
       return;
     }
     if (e.type === "sustain") {
-      piano.setPedal(e.value && (!mpMode || pianoMine));
+      piano.setPedal(e.value && myInstrument() === "piano");
       return;
     }
     if (e.type === "alloff") {
@@ -1469,21 +1478,20 @@ function connectMidi() {
       }
       return;
     }
-    if (e.type !== "on") return;
-    const atDrums = myPlace === DRUMS_PLACE || (!mpMode && myPlace !== PIANO_PLACE && myPlace !== BASS_PLACE && e.channel === 9);
-    if (atDrums) {
-      if (mpMode && !drumsMine) return;
-      if (DRUMS_MIDI[e.note]) drums.hit(DRUMS_MIDI[e.note], e.velocity);
-    } else if (myPlace === BASS_PLACE) {
-      if (mpMode && !bassMine) return;
-      playing.add(source);
-      bass.midiDown(source, e.note, e.velocity);
-    } else if (mpMode ? pianoMine : true) {
-      playing.add(source);
-      piano.midiDown(source, e.note, e.velocity);
+    const kind = myInstrument();
+    if (e.type !== "on" || !kind) return;
+    midiOctave.setInstrument(kind);
+    const note = midiOctave.shift(e.note);
+    if (kind === "drums") {
+      if (DRUMS_MIDI[note]) drums.hit(DRUMS_MIDI[note], e.velocity);
+      midiOctave.show(note, DRUMS_MIDI[note] ? "played" : "none");
+      return;
     }
+    playing.add(source);
+    const result = (kind === "bass" ? bass : piano).midiDown(source, note, e.velocity);
+    midiOctave.show(note, result);
   });
-  startMidi();
+  startMidi((devices) => midiOctave.setConnected(devices.length > 0));
 }
 
 /** Somebody else sits there (multiplayer). */
@@ -1566,6 +1574,7 @@ function leaveSeat() {
 
 /** The seat button: shown close to a chair, stool or the piano (free camera) and while seated. */
 function renderSeatButton() {
+  midiOctave?.setInstrument(myInstrument()); // the − / + buttons go with the seat
   const near = myPlace ? null : nearestPlace();
   const dock = document.getElementById("seat-dock");
   const show = !!myPlace || (!!near && !nearCoinBox());

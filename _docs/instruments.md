@@ -26,17 +26,19 @@ Rechts neben dem Flügel (`src/bass.js`, Maße in `bass-constants.js`): Kontraba
 
 - **Hinsetzen:** wie am Schlagzeug (`F`, `⌫`). Der Hocker steht hinter dem Bass, der Kopf ist oben rechts neben dem Hals (aus Spielersicht) und schaut am Griffbrett entlang nach unten.
 - **Spielen:** je Saite eine Tastenreihe, jede Taste ein Halbton höher: `Z X C …` E-Saite, `A S D …` A-Saite, `Q W E …` D-Saite, `1 2 3 …` G-Saite. Oder die Saiten anklicken: in der unteren Hälfte (Zupfen) klingt die leere Saite, in der oberen wird es vom Sattel abwärts höher (bis zur Oktave). Halten = klingt, Loslassen = gedämpft. Die Saite schwingt.
-- **USB-MIDI:** wer am Bass sitzt, spielt ihn, drei Oktaven tiefer als die Taste (Taste E3 = E0, eine Oktave unter der leeren E-Saite; Tasten darunter werden um Oktaven hochgeklappt; Bereich E0 bis G4).
+- **USB-MIDI:** wer am Bass sitzt, spielt ihn (Bereich E1 bis G4, außerhalb stumm). Start-Oktave −2, verstellbar mit − und +.
 - **Mehrspieler:** wie am Flügel (Tabelle `bass`, `sit_bass`, `leave_bass`).
 
 ## USB-MIDI
+
+- **Nur am Sitzplatz:** MIDI spielt genau das Instrument, an dem man sitzt, sonst nichts.
+- **Oktave:** oben erscheinen − und + mit dem zuletzt gespielten Ton; die Einstellung wird je Instrument gespeichert (`midi-octave.js`; Start: Bass −2, Flügel und Schlagzeug 0).
 
 Alle angeschlossenen Geräte verbinden sich **von selbst**, auch wenn man sie später einsteckt. Es gibt nichts auszuwählen.
 
 - **Browser:** Chrome, Edge oder Firefox (Safari kann kein Web MIDI). Nur über `https://` oder `localhost`. Beim ersten Mal fragt der Browser um Erlaubnis; „Zulassen“, er merkt es sich. Wurde abgelehnt: Schloss-Symbol neben der Adresse, MIDI wieder erlauben.
 - **Am Flügel** spielt das Keyboard den Flügel: Anschlagstärke und Haltepedal (CC 64) wirken; Töne außerhalb A0 bis C8 gibt es nicht.
 - **Am Schlagzeug** spielt es das Schlagzeug nach der General-MIDI-Belegung (36 Bassdrum, 38 Snare, 42 Hi-Hat, 44 Pedal, 41/43/45 tiefes Tom, 47/48/50 hohes Tom, 49/55/57 Splash, 51/59 Ride, 39 Besen).
-- **Einzelspiel, ohne an einem Instrument zu sitzen:** Kanal 10 (Pads) spielt das Schlagzeug, alles andere den Flügel. Wer am Kontrabass sitzt, spielt mit jedem Kanal den Bass.
 - **Mehrspieler:** Nur wer am Instrument sitzt, spielt es. Die anderen hören Anschlagstärke und Haltepedal mit.
 
 In Beat Studio funktioniert USB-MIDI ebenfalls, siehe dort `docs/MIDI.md`.

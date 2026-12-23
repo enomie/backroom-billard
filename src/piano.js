@@ -268,12 +268,13 @@ export function createPiano(scene, onPlay) {
     keyUp(code) {
       return lift(code);
     },
-    /** A key of a MIDI keyboard (notes outside A0 to C8 are not on this piano). */
+    /** A key of a MIDI keyboard: "played", or "low" / "high" for notes outside A0 to C8. */
     midiDown(source, midi, velocity) {
       const key = keyOf(midi);
-      if (!key) return;
+      if (!key) return midi < keys[0].midi ? "low" : "high";
       lift(source);
       press(source, key, velocity);
+      return "played";
     },
     midiUp(source) {
       lift(source);
