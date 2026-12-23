@@ -274,7 +274,8 @@ export function createDoor(scene) {
     const barZ = T / 2 + C.DOOR_BAR_STANDOFF;
     const topEnd = new THREE.Vector3(x(leafWidth - C.DOOR_STILE - 0.05), glassTop - C.DOOR_GLASS_HEIGHT - 0.05, barZ); // on the mid rail: nothing reaches into the glass
     const lowEnd = new THREE.Vector3(topEnd.x - dir * C.DOOR_BAR_RUN, topEnd.y - C.DOOR_BAR_RISE, barZ);
-    const metal = [rod(lowEnd, topEnd, C.DOOR_BAR_RADIUS)];
+    const over = topEnd.clone().sub(lowEnd).setLength(C.DOOR_BAR_OVERHANG);
+    const metal = [rod(lowEnd.clone().sub(over), topEnd.clone().add(over), C.DOOR_BAR_RADIUS)];
     for (const end of [lowEnd, topEnd]) metal.push(rod(end, end.clone().setZ(T / 2), C.DOOR_BAR_RADIUS * 0.8));
     add(mergeGeometries(metal.map((g) => g.toNonIndexed())), gold, leaves);
 

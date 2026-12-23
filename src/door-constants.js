@@ -35,6 +35,7 @@ export const DOOR_BAR_RUN = 0.27;
 export const DOOR_BAR_RISE = 0.36;
 export const DOOR_BAR_RADIUS = 0.014;
 export const DOOR_BAR_STANDOFF = 0.04;
+export const DOOR_BAR_OVERHANG = 0.02; // the rod reaches this far past its two mounts
 
 /** Strap hinges at the outer edge of each leaf: count, plate length (m). */
 export const DOOR_HINGES = 3;
