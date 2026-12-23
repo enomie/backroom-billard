@@ -1,10 +1,10 @@
 /**
- * The chess table in front of the radio (meters): square bistro table, two wooden chairs and the chess-clock box.
+ * The chess table between the radio and the door (meters): square bistro table, two wooden chairs and the chess-clock box.
  * Origin of the billiard table, x = room width, z = room length. See _docs/chess-table.md.
  */
 
 export const CHESS_TABLE_X = 4.6;
-export const CHESS_TABLE_Z = 0;
+export const CHESS_TABLE_Z = 3;
 
 export const CHESS_TABLE_SIZE = 0.9;
 export const CHESS_TABLE_HEIGHT = 0.75;

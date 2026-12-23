@@ -4,7 +4,7 @@
 
 ## Entschieden
 
-- **Platz:** vor dem Sideboard auf der Radio-Seite, Tischmitte etwa `x = 4.6`, `z = 0` (Ursprung = Mitte des Billardtischs). Gut 3 m zum Billardtisch, etwa 5 m zu den nächsten runden Tischen.
+- **Platz:** auf der Radio-Seite, vom Sideboard 3 m Richtung Eingangstür: Tischmitte `x = 4.6`, `z = 3` (Ursprung = Mitte des Billardtischs). Etwa 2,6 m zum nächsten runden Tisch.
 - **Stühle:** zwei Holzstühle wie auf der Vorlage (Foto eines Bistrotischs): breites Lehnenbrett, senkrechte Stäbe darunter, dunkelbrauner Ledersitz.
 
 ## Aufbau
@@ -26,7 +26,7 @@
 2. **Hinsetzen:** beide Stühle als Plätze wie die Clubsessel ([`seating.md`](seating.md)), mit den eigenen Sachen vor dem Gast.
 3. **Anmelden an der Box** (`F`): erst mit dem Schachspiel, weil die Datenbank dafür Plätze je Spiel braucht (Schritt 3 in [`games.md`](games.md)).
 
-Prüfen nach Schritt 1 und 2: `npm run build`, im Browser Abstand zum Radio und zum Billardtisch, Sitzblick auf beiden Stühlen, Bildrate.
+Prüfen nach Schritt 1 und 2: `npm run build`, im Browser Abstand zum runden Tisch und zum Billardtisch, Sitzblick auf beiden Stühlen, Bildrate.
 
 ## Offene Fragen
 
