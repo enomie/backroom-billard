@@ -240,12 +240,12 @@ export function createDartMachine(scene) {
   }
   add(panel(W - 0.1, 0.5, drawFront, { pixels: 1000 }), 0, 0.36, D + 0.002);
 
-  // the darts wait in brass holders on the sides, point down, three of each player
+  // the darts wait in mahogany holders on the sides, point down, three of each player
   for (let player = 0; player < 4; player++) {
     const side = player % 2 ? 1 : -1;
     const y = C.DART_HOLDER_HEIGHTS[player < 2 ? 0 : 1];
     const x = side * (W / 2 + 0.014);
-    box(0.028, 0.018, C.DART_HOLDER_SPACING * 3, brass, x, y - 0.009, C.DART_HOLDER_Z);
+    box(0.028, 0.018, C.DART_HOLDER_SPACING * 3, wood, x, y - 0.009, C.DART_HOLDER_Z);
     for (let i = -1; i <= 1; i++) {
       const dart = add(createDart(player), x, y - C.DART_TIP, C.DART_HOLDER_Z + i * C.DART_HOLDER_SPACING);
       dart.rotation.y = Math.PI / 4 + i * 0.3;
