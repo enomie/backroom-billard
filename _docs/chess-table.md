@@ -24,7 +24,7 @@
 
 1. **Möbel (umgesetzt).**
 2. **Einzelspiel (umgesetzt):** Vorlage war `prototype/3d_schachspiel.html`.
-3. **Mehrspieler (umgesetzt):** nah am Tisch `F`: der freie Stuhl (zuerst Weiß). Sitzen zwei, läuft die Partie und Weiß’ Uhr. Züge, Regeln und Uhren liegen in der Datenbank (Tabelle `chess`), Zuschauer sehen Brett und Box. Aufstehen mit Rückfrage; 10 s ohne Verbindung heißt verloren.
+3. **Mehrspieler (umgesetzt):** nah am Tisch `F`: der freie Stuhl (zuerst Weiß). Wer allein sitzt, übt wie im Einzelspiel (beide Farben, nur er sieht die Züge), bis ein Gegner kommt. Sitzen zwei, läuft die Partie und Weiß’ Uhr. Züge, Regeln und Uhren liegen in der Datenbank (Tabelle `chess`), Zuschauer sehen Brett und Box. Aufstehen mit Rückfrage; 10 s ohne Verbindung heißt verloren.
 4. **Einsatz und Tischwette (offen):** wie beim Billard.
 
 Prüfen nach jedem Schritt: `npm run build` und im Browser. Am Einzelspiel noch nicht geprüft: Handy, Bauernumwandlung, Rochade, Zeitablauf, Bildrate. Die schwarzen Figuren sind im Kerzenlicht schwer zu erkennen (bleibt vorerst so).

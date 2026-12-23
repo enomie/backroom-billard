@@ -71,6 +71,7 @@ export function createChessGame(scene, showClock, online) {
   let shown = "";
   let remote = null; // multiplayer: the state of the table in the database
   let sent = false; // my move is on its way
+  let resultSeen = false; // alone again after a game: its result was put away
   let leave = null; // what "Leave" does in the question about getting up
 
   const panel = document.getElementById("chess-panel");
@@ -81,13 +82,20 @@ export function createChessGame(scene, showClock, online) {
   const newButton = document.getElementById("chess-new");
   const ask = document.getElementById("chess-leave-ask");
 
-  const over = () => (remote ? remote.state !== 1 : flagged !== null || chess.isGameOver());
+  /**
+   * Alone on a chair (also in multiplayer, as at the billard table): he moves both colours and the board is only his.
+   * After a game whose opponent left, its result stands until he asks for a new game.
+   */
+  const solo = () => !remote || (!!remote.mine && !(remote.guests[0] && remote.guests[1]) && (!remote.reason || resultSeen));
+  /** The game is the database's (two guests, or I only watch). */
+  const linked = () => !solo();
+  const over = () => (linked() ? remote.state !== 1 : flagged !== null || chess.isGameOver());
   const started = () => chess.history().length > 0;
 
   function statusText() {
     const name = (color) => t(color === "w" ? "chess.white" : "chess.black");
     const other = (color) => (color === "w" ? "b" : "w");
-    if (remote) {
+    if (linked()) {
       if (remote.state === 0 && !remote.reason) return t("chess.waiting");
       if (remote.reason === "left" || remote.reason === "time") {
         return t(remote.reason === "left" ? "chess.gone" : "chess.time", { name: name(remote.winner === 1 ? "w" : "b") });
@@ -108,7 +116,7 @@ export function createChessGame(scene, showClock, online) {
 
   function renderPanel() {
     status.textContent = statusText();
-    newButton.hidden = !!remote && !(remote.state === 2 && remote.mine && remote.guests[0] && remote.guests[1]);
+    newButton.hidden = linked() && !(remote.state === 2 && remote.mine);
     for (const color of ["w", "b"]) {
       names[color].textContent = (color === "w" ? "○ " : "● ") + (remote?.names[color === "w" ? 0 : 1] || t(color === "w" ? "chess.white" : "chess.black"));
       clockElements[color].textContent = timeText(remaining[color]);
@@ -172,7 +180,7 @@ export function createChessGame(scene, showClock, online) {
 
   /** A move I chose: at once in single player, through the database in multiplayer. */
   function choose(from, to, promoteTo = "") {
-    if (!remote) {
+    if (solo()) {
       play(from, to, promoteTo || undefined);
       return;
     }
@@ -184,13 +192,20 @@ export function createChessGame(scene, showClock, online) {
   /** Multiplayer: the table as the database has it now. */
   function setRemote(state) {
     const before = remote;
+    const wasSolo = before !== null && solo();
+    if (state.guests[0] && state.guests[1]) resultSeen = false;
     remote = state;
     sent = false;
+    if (solo()) {
+      if (!wasSolo) newGame(); // (the board is mine now)
+      else renderPanel(); // (the names)
+      return;
+    }
     const known = chess.history().length;
     const uci = (m) => m.from + m.to + (m.promotion ?? "");
     const same = chess.history({ verbose: true }).every((m, i) => uci(m) === state.moves[i]);
     const step = (move) => [move.slice(0, 2), move.slice(2, 4), move[4]];
-    if (before && same && state.moves.length === known + 1) play(...step(state.moves[known])); // one new move: it travels
+    if (before && !wasSolo && same && state.moves.length === known + 1) play(...step(state.moves[known])); // one new move: it travels
     else if (!same || state.moves.length !== known) {
       chess.reset();
       for (const move of state.moves) {
@@ -209,6 +224,15 @@ export function createChessGame(scene, showClock, online) {
       remaining.b = state.ms.b / 1000;
     }
     renderPanel();
+  }
+
+  /** The button: alone at once, two at the table both have to ask. */
+  function askNewGame() {
+    if (linked() && remote.guests[0] && remote.guests[1]) online.again();
+    else {
+      resultSeen = true;
+      newGame();
+    }
   }
 
   function newGame() {
@@ -240,7 +264,7 @@ export function createChessGame(scene, showClock, online) {
     return { piece, board };
   }
 
-  newButton.addEventListener("click", () => (remote ? online.again() : newGame()));
+  newButton.addEventListener("click", askNewGame);
   document.getElementById("chess-leave-yes").addEventListener("click", () => {
     ask.hidden = true;
     leave?.();
@@ -273,7 +297,7 @@ export function createChessGame(scene, showClock, online) {
       const square = piece ?? board;
       if (!square) return false;
       if (over() || choice || moving.length || sent) return true;
-      if (remote && remote.mine !== chess.turn()) return true; // the other one is up
+      if (linked() && remote.mine !== chess.turn()) return true; // the other one is up
       // a legal target counts first, also when it is hidden behind a piece
       const moves = selected ? chess.moves({ square: selected, verbose: true }) : [];
       const target = moves.find((m) => m.to === piece) ?? moves.find((m) => m.to === board);
@@ -307,7 +331,7 @@ export function createChessGame(scene, showClock, online) {
       const elapsed = lastTick === null ? 0 : (now - lastTick) / 1000;
       lastTick = seated ? now : null;
       const turn = chess.turn();
-      if (remote) {
+      if (linked()) {
         if (remote.state !== 1) return; // (the box shows the clocks to the whole room)
         remaining.w = remote.ms.w / 1000;
         remaining.b = remote.ms.b / 1000;
