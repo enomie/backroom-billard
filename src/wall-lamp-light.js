@@ -6,6 +6,7 @@
  * those materials (walls, paneling, carpet, the lamps themselves, the radio, the chairs at the wall)
  * run this loop, and it skips a lamp with two cheap tests. The result is the same as with spot
  * lights: same cone, same softness, same falloff, same lighting model (RE_Direct).
+ * The ceiling fan's light (ceiling-fan-constants.js) comes the same way.
  */
 import * as THREE from "three";
 import { wallLampLightPositions } from "./wall-lamp-places.js";
@@ -17,6 +18,17 @@ import {
   WALL_LAMP_LIGHT_DECAY,
   WALL_LAMP_LIGHT_DISTANCE,
 } from "./room-constants.js";
+import {
+  FAN_X,
+  FAN_Z,
+  FAN_LIGHT_HEIGHT,
+  FAN_LIGHT_COLOR,
+  FAN_LIGHT_INTENSITY,
+  FAN_LIGHT_ANGLE,
+  FAN_LIGHT_PENUMBRA,
+  FAN_LIGHT_DECAY,
+  FAN_LIGHT_DISTANCE,
+} from "./ceiling-fan-constants.js";
 
 const float = (v) => v.toFixed(6);
 let snippet = null;
@@ -25,6 +37,8 @@ let snippet = null;
 function lampLightGlsl() {
   const positions = wallLampLightPositions();
   const color = new THREE.Color(WALL_LAMP_LIGHT_COLOR).multiplyScalar(WALL_LAMP_LIGHT_INTENSITY);
+  const fan = [FAN_X, FAN_LIGHT_HEIGHT, FAN_Z];
+  const fanColor = new THREE.Color(FAN_LIGHT_COLOR).multiplyScalar(FAN_LIGHT_INTENSITY);
   return `
 #if defined( RE_Direct )
 {
@@ -46,6 +60,18 @@ function lampLightGlsl() {
 		wallLampLight.color = vec3( ${color.r.toFixed(6)}, ${color.g.toFixed(6)}, ${color.b.toFixed(6)} ) * spotAttenuation * getDistanceAttenuation( lampDistance, ${float(WALL_LAMP_LIGHT_DISTANCE)}, ${float(WALL_LAMP_LIGHT_DECAY)} );
 		wallLampLight.visible = true;
 		RE_Direct( wallLampLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+	}
+	// the ceiling fan's bowl: one more lamp of the same kind, with its own cone and strength
+	vec3 toFan = vec3( ${fan.map(float).join(", ")} ) - wallLampWorld;
+	float fanDistance = length( toFan );
+	vec3 toFanDirection = toFan / fanDistance;
+	float fanSpot = smoothstep( ${float(Math.cos(FAN_LIGHT_ANGLE))}, ${float(Math.cos(FAN_LIGHT_ANGLE * (1 - FAN_LIGHT_PENUMBRA)))}, toFanDirection.y );
+	if ( fanSpot > 0.0 && fanDistance < ${float(FAN_LIGHT_DISTANCE)} ) {
+		IncidentLight fanLight;
+		fanLight.direction = mat3( viewMatrix ) * toFanDirection;
+		fanLight.color = vec3( ${fanColor.r.toFixed(6)}, ${fanColor.g.toFixed(6)}, ${fanColor.b.toFixed(6)} ) * fanSpot * getDistanceAttenuation( fanDistance, ${float(FAN_LIGHT_DISTANCE)}, ${float(FAN_LIGHT_DECAY)} );
+		fanLight.visible = true;
+		RE_Direct( fanLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
 	}
 }
 #endif

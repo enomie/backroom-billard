@@ -93,6 +93,10 @@ Code: `src/door.js`, Werte in `door-constants.js`. Aus Rücksicht auf die Bildra
 
 Links und rechts der Tür je ein Bugholz-Ständer im Thonet-Stil (`coat-stand.js`, Maße und Farben in `coat-stand-constants.js`). Vom Raum aus gesehen links: ein Mantel aus senfgelbem Cord (schlichter Faltenwurf) und zwei Schirme (schwarz, weinrot); rechts: einer aus braunem Leder, einer aus petrolblauem Tweed und ein grüner Schirm.
 
+## Deckenventilator (umgesetzt)
+
+Mittig zwischen Tür und Billardtisch: goldener Ventilator mit fünf Flügeln und leuchtender Kristallschale (`ceiling-fan.js`, Maße und Licht in `ceiling-fan-constants.js`). Die Flügel drehen sich allein nach der Uhr. Sein Licht auf dem Boden rechnet wie das der Wandlampen (`wall-lamp-light.js`), ohne Schatten, damit nichts flackert.
+
 ## Neonschild (umgesetzt)
 
 An der kurzen Wand **gegenüber der Tür** (`src/neon-sign.js`, Werte in `src/neon-sign-constants.js`): **BACKROOM** in leuchtendem Blau über **BILLARD** in leuchtendem Gelb, in der Schrift des Titels (Limelight), 1,5 m breit, Mitte auf 2,7 m Höhe. Die Buchstaben sind als **Leuchtröhren** gezeichnet (Umriss mit hellem Kern und Schein) auf einer Fläche, die zum Bild **addiert** wird: kein echtes Licht, also kein Aufwand pro Pixel, und kein Nebel schluckt es. Die Wand bekommt dadurch keinen Lichtschein.

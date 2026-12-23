@@ -25,6 +25,7 @@ import { CHESS_TABLE_X, CHESS_TABLE_Z } from "./chess-table-constants.js";
 import { createCandles } from "./candle.js";
 import { createAshtrays } from "./ashtray.js";
 import { createCoatStands } from "./coat-stand.js";
+import { createCeilingFan } from "./ceiling-fan.js";
 import { createGlasses } from "./glasses.js";
 import { createBottles } from "./bottles.js";
 import { createCigarettes } from "./cigarettes.js";
@@ -263,6 +264,7 @@ let bass = null; // double bass, plucked with the mouse, the keys and MIDI (bass
 let bassMine = false;
 let bassSitter = null;
 let bassSitterId = null;
+let ceilingFan = null; // the turning fan by the entrance (ceiling-fan.js)
 let placeKitFactory = null; // the things at a chair or stool (place-kits.js)
 let chess = null; // the game on the chess table (chess-game.js)
 let chessGuests = [null, null]; // multiplayer: who sits on the chess chairs [white, black]
@@ -476,6 +478,7 @@ function setupLightingAndRoom() {
   seats = createSeats({ glasses, packs, lighters, ashtrays, cigarettes });
   placeKitFactory = createPlaceKits({ glasses, packs, lighters, ashtrays, cigarettes });
   radio = createRadio(scene);
+  ceilingFan = createCeilingFan(scene);
   lightSwitch = createLightSwitch(scene);
   createCoatStands(scene); // beside the door (only looks)
   createCoinBox(scene); // only looks (see coin-box.js)
@@ -2423,6 +2426,7 @@ function gameLoop(currentTime) {
   if (smoking) smoking.update(frameSeconds, camera); // before the cigarettes: the smoke follows the ember
   if (cigarettes) cigarettes.update(dt, camera);
   if (radio) radio.update(frameSeconds, camera);
+  ceilingFan.update(currentTime);
   lightSwitch?.update(frameSeconds);
 
   // The cue is placed after the camera so a carried cue never lags behind it

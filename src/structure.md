@@ -95,6 +95,8 @@ src/
 ├── account-key.js
 ├── ashtray-constants.js
 ├── ashtray.js
+├── ceiling-fan-constants.js
+├── ceiling-fan.js
 ├── coat-stand-constants.js
 ├── coat-stand.js
 ├── atmosphere.js
