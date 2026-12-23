@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Schachspiel</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js & OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            user-select: none;
+            background: #121316;
+            margin: 0;
+            padding: 0;
+        }
+        #webgl-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            outline: none;
+            display: block;
+        }
+        .glass-panel {
+            background: rgba(18, 22, 32, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+        .btn-modern {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-modern:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+        .btn-modern:active {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="w-full h-full text-slate-100">
+
+    <!-- 3D Canvas -->
+    <div id="canvas-container" class="w-full h-full relative">
+        <canvas id="webgl-canvas"></canvas>
+    </div>
+
+    <!-- Oberes HUD: Status & Zug-Anzeige -->
+    <div class="fixed top-5 left-1/2 -translate-x-1/2 flex items-center gap-3 z-10">
+        <div class="glass-panel px-6 py-2.5 rounded-full flex items-center space-x-4 border border-white/10">
+            <div class="flex items-center space-x-2">
+                <span id="turn-indicator-dot" class="w-3.5 h-3.5 rounded-full bg-amber-100 shadow-[0_0_10px_rgba(254,243,199,0.8)] transition-all duration-300"></span>
+                <span class="text-xs uppercase tracking-wider text-slate-400 font-medium">Zug</span>
+            </div>
+            <div class="h-4 w-px bg-white/10"></div>
+            <span id="turn-text" class="text-sm font-semibold tracking-wide text-white">Weiß am Zug</span>
+        </div>
+    </div>
+
+    <!-- Unteres Info- & Aktionsmenü -->
+    <div class="fixed bottom-6 left-1/2 -translate-x-1/2 flex flex-wrap items-center justify-center gap-3 z-10 max-w-xl w-[90%]">
+        <div class="glass-panel px-4 py-2 rounded-2xl flex items-center gap-2 border border-white/10">
+            <button id="btn-reset" class="btn-modern px-4 py-2 rounded-xl text-xs font-semibold bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 border border-rose-500/30 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                Neues Spiel
+            </button>
+            <button id="btn-camera" class="btn-modern px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-200 hover:bg-white/10 border border-white/10 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                Kamera zentrieren
+            </button>
+            <button id="btn-flip-view" class="btn-modern px-4 py-2 rounded-xl text-xs font-semibold bg-white/5 text-slate-200 hover:bg-white/10 border border-white/10 flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                Sicht drehen
+            </button>
+        </div>
+    </div>
+
+    <!-- Geschlagene Figuren Leisten -->
+    <div class="fixed top-6 left-6 hidden md:flex flex-col gap-2 z-10 pointer-events-none">
+        <div class="glass-panel px-3 py-2 rounded-xl border border-white/10 flex flex-col items-start min-w-[130px]">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Geschlagen (Schwarz)</span>
+            <div id="captured-black-list" class="flex flex-wrap gap-1 mt-1 text-sm text-slate-300"></div>
+        </div>
+        <div class="glass-panel px-3 py-2 rounded-xl border border-white/10 flex flex-col items-start min-w-[130px]">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 font-medium">Geschlagen (Weiß)</span>
+            <div id="captured-white-list" class="flex flex-wrap gap-1 mt-1 text-sm text-amber-100"></div>
+        </div>
+    </div>
+
+    <!-- Benachrichtigung/Toast -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 glass-panel px-5 py-2.5 rounded-xl text-sm font-medium border border-amber-500/30 text-amber-200 opacity-0 transition-opacity duration-300 pointer-events-none z-20 shadow-lg shadow-black/40">
+        Nachricht
+    </div>
+
+    <script>
+        /* =========================================================================
+           3D SCHACHSPIEL MIT THREE.JS
+           ========================================================================= */
+
+        const TILE_SIZE = 2.0;
+        const BOARD_OFFSET = 3.5 * TILE_SIZE;
+
+        // Farb-Definitionen für Materialien
+        const PALETTE = {
+            lightSquare: 0xdecbb4,
+            darkSquare: 0x4f423a,
+            boardBorder: 0x241a15,
+            whitePiece: 0xf5eedb,
+            blackPiece: 0x1c1a1e,
+            highlightMove: 0x4ade80,
+            highlightCapture: 0xf43f5e,
+            selectedHalo: 0x38bdf8
+        };
+
+        // Spielstatus
+        let currentTurn = 'white'; // 'white' oder 'black'
+        let boardState = Array(8).fill(null).map(() => Array(8).fill(null));
+        let selectedPiece = null;
+        let validMoves = [];
+        let moveHighlights = [];
+        let animatingPieces = [];
+        let capturedWhiteCount = 0;
+        let capturedBlackCount = 0;
+        const capturedCounts = { white: {}, black: {} };
+
+        // Three.js Core
+        let scene, camera, renderer, controls;
+        let raycaster, mouse;
+        let selectionRing;
+        let boardGroup, piecesGroup, indicatorsGroup;
+
+        // Unicode Icons für geschlagene Figuren im UI
+        const PIECE_UNICODE = {
+            pawn: '♟',
+            knight: '♞',
+            bishop: '♝',
+            rook: '♜',
+            queen: '♛',
+            king: '♚'
+        };
+
+        /* =========================================================================
+           INITIALISIERUNG DER 3D SZENE
+           ========================================================================= */
+        function initScene() {
+            const canvas = document.getElementById('webgl-canvas');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x111317);
+            scene.fog = new THREE.FogExp2(0x111317, 0.022);
+
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 19, 18);
+
+            renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, powerPreference: "high-performance" });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.05;
+
+            controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.06;
+            controls.maxPolarAngle = Math.PI / 2.05; // Nicht unter das Brett drehen
+            controls.minDistance = 6;
+            controls.maxDistance = 35;
+            controls.target.set(0, 0, 0);
+
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            // Gruppen
+            boardGroup = new THREE.Group();
+            piecesGroup = new THREE.Group();
+            indicatorsGroup = new THREE.Group();
+            scene.add(boardGroup);
+            scene.add(piecesGroup);
+            scene.add(indicatorsGroup);
+
+            setupLighting();
+            createBoard();
+            createSelectionRing();
+            setupInitialBoard();
+
+            // Event-Listener
+            window.addEventListener('resize', onWindowResize, false);
+            canvas.addEventListener('pointerdown', onPointerDown, false);
+
+            document.getElementById('btn-reset').addEventListener('click', resetGame);
+            document.getElementById('btn-camera').addEventListener('click', resetCamera);
+            document.getElementById('btn-flip-view').addEventListener('click', flipCameraView);
+
+            animate();
+        }
+
+        /* =========================================================================
+           BELEUCHTUNG & ATMOSPHÄRE
+           ========================================================================= */
+        function setupLighting() {
+            // Weiches Umgebungslicht
+            const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambient);
+
+            // Haupt-Lichtquelle mit weichen Schatten
+            const mainLight = new THREE.DirectionalLight(0xfff8ee, 1.4);
+            mainLight.position.set(12, 22, 14);
+            mainLight.castShadow = true;
+            mainLight.shadow.mapSize.width = 2048;
+            mainLight.shadow.mapSize.height = 2048;
+            mainLight.shadow.camera.near = 2;
+            mainLight.shadow.camera.far = 50;
+            mainLight.shadow.camera.left = -12;
+            mainLight.shadow.camera.right = 12;
+            mainLight.shadow.camera.top = 12;
+            mainLight.shadow.camera.bottom = -12;
+            mainLight.shadow.bias = -0.0006;
+            scene.add(mainLight);
+
+            // Kaltes Gegenlicht für Konturen und Eleganz
+            const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.45);
+            rimLight.position.set(-14, 15, -15);
+            scene.add(rimLight);
+
+            // Subtiles warmes Fülllicht
+            const fillLight = new THREE.PointLight(0xffedd5, 0.35, 30);
+            fillLight.position.set(0, 8, 0);
+            scene.add(fillLight);
+        }
+
+        /* =========================================================================
+           SCHACHBRETT & PODEST
+           ========================================================================= */
+        function createBoard() {
+            // Hauptbrett-Rahmen (Edelholz)
+            const frameGeo = new THREE.BoxGeometry(18.2, 0.8, 18.2);
+            const frameMat = new THREE.MeshStandardMaterial({
+                color: PALETTE.boardBorder,
+                roughness: 0.35,
+                metalness: 0.15
+            });
+            const frame = new THREE.Mesh(frameGeo, frameMat);
+            frame.position.y = -0.4;
+            frame.receiveShadow = true;
+            boardGroup.add(frame);
+
+            // Goldener Zierrand
+            const trimGeo = new THREE.BoxGeometry(16.4, 0.82, 16.4);
+            const trimMat = new THREE.MeshStandardMaterial({
+                color: 0xc99f57,
+                roughness: 0.25,
+                metalness: 0.8
+            });
+            const trim = new THREE.Mesh(trimGeo, trimMat);
+            trim.position.y = -0.39;
+            boardGroup.add(trim);
+
+            // 64 Einzelfelder
+            const squareGeo = new THREE.BoxGeometry(TILE_SIZE * 0.99, 0.2, TILE_SIZE * 0.99);
+
+            const lightMat = new THREE.MeshStandardMaterial({
+                color: PALETTE.lightSquare,
+                roughness: 0.28,
+                metalness: 0.05
+            });
+
+            const darkMat = new THREE.MeshStandardMaterial({
+                color: PALETTE.darkSquare,
+                roughness: 0.32,
+                metalness: 0.08
+            });
+
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const isDark = (row + col) % 2 === 1;
+                    const tile = new THREE.Mesh(squareGeo, isDark ? darkMat : lightMat);
+                    tile.position.x = col * TILE_SIZE - BOARD_OFFSET;
+                    tile.position.z = row * TILE_SIZE - BOARD_OFFSET;
+                    tile.position.y = 0.08;
+                    tile.receiveShadow = true;
+                    tile.userData = { isTile: true, row: row, col: col };
+                    boardGroup.add(tile);
+                }
+            }
+
+            // Bodenplatte für Reflexionen und Weite
+            const floorGeo = new THREE.PlaneGeometry(80, 80);
+            const floorMat = new THREE.MeshStandardMaterial({
+                color: 0x090a0d,
+                roughness: 0.85,
+                metalness: 0.1
+            });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = -0.82;
+            floor.receiveShadow = true;
+            boardGroup.add(floor);
+        }
+
+        /* =========================================================================
+           AUSERWÄHLTER LEUCHTRING & INDIKATOREN
+           ========================================================================= */
+        function createSelectionRing() {
+            const ringGeo = new THREE.RingGeometry(0.7, 0.88, 36);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: PALETTE.selectedHalo,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.95
+            });
+            selectionRing = new THREE.Mesh(ringGeo, ringMat);
+            selectionRing.rotation.x = -Math.PI / 2;
+            selectionRing.position.y = 0.22;
+            selectionRing.visible = false;
+            scene.add(selectionRing);
+        }
+
+        /* =========================================================================
+           GEOMETRIE-MODELLIERUNG DER SCHACHFIGUREN (Ästhetisch & Elegant)
+           ========================================================================= */
+        function createPieceMesh(type, color) {
+            const group = new THREE.Group();
+
+            const isWhite = color === 'white';
+            const material = new THREE.MeshStandardMaterial({
+                color: isWhite ? PALETTE.whitePiece : PALETTE.blackPiece,
+                roughness: isWhite ? 0.25 : 0.2,
+                metalness: isWhite ? 0.08 : 0.25,
+            });
+
+            // Akzent-Material (Gold-Details)
+            const accentMat = new THREE.MeshStandardMaterial({
+                color: isWhite ? 0xd4af37 : 0xaa8232,
+                roughness: 0.3,
+                metalness: 0.85
+            });
+
+            let mainMesh;
+
+            switch(type) {
+                case 'pawn': {
+                    const points = [
+                        new THREE.Vector2(0, 0),
+                        new THREE.Vector2(0.55, 0),
+                        new THREE.Vector2(0.55, 0.12),
+                        new THREE.Vector2(0.42, 0.22),
+                        new THREE.Vector2(0.38, 0.3),
+                        new THREE.Vector2(0.24, 0.8),
+                        new THREE.Vector2(0.28, 0.85),
+                        new THREE.Vector2(0.22, 0.92),
+                        new THREE.Vector2(0.0, 0.95)
+                    ];
+                    const bodyGeo = new THREE.LatheGeometry(points, 32);
+                    const headGeo = new THREE.SphereGeometry(0.32, 28, 20);
+                    headGeo.translate(0, 1.15, 0);
+
+                    const bMesh = new THREE.Mesh(bodyGeo, material);
+                    const hMesh = new THREE.Mesh(headGeo, material);
+                    group.add(bMesh, hMesh);
+                    break;
+                }
+
+                case 'rook': {
+                    const points = [
+                        new THREE.Vector2(0, 0),
+                        new THREE.Vector2(0.62, 0),
+                        new THREE.Vector2(0.62, 0.18),
+                        new THREE.Vector2(0.48, 0.3),
+                        new THREE.Vector2(0.42, 0.4),
+                        new THREE.Vector2(0.36, 1.1),
+                        new THREE.Vector2(0.48, 1.25),
+                        new THREE.Vector2(0.48, 1.45),
+                        new THREE.Vector2(0.38, 1.45),
+                        new THREE.Vector2(0.38, 1.28),
+                        new THREE.Vector2(0, 1.28)
+                    ];
+                    const bodyGeo = new THREE.LatheGeometry(points, 32);
+                    const body = new THREE.Mesh(bodyGeo, material);
+                    group.add(body);
+
+                    // Turmzinnen modellieren
+                    const crenels = 4;
+                    for (let i = 0; i < crenels; i++) {
+                        const angle = (i / crenels) * Math.PI * 2;
+                        const blockGeo = new THREE.BoxGeometry(0.18, 0.22, 0.18);
+                        const block = new THREE.Mesh(blockGeo, material);
+                        block.position.set(Math.cos(angle) * 0.41, 1.52, Math.sin(angle) * 0.41);
+                        group.add(block);
+                    }
+                    break;
+                }
+
+                case 'knight': {
+                    // Elegante Basis
+                    const points = [
+                        new THREE.Vector2(0, 0),
+                        new THREE.Vector2(0.62, 0),
+                        new THREE.Vector2(0.62, 0.18),
+                        new THREE.Vector2(0.48, 0.32),
+                        new THREE.Vector2(0.42, 0.48),
+                        new THREE.Vector2(0.32, 0.6),
+                        new THREE.Vector2(0, 0.6)
+                    ];
+                    const baseGeo = new THREE.LatheGeometry(points, 32);
+                    const base = new THREE.Mesh(baseGeo, material);
+                    group.add(base);
+
+                    // Geschwungener Pferdekopf per Extrusion
+                    const shape = new THREE.Shape();
+                    shape.moveTo(0.2, 0.55);
+                    shape.quadraticCurveTo(0.45, 0.9, 0.38, 1.4);
+                    shape.lineTo(0.3, 1.62); // Ohrspitze
+                    shape.lineTo(0.12, 1.45);
+                    shape.quadraticCurveTo(-0.25, 1.4, -0.45, 1.05); // Schnauze
+                    shape.lineTo(-0.48, 0.85);
+                    shape.quadraticCurveTo(-0.15, 0.82, -0.1, 0.55);
+                    shape.closePath();
+
+                    const extrudeSettings = {
+                        depth: 0.3,
+                        bevelEnabled: true,
+                        bevelSegments: 4,
+                        steps: 1,
+                        bevelSize: 0.08,
+                        bevelThickness: 0.08
+                    };
+
+                    const headGeo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+                    headGeo.center();
+                    const headMesh = new THREE.Mesh(headGeo, material);
+                    headMesh.position.set(0, 1.1, 0);
+                    headMesh.scale.set(0.9, 0.9, 0.9);
+                    group.add(headMesh);
+                    break;
+                }
+
+                case 'bishop': {
+                    const points = [
+                        new THREE.Vector2(0, 0),
+                        new THREE.Vector2(0.6, 0),
+                        new THREE.Vector2(0.6, 0.16),
+                        new THREE.Vector2(0.46, 0.28),
+                        new THREE.Vector2(0.4, 0.38),
+                        new THREE.Vector2(0.28, 1.05),
+                        new THREE.Vector2(0.38, 1.18),
+                        new THREE.Vector2(0.36, 1.45),
+                        new THREE.Vector2(0.18, 1.7),
+                        new THREE.Vector2(0, 1.75)
+                    ];
+                    const bodyGeo = new THREE.LatheGeometry(points, 32);
+                    const bMesh = new THREE.Mesh(bodyGeo, material);
+
+                    // Kleine Bischofskugel an der Spitze
+                    const topGeo = new THREE.SphereGeometry(0.1, 16, 16);
+                    const topMesh = new THREE.Mesh(topGeo, accentMat);
+                    topMesh.position.y = 1.83;
+
+                    group.add(bMesh, topMesh);
+                    break;
+                }
+
+                case 'queen': {
+                    const points = [
+                        new THREE.Vector2(0, 0),
+                        new THREE.Vector2(0.68, 0),
+                        new THREE.Vector2(0.68, 0.18),
+                        new THREE.Vector2(0.52, 0.3),
+                        new THREE.Vector2(0.42, 0.45),
+                        new THREE.Vector2(0.3, 1.35),
+                        new THREE.Vector2(0.48, 1.6),
+                        new THREE.Vector2(0.52, 1.8),
+                        new THREE.Vector2(0.38, 1.78),
+                        new THREE.Vector2(0, 1.78)
+                    ];
+                    const bodyGeo = new THREE.LatheGeometry(points, 32);
+                    const bMesh = new THREE.Mesh(bodyGeo, material);
+
+                    // Kronenspitze mit kleiner Kugel
+                    const tiaraGeo = new THREE.SphereGeometry(0.14, 20, 20);
+                    const tiara = new THREE.Mesh(tiaraGeo, accentMat);
+                    tiara.position.y = 1.9;
+
+                    // Ring/Halsband
+                    const collarGeo = new THREE.TorusGeometry(0.35, 0.04, 16, 32);
+                    collarGeo.rotateX(Math.PI / 2);
+                    const collar = new THREE.Mesh(collarGeo, accentMat);
+                    collar.position.y = 1.35;
+
+                    group.add(bMesh, tiara, collar);
+                    break;
+                }
+
+                case 'king': {
+                    const points = [
+                        new THREE.Vector2(0, 0),
+                        new THREE.Vector2(0.72, 0),
+                        new THREE.Vector2(0.72, 0.2),
+                        new THREE.Vector2(0.55, 0.32),
+                        new THREE.Vector2(0.45, 0.5),
+                        new THREE.Vector2(0.34, 1.45),
+                        new THREE.Vector2(0.52, 1.75),
+                        new THREE.Vector2(0.5, 1.95),
+                        new THREE.Vector2(0, 1.95)
+                    ];
+                    const bodyGeo = new THREE.LatheGeometry(points, 32);
+                    const bMesh = new THREE.Mesh(bodyGeo, material);
+
+                    // Königskreuz
+                    const crossVGeo = new THREE.BoxGeometry(0.08, 0.32, 0.08);
+                    const crossHGeo = new THREE.BoxGeometry(0.24, 0.08, 0.08);
+                    const crossV = new THREE.Mesh(crossVGeo, accentMat);
+                    const crossH = new THREE.Mesh(crossHGeo, accentMat);
+                    crossV.position.y = 2.12;
+                    crossH.position.y = 2.14;
+
+                    group.add(bMesh, crossV, crossH);
+                    break;
+                }
+            }
+
+            // Schattenwurf aktivieren
+            group.traverse(child => {
+                if (child.isMesh) {
+                    child.castShadow = true;
+                    child.receiveShadow = true;
+                }
+            });
+
+            return group;
+        }
+
+        /* =========================================================================
+           SPIELAUFBAU & FIGURENPLATZIERUNG
+           ========================================================================= */
+        function spawnPiece(type, color, row, col) {
+            const mesh = createPieceMesh(type, color);
+            mesh.position.set(
+                col * TILE_SIZE - BOARD_OFFSET,
+                0.18,
+                row * TILE_SIZE - BOARD_OFFSET
+            );
+
+            // Schwarze Springer nach vorn drehen
+            if (type === 'knight') {
+                mesh.rotation.y = color === 'white' ? 0 : Math.PI;
+            }
+
+            const pieceData = {
+                type: type,
+                color: color,
+                row: row,
+                col: col,
+                mesh: mesh,
+                hasMoved: false
+            };
+
+            mesh.userData = pieceData;
+            piecesGroup.add(mesh);
+            boardState[row][col] = pieceData;
+            return pieceData;
+        }
+
+        function setupInitialBoard() {
+            // Brett leeren
+            while (piecesGroup.children.length > 0) {
+                piecesGroup.remove(piecesGroup.children[0]);
+            }
+            boardState = Array(8).fill(null).map(() => Array(8).fill(null));
+
+            const order = ['rook', 'knight', 'bishop', 'queen', 'king', 'bishop', 'knight', 'rook'];
+
+            // Schwarz (Reihen 0 & 1)
+            for (let c = 0; c < 8; c++) {
+                spawnPiece(order[c], 'black', 0, c);
+                spawnPiece('pawn', 'black', 1, c);
+            }
+
+            // Weiß (Reihen 7 & 6)
+            for (let c = 0; c < 8; c++) {
+                spawnPiece('pawn', 'white', 6, c);
+                spawnPiece(order[c], 'white', 7, c);
+            }
+
+            currentTurn = 'white';
+            selectedPiece = null;
+            clearHighlights();
+            updateTurnUI();
+            updateCapturedUI();
+        }
+
+        /* =========================================================================
+           SCHACHREGELN & ZUGBERECHNUNG
+           ========================================================================= */
+        function isInsideBoard(r, c) {
+            return r >= 0 && r < 8 && c >= 0 && c < 8;
+        }
+
+        function getPossibleMoves(piece) {
+            const moves = [];
+            const r = piece.row;
+            const c = piece.col;
+            const color = piece.color;
+
+            const addMoveIfValid = (nr, nc) => {
+                if (!isInsideBoard(nr, nc)) return false;
+                const target = boardState[nr][nc];
+                if (!target) {
+                    moves.push({ row: nr, col: nc, capture: false });
+                    return true;
+                } else if (target.color !== color) {
+                    moves.push({ row: nr, col: nc, capture: true, targetPiece: target });
+                    return false;
+                }
+                return false;
+            };
+
+            const addRayMoves = (dr, dc) => {
+                let step = 1;
+                while (true) {
+                    const nr = r + dr * step;
+                    const nc = c + dc * step;
+                    if (!isInsideBoard(nr, nc)) break;
+                    const target = boardState[nr][nc];
+                    if (!target) {
+                        moves.push({ row: nr, col: nc, capture: false });
+                    } else {
+                        if (target.color !== color) {
+                            moves.push({ row: nr, col: nc, capture: true, targetPiece: target });
+                        }
+                        break;
+                    }
+                    step++;
+                }
+            };
+
+            switch (piece.type) {
+                case 'pawn': {
+                    const dir = color === 'white' ? -1 : 1;
+                    const startRow = color === 'white' ? 6 : 1;
+
+                    // 1 Schritt vorwärts
+                    if (isInsideBoard(r + dir, c) && !boardState[r + dir][c]) {
+                        moves.push({ row: r + dir, col: c, capture: false });
+                        // 2 Schritte vom Startfeld
+                        if (r === startRow && !boardState[r + dir * 2][c]) {
+                            moves.push({ row: r + dir * 2, col: c, capture: false });
+                        }
+                    }
+
+                    // Diagonal schlagen
+                    [-1, 1].forEach(dc => {
+                        const nr = r + dir;
+                        const nc = c + dc;
+                        if (isInsideBoard(nr, nc)) {
+                            const target = boardState[nr][nc];
+                            if (target && target.color !== color) {
+                                moves.push({ row: nr, col: nc, capture: true, targetPiece: target });
+                            }
+                        }
+                    });
+                    break;
+                }
+
+                case 'knight': {
+                    const jumps = [
+                        [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+                        [1, -2], [1, 2], [2, -1], [2, 1]
+                    ];
+                    jumps.forEach(([dr, dc]) => addMoveIfValid(r + dr, c + dc));
+                    break;
+                }
+
+                case 'bishop': {
+                    const dirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+                    dirs.forEach(([dr, dc]) => addRayMoves(dr, dc));
+                    break;
+                }
+
+                case 'rook': {
+                    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+                    dirs.forEach(([dr, dc]) => addRayMoves(dr, dc));
+                    break;
+                }
+
+                case 'queen': {
+                    const dirs = [
+                        [-1, -1], [-1, 1], [1, -1], [1, 1],
+                        [-1, 0], [1, 0], [0, -1], [0, 1]
+                    ];
+                    dirs.forEach(([dr, dc]) => addRayMoves(dr, dc));
+                    break;
+                }
+
+                case 'king': {
+                    const dirs = [
+                        [-1, -1], [-1, 0], [-1, 1],
+                        [0, -1],           [0, 1],
+                        [1, -1],  [1, 0],  [1, 1]
+                    ];
+                    dirs.forEach(([dr, dc]) => addMoveIfValid(r + dr, c + dc));
+                    break;
+                }
+            }
+
+            return moves;
+        }
+
+        /* =========================================================================
+           HIGHLIGHTS FÜR GÜLTIGE FELDER
+           ========================================================================= */
+        function clearHighlights() {
+            while (indicatorsGroup.children.length > 0) {
+                indicatorsGroup.remove(indicatorsGroup.children[0]);
+            }
+            selectionRing.visible = false;
+            validMoves = [];
+        }
+
+        function showMoveHighlights(moves) {
+            clearHighlights();
+            validMoves = moves;
+
+            moves.forEach(m => {
+                const isCapture = m.capture;
+                const geo = isCapture 
+                    ? new THREE.RingGeometry(0.55, 0.75, 24)
+                    : new THREE.CircleGeometry(0.28, 24);
+
+                const mat = new THREE.MeshBasicMaterial({
+                    color: isCapture ? PALETTE.highlightCapture : PALETTE.highlightMove,
+                    side: THREE.DoubleSide,
+                    transparent: true,
+                    opacity: isCapture ? 0.85 : 0.7
+                });
+
+                const marker = new THREE.Mesh(geo, mat);
+                marker.rotation.x = -Math.PI / 2;
+                marker.position.x = m.col * TILE_SIZE - BOARD_OFFSET;
+                marker.position.z = m.row * TILE_SIZE - BOARD_OFFSET;
+                marker.position.y = 0.22;
+                marker.userData = { isMoveIndicator: true, move: m };
+                indicatorsGroup.add(marker);
+            });
+        }
+
+        /* =========================================================================
+           INTERAKTION & KLICK-STEUERUNG
+           ========================================================================= */
+        function onPointerDown(event) {
+            // Nur primären Mausklick / Touch akzeptieren
+            if (event.button !== 0 && event.pointerType === 'mouse') return;
+
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+
+            // Prüfe zuerst Klick auf bestehende Bewegungs-Indikatoren
+            const indicatorIntersects = raycaster.intersectObjects(indicatorsGroup.children, true);
+            if (indicatorIntersects.length > 0 && selectedPiece) {
+                const hitIndicator = indicatorIntersects[0].object;
+                const move = hitIndicator.userData.move;
+                executeMove(selectedPiece, move);
+                return;
+            }
+
+            // Prüfe Figuren
+            const pieceIntersects = raycaster.intersectObjects(piecesGroup.children, true);
+            if (pieceIntersects.length > 0) {
+                let hitObject = pieceIntersects[0].object;
+                while (hitObject.parent && hitObject.parent !== piecesGroup) {
+                    hitObject = hitObject.parent;
+                }
+                const clickedPiece = hitObject.userData;
+
+                if (clickedPiece && clickedPiece.type) {
+                    // Eigene Figur ausgewählt
+                    if (clickedPiece.color === currentTurn) {
+                        selectPiece(clickedPiece);
+                        return;
+                    } 
+                    // Gegnerische Figur geklickt: Ist es ein Schlagzug der aktuell gewählten Figur?
+                    else if (selectedPiece) {
+                        const targetMove = validMoves.find(m => m.row === clickedPiece.row && m.col === clickedPiece.col);
+                        if (targetMove) {
+                            executeMove(selectedPiece, targetMove);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            // Prüfe Klick auf Brettfelder (Zielfeld bei leerem Feld)
+            const boardIntersects = raycaster.intersectObjects(boardGroup.children, false);
+            if (boardIntersects.length > 0 && selectedPiece) {
+                const hitTile = boardIntersects[0].object;
+                if (hitTile.userData && hitTile.userData.isTile) {
+                    const row = hitTile.userData.row;
+                    const col = hitTile.userData.col;
+                    const targetMove = validMoves.find(m => m.row === row && m.col === col);
+                    if (targetMove) {
+                        executeMove(selectedPiece, targetMove);
+                        return;
+                    }
+                }
+            }
+
+            // Klick ins Leere hebt Auswahl auf
+            deselectPiece();
+        }
+
+        function selectPiece(piece) {
+            selectedPiece = piece;
+
+            // Leuchtender Ring unter der Figur
+            selectionRing.position.x = piece.col * TILE_SIZE - BOARD_OFFSET;
+            selectionRing.position.z = piece.row * TILE_SIZE - BOARD_OFFSET;
+            selectionRing.visible = true;
+
+            const moves = getPossibleMoves(piece);
+            showMoveHighlights(moves);
+        }
+
+        function deselectPiece() {
+            selectedPiece = null;
+            clearHighlights();
+        }
+
+        /* =========================================================================
+           BEWEGUNGS- & SCHLAG-ANIMATION
+           ========================================================================= */
+        function executeMove(piece, move) {
+            deselectPiece();
+
+            const oldRow = piece.row;
+            const oldCol = piece.col;
+            const targetRow = move.row;
+            const targetCol = move.col;
+
+            // Ggf. geschlagene Figur behandeln
+            if (move.capture && move.targetPiece) {
+                capturePiece(move.targetPiece);
+            }
+
+            boardState[oldRow][oldCol] = null;
+            boardState[targetRow][targetCol] = piece;
+            piece.row = targetRow;
+            piece.col = targetCol;
+            piece.hasMoved = true;
+
+            // Bauern-Umwandlung (Automatisch zur Dame, wenn Grundlinie erreicht wird)
+            if (piece.type === 'pawn') {
+                if ((piece.color === 'white' && targetRow === 0) || (piece.color === 'black' && targetRow === 7)) {
+                    promotePawn(piece);
+                }
+            }
+
+            // Start & Zielpositionen für glatte Bogensprung-Animation
+            const startPos = piece.mesh.position.clone();
+            const endPos = new THREE.Vector3(
+                targetCol * TILE_SIZE - BOARD_OFFSET,
+                0.18,
+                targetRow * TILE_SIZE - BOARD_OFFSET
+            );
+
+            animatingPieces.push({
+                mesh: piece.mesh,
+                start: startPos,
+                end: endPos,
+                progress: 0,
+                speed: 3.2,
+                arcHeight: 1.2
+            });
+
+            // Rundenwechsel
+            currentTurn = currentTurn === 'white' ? 'black' : 'white';
+            updateTurnUI();
+        }
+
+        function capturePiece(piece) {
+            boardState[piece.row][piece.col] = null;
+
+            // Geschlagenenzähler & Platzierung an der Seite
+            const isWhite = piece.color === 'white';
+            const count = isWhite ? capturedWhiteCount++ : capturedBlackCount++;
+            
+            // Sideboard Positionierung (Links & Rechts neben dem Brett)
+            const sideX = isWhite ? -(BOARD_OFFSET + 2.8) : (BOARD_OFFSET + 2.8);
+            const sideZ = -BOARD_OFFSET + (count % 8) * 1.05;
+            const sideY = count >= 8 ? 0.8 : 0.05;
+
+            const startPos = piece.mesh.position.clone();
+            const endPos = new THREE.Vector3(sideX, sideY, sideZ);
+
+            animatingPieces.push({
+                mesh: piece.mesh,
+                start: startPos,
+                end: endPos,
+                progress: 0,
+                speed: 2.4,
+                arcHeight: 2.2,
+                onComplete: () => {
+                    piece.mesh.scale.set(0.7, 0.7, 0.7);
+                }
+            });
+
+            // Im UI registrieren
+            if (!capturedCounts[piece.color][piece.type]) {
+                capturedCounts[piece.color][piece.type] = 0;
+            }
+            capturedCounts[piece.color][piece.type]++;
+            updateCapturedUI();
+
+            showToast(`${isWhite ? 'Weißer' : 'Schwarzer'} ${piece.type} geschlagen!`);
+        }
+
+        function promotePawn(piece) {
+            // Alte Geometrie entfernen und durch Dame ersetzen
+            piecesGroup.remove(piece.mesh);
+            piece.type = 'queen';
+            const newMesh = createPieceMesh('queen', piece.color);
+            newMesh.position.copy(piece.mesh.position);
+            piece.mesh = newMesh;
+            piece.mesh.userData = piece;
+            piecesGroup.add(newMesh);
+            showToast(`Bauer zur Dame verwandelt!`);
+        }
+
+        /* =========================================================================
+           UI & STATUS AKTUALISIERUNG
+           ========================================================================= */
+        function updateTurnUI() {
+            const dot = document.getElementById('turn-indicator-dot');
+            const text = document.getElementById('turn-text');
+
+            if (currentTurn === 'white') {
+                dot.className = "w-3.5 h-3.5 rounded-full bg-amber-100 shadow-[0_0_10px_rgba(254,243,199,0.8)] transition-all duration-300";
+                text.textContent = "Weiß am Zug";
+            } else {
+                dot.className = "w-3.5 h-3.5 rounded-full bg-slate-900 border border-slate-600 shadow-[0_0_10px_rgba(0,0,0,0.9)] transition-all duration-300";
+                text.textContent = "Schwarz am Zug";
+            }
+        }
+
+        function updateCapturedUI() {
+            const whiteList = document.getElementById('captured-white-list');
+            const blackList = document.getElementById('captured-black-list');
+
+            const renderList = (counts) => {
+                let html = '';
+                for (const [type, count] of Object.entries(counts)) {
+                    html += `<span class="bg-white/10 px-1.5 py-0.5 rounded text-xs">${PIECE_UNICODE[type] || ''} ${count > 1 ? '×' + count : ''}</span>`;
+                }
+                return html || '<span class="text-xs text-slate-500 font-normal">Keine</span>';
+            };
+
+            whiteList.innerHTML = renderList(capturedCounts.white);
+            blackList.innerHTML = renderList(capturedCounts.black);
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.opacity = '1';
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2600);
+        }
+
+        /* =========================================================================
+           KAMERA & STEUERUNG
+           ========================================================================= */
+        function resetCamera() {
+            animateCameraPosition(new THREE.Vector3(0, 19, 18), new THREE.Vector3(0, 0, 0));
+        }
+
+        function flipCameraView() {
+            const currentDist = camera.position.length();
+            const angleY = Math.atan2(camera.position.x, camera.position.z);
+            const newAngle = angleY + Math.PI;
+            const targetX = Math.sin(newAngle) * currentDist * 0.7;
+            const targetZ = Math.cos(newAngle) * currentDist * 0.7;
+            animateCameraPosition(new THREE.Vector3(targetX, camera.position.y, targetZ), new THREE.Vector3(0, 0, 0));
+        }
+
+        let cameraAnimation = null;
+        function animateCameraPosition(toPos, toTarget) {
+            cameraAnimation = {
+                fromPos: camera.position.clone(),
+                toPos: toPos,
+                fromTarget: controls.target.clone(),
+                toTarget: toTarget,
+                progress: 0
+            };
+        }
+
+        function resetGame() {
+            capturedWhiteCount = 0;
+            capturedBlackCount = 0;
+            capturedCounts.white = {};
+            capturedCounts.black = {};
+            setupInitialBoard();
+            resetCamera();
+            showToast('Neues Schachspiel gestartet!');
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        /* =========================================================================
+           HAUPT-RENDER-SCHLEIFE
+           ========================================================================= */
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+            controls.update();
+
+            // Sanfte Kamera-Transitionen
+            if (cameraAnimation) {
+                cameraAnimation.progress += delta * 2.2;
+                const t = Math.min(cameraAnimation.progress, 1);
+                const smoothT = t * t * (3 - 2 * t); // Smoothstep Easing
+
+                camera.position.lerpVectors(cameraAnimation.fromPos, cameraAnimation.toPos, smoothT);
+                controls.target.lerpVectors(cameraAnimation.fromTarget, cameraAnimation.toTarget, smoothT);
+
+                if (t >= 1) cameraAnimation = null;
+            }
+
+            // Animation der Figuren-Bewegungen (Bogenflug)
+            for (let i = animatingPieces.length - 1; i >= 0; i--) {
+                const anim = animatingPieces[i];
+                anim.progress += delta * anim.speed;
+                const t = Math.min(anim.progress, 1);
+
+                // Parabolischer Sprung
+                const currentX = THREE.MathUtils.lerp(anim.start.x, anim.end.x, t);
+                const currentZ = THREE.MathUtils.lerp(anim.start.z, anim.end.z, t);
+                const arc = Math.sin(t * Math.PI) * anim.arcHeight;
+                const currentY = THREE.MathUtils.lerp(anim.start.y, anim.end.y, t) + arc;
+
+                anim.mesh.position.set(currentX, currentY, currentZ);
+
+                if (t >= 1) {
+                    anim.mesh.position.copy(anim.end);
+                    if (anim.onComplete) anim.onComplete();
+                    animatingPieces.splice(i, 1);
+                }
+            }
+
+            // Pulsieren der Zugmarkierungen & des Auswahllings
+            const time = clock.getElapsedTime();
+            if (selectionRing && selectionRing.visible) {
+                selectionRing.scale.setScalar(1 + Math.sin(time * 5) * 0.04);
+            }
+            indicatorsGroup.children.forEach((mesh, idx) => {
+                const offset = idx * 0.3;
+                mesh.position.y = 0.22 + Math.sin(time * 4 + offset) * 0.03;
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        // Starte das Spiel sobald die Seite bereit ist
+        window.onload = function() {
+            initScene();
+        };
+    </script>
+</body>
+</html>

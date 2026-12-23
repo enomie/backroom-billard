@@ -23,12 +23,11 @@
 ## Schritte
 
 1. **Möbel (umgesetzt):** Tisch, Stühle und Box als eigenes Modul (`chess-table.js`, Maße in `chess-table-constants.js`). Die Box steht da, tut noch nichts, die Zeiger stehen.
-2. **Hinsetzen:** beide Stühle als Plätze wie die Clubsessel ([`seating.md`](seating.md)), mit den eigenen Sachen vor dem Gast.
+2. **Schachspiel:** Hinsetzen gehört zur Spielmechanik und kommt mit dem Spiel, nicht als eigener Schritt. Vorlage: `prototype/3d_schachspiel.html`.
 3. **Anmelden an der Box** (`F`): erst mit dem Schachspiel, weil die Datenbank dafür Plätze je Spiel braucht (Schritt 3 in [`games.md`](games.md)).
 
-Prüfen nach Schritt 1 und 2: `npm run build`, im Browser Abstand zum runden Tisch und zum Billardtisch, Sitzblick auf beiden Stühlen, Bildrate.
+Prüfen nach jedem Schritt: `npm run build`, im Browser Abstand zum runden Tisch und zum Billardtisch, Bildrate.
 
 ## Offene Fragen
 
 - (keine)
-- Bis das Schachspiel da ist: Darf sich jeder einfach hinsetzen (Schritt 2), oder bleibt der Tisch vorerst Kulisse?
