@@ -1636,6 +1636,13 @@ html {
   cursor: default;
 }
 
+.start__motto {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
 /* Welcome screen: bare like the start screen; the name in a line, the choices as thin outlines */
 .welcome {
   position: fixed;

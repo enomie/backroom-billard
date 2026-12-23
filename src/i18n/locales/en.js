@@ -150,6 +150,7 @@ export default {
   "settings.money": "Money",
   "start.present": "PRESENT",
   "start.confirm": "Confirm Age 18+",
+  "start.motto": "What happens in the backroom stays in the backroom.",
   "lang.label": "Language",
   "settings.title": "Settings",
   "settings.close": "Close",

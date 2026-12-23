@@ -150,6 +150,7 @@ export default {
   "settings.money": "Guthaben",
   "start.present": "PRÄSENTIERT",
   "start.confirm": "Alter bestätigen 18+",
+  "start.motto": "Was im Hinterzimmer passiert, bleibt im Hinterzimmer.",
   "lang.label": "Sprache",
   "settings.title": "Einstellungen",
   "settings.close": "Schließen",
