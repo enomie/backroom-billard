@@ -39,13 +39,13 @@ export const DOOR_BAR_OVERHANG = 0.02; // the rod reaches this far past its two 
 
 /** Strap hinges at the outer edge of each leaf: count, plate length (m). */
 export const DOOR_HINGES = 3;
-export const DOOR_HINGE_PLATE = 0.14;
+export const DOOR_HINGE_PLATE = 0.075; // shorter than the stile: it stays off the glass
 
 /** The wall of light behind the glass (a flat plate at the back of the reveal). */
 export const DOOR_BACKDROP_COLOR = 0xffe7bd;
 
-/** Black iron, golden bars (the wood is the wood of the wall paneling). */
-export const DOOR_COLOR_IRON = 0x1c1a18;
+/** Brass hinges, golden bars (the wood is the wood of the wall paneling). */
+export const DOOR_COLOR_BRASS = 0xb8913f;
 export const DOOR_COLOR_GOLD = 0xe0b354;
 
 /** Amber, see-through, wavy glass: tint, opacity, how strongly the waves bend the highlights, glow (the glass shines a little by itself). */

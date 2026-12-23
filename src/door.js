@@ -138,7 +138,7 @@ export function createDoor(scene) {
   group.rotation.y = Math.PI;
 
   const wood = wainscotWoodMaterial(); // the same wood as the wall paneling
-  const iron = new THREE.MeshStandardMaterial({ color: C.DOOR_COLOR_IRON, roughness: 0.5, metalness: 0.7 });
+  const brass = metalMaterial({ color: C.DOOR_COLOR_BRASS, roughness: 0.35 }); // the strap hinges
   const gold = metalMaterial({ color: C.DOOR_COLOR_GOLD, roughness: 0.25 }); // the push bars: gilded chrome
   const glassMaterial = new THREE.MeshStandardMaterial({
     map: glassColorTexture(),
@@ -286,7 +286,7 @@ export function createDoor(scene) {
       straps.push(box(C.DOOR_HINGE_PLATE, 0.045, 0.006, x(0, C.DOOR_HINGE_PLATE), y, T / 2 + 0.003));
       straps.push(new THREE.CylinderGeometry(0.014, 0.014, 0.1, 10).translate(hingeX, y, 0));
     }
-    add(mergeGeometries(straps.map((g) => g.toNonIndexed())), iron, leaves);
+    add(mergeGeometries(straps.map((g) => g.toNonIndexed())), brass, leaves);
   };
   buildLeaf(1, logos[0]);
   buildLeaf(-1, logos[1]);
