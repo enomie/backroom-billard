@@ -89,6 +89,7 @@ Stand: volle Bildrate des Monitors (75 fps bei 75 Hz, 120 fps auf einem 120-Hz-M
 | `furniture.js`, `furniture-constants.js` | Runde Tische mit Clubsesseln |
 | `chess-table.js`, `chess-table-constants.js` | Schachtisch mit Holzstühlen und Stechuhr-Box |
 | `chess-game.js`, `chess-pieces.js` | Schach: Brett, Figuren, Regeln (`chess.js`), Uhr |
+| `glass-material.js` | Durchscheinendes Material der Getränke und Glas-Schachfiguren, mit Raumspiegelung |
 | `places.js`, `places-constants.js`, `place-kits.js` | Sitzplätze und die Sachen des Gastes dort |
 | `candle.js`, `candle-constants.js` | Kerzenhalter mit Kerze, Flamme und flackerndem Schein auf jedem Tisch |
 | `ashtray.js`, `ashtray-constants.js` | Glas-Aschenbecher auf Tischen und am Billardtisch |

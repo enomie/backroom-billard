@@ -15,6 +15,7 @@
 | Fuß | schwarze Vierkantsäule auf flacher quadratischer Bodenplatte |
 | Stühle | einander gegenüber in Längsrichtung des Raums (bei `±z`), Sitzhöhe 45 cm |
 | Aufteilung | Brett 48 × 48 cm in der Mitte, vor dem Spieler für Glas, Aschenbecher, Packung, Feuerzeug |
+| Figuren | Glas: Weiß elfenbeinfarben, Schwarz dunkelrot; gleiches Material wie die Getränke (`glass-material.js`, Werte `CHESS_PIECE_LOOKS`), ohne echte Brechung. Die Teile einer Figur dürfen nicht ineinanderstecken, sonst sieht man das durch das Glas |
 | Box | Schach-Stechuhr auf der Platte, am Rand zur Billardseite, etwa 30 × 10 × 9 cm |
 | Kerze | wie auf den runden Tischen, am Rand gegenüber der Box |
 
@@ -27,7 +28,7 @@
 3. **Mehrspieler (umgesetzt):** nah am Tisch `F`: der freie Stuhl (zuerst Weiß). Wer allein sitzt, übt wie im Einzelspiel (beide Farben, nur er sieht die Züge), bis ein Gegner kommt. Sitzen zwei, läuft die Partie und Weiß’ Uhr. Züge, Regeln und Uhren liegen in der Datenbank (Tabelle `chess`), Zuschauer sehen Brett und Box. Aufstehen mit Rückfrage; 10 s ohne Verbindung heißt verloren.
 4. **Einsatz und Tischwette (offen):** wie beim Billard.
 
-Prüfen nach jedem Schritt: `npm run build` und im Browser. Am Einzelspiel noch nicht geprüft: Handy, Bauernumwandlung, Rochade, Zeitablauf, Bildrate. Die schwarzen Figuren sind im Kerzenlicht schwer zu erkennen (bleibt vorerst so).
+Prüfen nach jedem Schritt: `npm run build` und im Browser. Am Einzelspiel noch nicht geprüft: Handy, Bauernumwandlung, Rochade, Zeitablauf, Bildrate.
 
 ## Spielmechanik (entschieden; Einsatz und Tischwette fehlen noch)
 

@@ -404,6 +404,7 @@ function init() {
   scene.remove(strips);
   atmosphere.group.visible = true;
   reflectMetals(scene, metalReflection); // after everything with metal stands
+  chess.applyReflection(metalReflection); // (the picture of the balls would show green cloth under the pieces)
 
   // 2.8 Events & UI
   setupControls();
