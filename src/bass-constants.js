@@ -20,8 +20,11 @@ export const BASS_OUTLINE = [[0, 0], [0.22, 0.02], [0.32, 0.14], [0.33, 0.27], [
 /** The strings from the bridge to the nut: heights above the floor, distance in front of the belly, spread at both ends. */
 export const BASS_BRIDGE_Y = 0.55;
 export const BASS_NUT_Y = 1.7;
-export const BASS_STRING_Z = [0.19, 0.12]; // at the bridge, at the nut
+export const BASS_STRING_Z = [0.25, 0.12]; // at the bridge, at the nut
 export const BASS_STRING_SPREAD = [0.034, 0.014]; // between two strings, at the bridge, at the nut
+/** The bridge stands on the belly, under the strings: its thickness, and how far its arched top drops at the outer strings. */
+export const BASS_BRIDGE_THICKNESS = 0.016;
+export const BASS_BRIDGE_ARCH = 0.01;
 /** Open strings as MIDI notes, from the viewer's left: E1 A1 D2 G2. */
 export const BASS_OPEN_NOTES = [28, 33, 38, 43];
 

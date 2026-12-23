@@ -61,7 +61,8 @@ export function createBass(scene, onPlay) {
   const [zBridge, zNut] = C.BASS_STRING_Z;
   const top = C.BASS_PIN + C.BASS_BODY_HEIGHT;
   rod([0, top - 0.04, 0.02], [0, C.BASS_NUT_Y, zNut - 0.05], 0.028, wood);
-  const boardFrom = new THREE.Vector3(0, C.BASS_BRIDGE_Y + 0.2, zBridge - 0.05);
+  const boardY = C.BASS_BRIDGE_Y + 0.2;
+  const boardFrom = new THREE.Vector3(0, boardY, THREE.MathUtils.mapLinear(boardY, C.BASS_BRIDGE_Y, C.BASS_NUT_Y, zBridge, zNut) - 0.035);
   const boardTo = new THREE.Vector3(0, C.BASS_NUT_Y, zNut - 0.018);
   const board = box(0.075, boardFrom.distanceTo(boardTo), 0.022, ebony, 0, 0, 0);
   board.position.copy(boardFrom).add(boardTo).multiplyScalar(0.5);
@@ -74,16 +75,42 @@ export function createBass(scene, onPlay) {
     rod([0, y, zNut - 0.045], [side * 0.075, y, zNut - 0.045], 0.007, steel);
     mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 16), steel, side * 0.075, y, zNut - 0.045).rotation.z = Math.PI / 2;
   }
-  // bridge and tailpiece
-  box(0.15, 0.1, 0.018, maple, 0, C.BASS_BRIDGE_Y - 0.05, zBridge - 0.035);
+  // the bridge: two feet on the belly, a waisted body with a heart and two eyes, the arched top that carries the strings
+  const height = zBridge - front;
+  const outerString = 1.5 * C.BASS_STRING_SPREAD[0];
+  /** How far the top lies below its crown at x. */
+  const drop = (x) => C.BASS_BRIDGE_ARCH * (x / outerString) ** 2;
+  const bridge = new THREE.Shape();
+  bridge.moveTo(0, 0.03);
+  /** One half of the outline, from the middle between the feet to the top corner: (half width, height). */
+  const side = (s) => [
+    [0.03, 0.026], [0.046, 0], [0.086, 0], [0.084, 0.008], [0.062, 0.018], [0.054, 0.036], // foot and ankle
+    [0.074, 0.052], [0.076, 0.064], [0.05, 0.062], [0.042, 0.072], [0.056, 0.082], [0.074, 0.084], // wing and waist
+    [0.064, 0.098], [0.066, height - drop(0.066)],
+  ].map(([x, y]) => new THREE.Vector2(s * x, y));
+  for (const p of side(1)) bridge.lineTo(p.x, p.y);
+  for (let x = 0.06; x > -0.061; x -= 0.01) bridge.lineTo(x, height - drop(x));
+  for (const p of side(-1).reverse()) bridge.lineTo(p.x, p.y);
+  const heart = new THREE.Path();
+  heart.moveTo(0, 0.052);
+  heart.bezierCurveTo(0.03, 0.07, 0.018, 0.094, 0, 0.08);
+  heart.bezierCurveTo(-0.018, 0.094, -0.03, 0.07, 0, 0.052);
+  bridge.holes.push(heart);
+  for (const s of [-1, 1]) bridge.holes.push(new THREE.Path().absellipse(s * 0.035, 0.098, 0.014, 0.007, 0, Math.PI * 2, false, s * 0.5));
+  const bridgeGeometry = new THREE.ExtrudeGeometry(bridge, { depth: C.BASS_BRIDGE_THICKNESS, bevelEnabled: false, curveSegments: 16 });
+  bridgeGeometry.rotateX(Math.PI / 2); // the shape's height stands out of the belly, its thickness lies along the strings
+  mesh(bridgeGeometry, maple, 0, C.BASS_BRIDGE_Y + C.BASS_BRIDGE_THICKNESS / 2, front);
+  // the tailpiece, held by its gut at the end pin
   box(0.06, 0.24, 0.025, ebony, 0, C.BASS_PIN + 0.16, front + 0.02).rotation.x = 0.15;
+  rod([0, C.BASS_PIN + 0.05, front + 0.01], [0, C.BASS_PIN, 0], 0.005, ebony);
 
   // the four strings, each with its pivot so that it can swing
   const strings = C.BASS_OPEN_NOTES.map((open, i) => {
-    const bottom = [(i - 1.5) * C.BASS_STRING_SPREAD[0], C.BASS_BRIDGE_Y, zBridge - 0.02];
+    const x = (i - 1.5) * C.BASS_STRING_SPREAD[0];
+    const bottom = [x, C.BASS_BRIDGE_Y, zBridge - drop(x) + 0.002]; // resting on the bridge
     const end = [(i - 1.5) * C.BASS_STRING_SPREAD[1], C.BASS_NUT_Y, zNut];
     const line = rod(bottom, end, 0.0028 - i * 0.0004, steel);
-    rod([(i - 1.5) * 0.012, C.BASS_PIN + 0.27, front + 0.035], bottom, 0.001, steel);
+    rod([(i - 1.5) * 0.012, C.BASS_PIN + 0.27, front + 0.048], bottom, 0.001, steel);
     return { line, x: line.position.x, open, struck: 0 };
   });
   // (an unseen wide strip over the strings: easy to hit with the pointer)

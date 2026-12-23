@@ -22,7 +22,7 @@ Links neben dem Flügel (`src/drums.js`, Maße in `drums-constants.js`): Bassdru
 
 ## Kontrabass
 
-Rechts neben dem Flügel (`src/bass.js`, Maße in `bass-constants.js`): Kontrabass (aus dem Mahagoni der Tische) auf seinem Stachel, Barhocker dahinter und vorne links ein Beistelltisch, dessen Kerze den Bass beleuchtet. Klang: Preset „Kontrabass (pizzicato)“ (`bass-sound.js`).
+Rechts neben dem Flügel (`src/bass.js`, Maße in `bass-constants.js`): Kontrabass (aus dem Mahagoni der Tische) auf seinem Stachel (mit Steg: zwei Füße, Herz und Augen, gewölbte Oberkante, auf der die Saiten liegen), Barhocker dahinter und vorne links ein Beistelltisch, dessen Kerze den Bass beleuchtet. Klang: Preset „Kontrabass (pizzicato)“ (`bass-sound.js`).
 
 - **Hinsetzen:** wie am Schlagzeug (`F`, `⌫`). Der Hocker steht hinter dem Bass, der Kopf ist oben rechts neben dem Hals (aus Spielersicht) und schaut am Griffbrett entlang nach unten.
 - **Spielen:** je Saite eine Tastenreihe, jede Taste ein Halbton höher: `Z X C …` E-Saite, `A S D …` A-Saite, `Q W E …` D-Saite, `1 2 3 …` G-Saite. Oder die Saiten anklicken: in der unteren Hälfte (Zupfen) klingt die leere Saite, in der oberen wird es vom Sattel abwärts höher (bis zur Oktave). Halten = klingt, Loslassen = gedämpft. Die Saite schwingt.
