@@ -85,7 +85,7 @@ export function createDrums(scene, onPlay) {
   function strike(role, velocity) {
     sound.hit(role, velocity);
     // the pedal and the brushes have no piece of their own
-    const piece = pieces[{ pedalhat: "hat", swirl: "snare" }[role] ?? role];
+    const piece = pieces[{ pedalhat: "hat", open: "hat", swirl: "snare" }[role] ?? role];
     if (!piece) return;
     piece.struck = performance.now();
     moving.add(piece);

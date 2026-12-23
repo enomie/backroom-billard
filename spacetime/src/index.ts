@@ -26,7 +26,7 @@ const PIANO_KEY_BYTES = 11; // the size of the unused column `piano.keys`
 const PLAYED_PIANO = 0; // note = midi number 21 to 108, velocity 0 = the key goes up
 const PLAYED_PEDAL = 1; // velocity 0 = up
 const PLAYED_DRUM = 2; // note = index in DRUMS_ROLES (src/drums-constants.js)
-const DRUM_ROLES = 9;
+const DRUM_ROLES = 10;
 const PLAYED_BASS = 3; // note = midi number 28 (E1) to 67, velocity 0 = the note ends
 const START_MONEY = 15_000; // a new account
 const MAX_MONEY = 100_000_000; // no account holds more than this

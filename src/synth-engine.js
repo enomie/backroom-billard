@@ -66,6 +66,10 @@ export function createInstrument(params, position, gain) {
     noteOff(id) {
       node?.port.postMessage({ type: "off", id });
     },
+    /** Damp everything that still rings. */
+    stop() {
+      node?.port.postMessage({ type: "stop" });
+    },
     /** A note that rings by itself (drums). */
     hit(note, velocity) {
       this.noteOff(this.noteOn(note, velocity));

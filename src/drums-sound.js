@@ -18,6 +18,8 @@ export function createDrumsSound(position) {
   return {
     /** @param {string} role — kick, snare, hat, … @param {number} velocity — 0…1 */
     hit(role, velocity) {
+      // closing the hi-hat (stick or pedal) ends the open one
+      if (role === "hat" || role === "pedalhat") sounds.get("open").instrument.stop();
       const sound = sounds.get(role);
       sound?.instrument.hit(sound.note, velocity);
     },

@@ -18,7 +18,7 @@ Flügel, Schlagzeug und Kontrabass werden vom Synth aus **Beat Studio** (eigenes
 Links neben dem Flügel (`src/drums.js`, Maße in `drums-constants.js`): Bassdrum, Snare, Hi-Hat, zwei Toms, Ride, Splash, Holzhocker mit grünem Ledersitz und ein kleiner runder Holztisch (dasselbe Modell wie beim Bass, `instrument-furniture.js`) für Glas und Zigaretten, darauf eine Kerze.
 
 - **Hinsetzen:** freie Kamera nah daran, `F` oder der Knopf; `⌫` steht auf.
-- **Spielen:** Trommeln anklicken (Mitte lauter, Rand leiser) oder antippen; Computertastatur: `Leertaste` Bassdrum, `S` Snare, `D` Hi-Hat, `A` Hi-Hat-Pedal, `F`/`G` Toms, `J` Ride, `K` Splash, `L` Besen. Getroffene Teile wippen.
+- **Spielen:** Trommeln anklicken (Mitte lauter, Rand leiser) oder antippen; Computertastatur: `Leertaste` Bassdrum, `S` Snare, `D` Hi-Hat, `H` offene Hi-Hat, `A` Hi-Hat-Pedal, `F`/`G` Toms, `J` Ride, `K` Splash, `L` Besen. Getroffene Teile wippen.
 - **Mehrspieler:** Es sitzt nur einer am Schlagzeug, und alle hören ihn und sehen die Teile wippen. So können ein Pianist und ein Drummer zusammen spielen (Regeln in [`multiplayer.md`](multiplayer.md)).
 
 ## Kontrabass
@@ -39,7 +39,7 @@ Alle angeschlossenen Geräte verbinden sich **von selbst**, auch wenn man sie sp
 
 - **Browser:** Chrome, Edge oder Firefox (Safari kann kein Web MIDI). Nur über `https://` oder `localhost`. Beim ersten Mal fragt der Browser um Erlaubnis; „Zulassen“, er merkt es sich. Wurde abgelehnt: Schloss-Symbol neben der Adresse, MIDI wieder erlauben.
 - **Am Flügel** spielt das Keyboard den Flügel: Anschlagstärke und Haltepedal (CC 64) wirken; Töne außerhalb A0 bis C8 gibt es nicht.
-- **Am Schlagzeug** spielt es das Schlagzeug nach der General-MIDI-Belegung (36 Bassdrum, 38 Snare, 42 Hi-Hat, 44 Pedal, 41/43/45 tiefes Tom, 47/48/50 hohes Tom, 49/55/57 Splash, 51/59 Ride, 39 Besen).
+- **Am Schlagzeug** spielt es das Schlagzeug nach der General-MIDI-Belegung (36 Bassdrum, 38 Snare, 42 Hi-Hat, 46 offene Hi-Hat, 44 Pedal, 41/43/45 tiefes Tom, 47/48/50 hohes Tom, 49/55/57 Splash, 51/59 Ride, 39 Besen).
 - **Mehrspieler:** Nur wer am Instrument sitzt, spielt es. Die anderen hören Anschlagstärke und Haltepedal mit.
 
 In Beat Studio funktioniert USB-MIDI ebenfalls, siehe dort `docs/MIDI.md`.

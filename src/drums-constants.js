@@ -50,6 +50,7 @@ export const DRUMS_COMPUTER_KEYS = {
   KeyS: "snare",
   KeyD: "hat",
   KeyA: "pedalhat",
+  KeyH: "open",
   KeyF: "tomhigh",
   KeyG: "tomlow",
   KeyJ: "ride",
@@ -57,13 +58,13 @@ export const DRUMS_COMPUTER_KEYS = {
   KeyL: "swirl",
 };
 /** The sounds as numbers for the database (its DRUM_ROLES is the length): only add at the end. */
-export const DRUMS_ROLES = ["kick", "snare", "hat", "pedalhat", "tomhigh", "tomlow", "ride", "splash", "swirl"];
+export const DRUMS_ROLES = ["kick", "snare", "hat", "pedalhat", "tomhigh", "tomlow", "ride", "splash", "swirl", "open"];
 /** MIDI notes (General MIDI drum map) → sound of the Jazz kit. */
 export const DRUMS_MIDI = {
   35: "kick", 36: "kick",
   37: "snare", 38: "snare", 40: "snare",
   39: "swirl",
-  42: "hat", 46: "hat",
+  42: "hat", 46: "open",
   44: "pedalhat",
   48: "tomhigh", 50: "tomhigh", 47: "tomhigh",
   41: "tomlow", 43: "tomlow", 45: "tomlow",
