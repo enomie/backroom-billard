@@ -237,6 +237,7 @@ export default {
   "settings.voiceVolume": "Voice volume",
   "settings.voiceDirect": "The voice goes live and directly between browsers, nothing is recorded. Singer and listeners can see each other's IP address. At 0 you do not connect.",
   "mic.hold": "Hold to sing",
+  "mic.key": "SPACE",
   "mic.live": "Hold Space to sing. Everyone in the room hears you then. Wear headphones. Listeners can see your IP address.",
   "mic.none": "No microphone (not allowed or not found).",
   "mic.play": "Sing",

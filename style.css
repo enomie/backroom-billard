@@ -379,9 +379,29 @@ html {
   text-align: center;
 }
 
+/* Push to sing: large, in the middle above the action bar, so that nobody misses the key */
+.sing-dock {
+  position: absolute;
+  bottom: calc(var(--bottom-button-height) + 1.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.sing-dock[hidden] {
+  display: none;
+}
+
 #btn-sing {
+  border-radius: 0.75rem;
+  padding: 0 1.5rem;
   touch-action: none;
   user-select: none;
+}
+
+#btn-sing .btn-key__cap {
+  width: auto;
+  padding: 0 0.5rem;
 }
 
 #btn-sing.is-held {
