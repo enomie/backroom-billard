@@ -1,6 +1,6 @@
 # Dart-Automat
 
-> **Status: Schritt 1 (Möbel: Automat, Wurflinie, Tische, Kerzen) ist gebaut**, gespielt werden kann noch nicht (`src/dart-machine.js`, Maße in `src/dart-constants.js`). „Vorschlag“ heißt: noch nicht entschieden.
+> **Status: Schritt 1 (Möbel) und 2 (Einzelspiel) sind gebaut.** `src/dart-machine.js` (Automat), `dart-game.js` (Zielen, Werfen, Flug, Punkte), `dart-throw.js` (was getroffen wird), `dart-sounds.js`, Werte in `dart-constants.js`. Mehrspieler und Einsatz fehlen. „Vorschlag“ heißt: noch nicht entschieden.
 
 Das dritte Spiel im Backroom, für **1 bis 4 Spieler** ([`games.md`](games.md)). Geworfen, getrunken und geraucht wird wie beim Billard und Schach: Wer betrunken, durstig oder nervös ist, trifft schlechter.
 
@@ -117,7 +117,7 @@ Alle Texte über `src/i18n`.
 ## Schritte
 
 1. **(gebaut)** Automat, Wurflinie, Tische und Kerzen (nur Möbel, auf jedem Tisch schon der Aschenbecher).
-2. Einzelspiel: Zielen, Werfen, Punkte, Anzeigen, Trinken und Rauchen am Tisch.
+2. **(gebaut)** Einzelspiel: Zielen, Werfen, Punkte, Anzeigen, Trinken und Rauchen am Tisch. Man stellt sich nah am Automaten mit `F` an die Linie; die Sachen stehen auf dem linken Tisch.
 3. Mehrspieler für bis zu 4 Spieler (Datenbank-Modul).
 4. Einsatz.
 

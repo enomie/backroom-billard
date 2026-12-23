@@ -56,14 +56,15 @@ import { applyDebugCamera } from "./debug-camera.js";
 import { createFullscreenButton } from "./fullscreen.js";
 import { createSeats } from "./seats.js";
 import { createPlaceKits } from "./place-kits.js";
-import { SEAT_PLACES, PIANO_PLACE, DRUMS_PLACE, BASS_PLACE, CHESS_PLACES, TABLE_RESERVED } from "./places.js";
+import { SEAT_PLACES, PIANO_PLACE, DRUMS_PLACE, BASS_PLACE, CHESS_PLACES, DART_PLACE, TABLE_RESERVED } from "./places.js";
 import { PLACE_REACH, PLACE_LOOK_YAW, PLACE_LOOK_DOWN, PLACE_LOOK_UP, PLACE_LOOK_TOUCH } from "./places-constants.js";
 import { createChatBox } from "./chat-box.js";
 import { createDrinkMenu } from "./drink-menu.js";
 import { createWallLamps } from "./wall-lamps.js";
 import { createPictures } from "./pictures.js";
 import { createDartMachine } from "./dart-machine.js";
-import { onDartTables, DART_ASHTRAY_LOCAL, DART_ASHTRAY_SCALE } from "./dart-constants.js";
+import { createDartGame } from "./dart-game.js";
+import { onDartTables, dartWorld, DART_ASHTRAY_LOCAL, DART_ASHTRAY_SCALE, DART_DEPTH, DART_REACH } from "./dart-constants.js";
 import { createRadio } from "./radio.js";
 import { createLightSwitch } from "./light-switch.js";
 import { createCoinBox } from "./coin-box.js";
@@ -266,6 +267,8 @@ let chess = null; // the game on the chess table (chess-game.js)
 let chessGuests = [null, null]; // multiplayer: who sits on the chess chairs [white, black]
 let chessMine = null; // and my colour there ("w", "b" or null)
 let myPlace = null; // where I sit (places.js), or null
+let dartGame = null; // darts at the machine (dart-game.js)
+let dartAshtray = null; // the ashtray on the left dart table: hidden while mine stands there
 let takenRows = []; // multiplayer: the chairs and stools that are taken: [{ place, guest, mine }]
 const placeKits = new Map(); // guest (hex, "me": myself) → { place, kit }: whose things stand where
 /** The multiplayer game (null fields in single player): is one running, and is it this guest's turn. */
@@ -461,8 +464,8 @@ function setupLightingAndRoom() {
   });
   candles = createCandles(scene);
   ashtrays = createAshtrays(scene, TABLE_RESERVED);
-  createDartMachine(scene);
-  for (const { x, y, z } of onDartTables(DART_ASHTRAY_LOCAL)) ashtrays.makePlaced(x, y, z, DART_ASHTRAY_SCALE);
+  dartGame = createDartGame(createDartMachine(scene), playerState);
+  [dartAshtray] = onDartTables(DART_ASHTRAY_LOCAL).map(({ x, y, z }) => ashtrays.makePlaced(x, y, z, DART_ASHTRAY_SCALE));
   glasses = createGlasses(scene, [...candles.taken, ...ashtrays.taken, ...TABLE_RESERVED]);
   bottles = createBottles(scene, glasses.taken);
   cigarettes = createCigarettes(scene, ashtrays.slots);
@@ -1154,6 +1157,7 @@ function setupControls() {
       // Mouse look: only while dragging (button down)
       if (freeLookDragging) {
         freeClickDistance += Math.abs(e.movementX) + Math.abs(e.movementY);
+        if (myPlace === DART_PLACE) return dartGame.drag(e.movementX, e.movementY); // (at the machine the pointer moves the crosshair)
         look(-e.movementX * FREE_CAM_LOOK_SENSITIVITY, -e.movementY * FREE_CAM_LOOK_SENSITIVITY);
       }
       return;
@@ -1189,6 +1193,9 @@ function setupControls() {
         if (cameraMove.active || (mpMode && !drumsMine) || !drums.keyDown(e.code, e.repeat)) return; // (the other keys keep working at the drums)
       } else if (myPlace === BASS_PLACE) {
         if (cameraMove.active || (mpMode && !bassMine) || !bass.keyDown(e.code, e.repeat)) return;
+      } else if (myPlace === DART_PLACE) {
+        if (e.code !== "KeyE" || cameraMove.active) return;
+        if (!e.repeat) dartGame.hold();
       } else if (myPlace !== PIANO_PLACE) {
         return;
       } else if (!cameraMove.active) {
@@ -1203,12 +1210,22 @@ function setupControls() {
     "keyup",
     (e) => {
       if (!piano) return;
+      if (e.code === "KeyE") dartGame.release();
       if (bass.keyUp(e.code)) e.stopPropagation();
       if (piano.keyUp(e.code) || myPlace === PIANO_PLACE) e.stopPropagation(); // at the piano the keys are not for the game
     },
     true
   );
   document.getElementById("btn-seat").addEventListener("click", toggleSeat);
+
+  // Throw: holding the button is the same as holding E
+  const throwButton = document.getElementById("btn-throw");
+  throwButton.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    throwButton.setPointerCapture(e.pointerId);
+    dartGame.hold();
+  });
+  for (const type of ["pointerup", "pointercancel"]) throwButton.addEventListener(type, () => dartGame.release());
 
   // Keyboard: C switches the camera, N resets; E shoots; in cue view arrow keys / A & D aim; in free camera mode WASD move, space goes up and shift goes down.
   window.addEventListener("keydown", (e) => {
@@ -1305,7 +1322,8 @@ function setupControls() {
         if (Math.abs(dx) > 3 || Math.abs(dy) > 3) touchMoved = true;
         touchX = e.touches[0].clientX;
         touchY = e.touches[0].clientY;
-        look(dx * PLACE_LOOK_TOUCH, dy * PLACE_LOOK_TOUCH); // (the picture follows the finger)
+        if (myPlace === DART_PLACE) dartGame.drag(dx, dy);
+        else look(dx * PLACE_LOOK_TOUCH, dy * PLACE_LOOK_TOUCH); // (the picture follows the finger)
       } else if (camMode === "free" && e.touches.length === 1) {
         // Free camera: swipe sideways = turn, swipe up = closer, down = further away
         const dx = e.touches[0].clientX - touchX;
@@ -1538,6 +1556,8 @@ function nearestPlace() {
     if (chair) return chair;
   }
   if (best) return best;
+  const dartFront = dartWorld(0, DART_DEPTH); // (single player only so far)
+  if (!mpMode && Math.hypot(camera.position.x - dartFront.x, camera.position.z - dartFront.z) < DART_REACH) return DART_PLACE;
   if (drums?.isNear(camera)) return DRUMS_PLACE;
   if (bass?.isNear(camera)) return BASS_PLACE;
   return piano?.isNear(camera) ? PIANO_PLACE : null;
@@ -1608,7 +1628,9 @@ function renderSeatButton() {
   const atDrums = (myPlace ?? near) === DRUMS_PLACE;
   const atBass = (myPlace ?? near) === BASS_PLACE;
   const kind = atPiano ? "piano" : atDrums ? "drums" : atBass ? "bass" : null;
-  const label = taken ? t(`${kind}.taken`, { name: sitter }) : t(kind ? `${kind}.${myPlace ? "leave" : "play"}` : myPlace ? "seat.leave" : "seat.sit");
+  const atDart = (myPlace ?? near) === DART_PLACE;
+  const game = atDart ? "dart" : kind;
+  const label = taken ? t(`${kind}.taken`, { name: sitter }) : t(game ? `${game}.${myPlace ? "leave" : "play"}` : myPlace ? "seat.leave" : "seat.sit");
   const button = document.getElementById("btn-seat");
   if (button.disabled !== taken) button.disabled = taken; // (somebody else sits there)
   const labelElement = document.getElementById("seat-label");
@@ -2324,6 +2346,8 @@ function gameLoop(currentTime) {
   if (camMode === "free" && !cameraMove.active) updateFreeCamera(Math.min(frameSeconds, 0.1)); // real frame time, so the speed does not depend on the physics cap
   updateCamera(frameSeconds);
   chess.update(frameSeconds, CHESS_PLACES.includes(myPlace));
+  dartAshtray.mesh.visible = myPlace !== DART_PLACE;
+  dartGame.update(frameSeconds, camera, myPlace === DART_PLACE);
   if (myPlace && mpMode && mpGame.running && mpGame.myTurn) leaveSeat(); // my turn: the table comes first
   renderSeatButton();
   renderCoinBoxButton();

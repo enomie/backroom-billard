@@ -1,6 +1,6 @@
 /**
  * The dart machine (a plain mahogany cabinet in the style of the 1960s) with its brass throw line and
- * two side tables. Looks only so far. Dimensions: dart-constants.js, see _docs/dart.md.
+ * two side tables. Dimensions: dart-constants.js, see _docs/dart.md.
  */
 import * as THREE from "three";
 import * as C from "./dart-constants.js";
@@ -30,7 +30,9 @@ function panel(width, height, draw, { lit = false, pixels = 1600 } = {}) {
   paint();
   document.fonts.load(`40px ${FONT}`).then(paint); // (again once the lettering's font is there)
   const material = lit ? new THREE.MeshBasicMaterial({ map, color: 0xd8d0c0 }) : new THREE.MeshStandardMaterial({ map, roughness: 0.4 });
-  return new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+  mesh.userData.repaint = paint;
+  return mesh;
 }
 
 function lettering(ctx, text, x, y, size, color) {
@@ -96,22 +98,30 @@ function drawBoard(ctx, size) {
   ctx.fillRect(0, 0, size, size);
 }
 
-/** A score display, dark: the unlit segments of three digits behind red glass. */
-function drawDisplay(ctx, w, h) {
+/** The segments of each figure: top, upper right, lower right, bottom, lower left, upper left, middle. */
+const SEGMENTS = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"];
+
+/** A score display behind red glass: three digits, lit where `value` says so (null: dark). */
+function drawDisplay(ctx, w, h, value) {
   ctx.fillStyle = "#1a0503";
   ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "#4a100a";
-  ctx.lineWidth = h * 0.08;
+  const digits = value === null ? "" : String(value).padStart(3, " ");
   const digit = w / 3.4;
   const [dw, dh] = [digit * 0.55, h * 0.68];
+  ctx.lineWidth = h * 0.09;
   for (let i = 0; i < 3; i++) {
     const x = w / 2 + (i - 1) * digit - dw / 2;
     const y = (h - dh) / 2;
-    ctx.strokeRect(x, y, dw, dh);
-    ctx.beginPath();
-    ctx.moveTo(x, h / 2);
-    ctx.lineTo(x + dw, h / 2);
-    ctx.stroke();
+    const [l, r, t, m, b] = [x, x + dw, y, y + dh / 2, y + dh];
+    const lines = { a: [l, t, r, t], b: [r, t, r, m], c: [r, m, r, b], d: [l, b, r, b], e: [l, m, l, b], f: [l, t, l, m], g: [l, m, r, m] };
+    const lit = SEGMENTS[digits[i]] ?? "";
+    for (const [name, [x1, y1, x2, y2]] of Object.entries(lines)) {
+      ctx.strokeStyle = lit.includes(name) ? "#ff3b22" : "#3a0d08";
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
   }
 }
 
@@ -216,11 +226,15 @@ export function createDartMachine(scene) {
   root.add(desk);
   const length = Math.hypot(K - F, D - T);
   box(W - 0.08, length - 0.04, 0.008, black, 0, 0, 0.002, desk);
+  const scores = [null, null, null, null];
+  const displays = [];
+  const lamps = [];
   for (let player = 0; player < 4; player++) {
     const x = player % 2 ? 0.15 : -0.15;
     const y = player < 2 ? 0.07 : -0.065;
-    add(panel(0.16, 0.07, drawDisplay, { lit: true }), x + 0.025, y, 0.0075, desk);
-    add(new THREE.Mesh(new THREE.SphereGeometry(0.016, 20, 12), lampOff), x - 0.09, y, 0.006, desk);
+    const display = panel(0.16, 0.07, (ctx, w, h) => drawDisplay(ctx, w, h, scores[player]), { lit: true });
+    displays.push(add(display, x + 0.025, y, 0.0075, desk));
+    lamps.push(add(new THREE.Mesh(new THREE.SphereGeometry(0.016, 20, 12), lampOff), x - 0.09, y, 0.006, desk));
     const number = panel(0.035, 0.035, (ctx, w, h) => {
       ctx.fillStyle = "#c7b083";
       ctx.fillRect(0, 0, w, h);
@@ -240,6 +254,7 @@ export function createDartMachine(scene) {
   }
   add(panel(W - 0.1, 0.5, drawFront, { pixels: 1000 }), 0, 0.36, D + 0.002);
 
+  const waiting = [[], [], [], []];
   // the darts wait in mahogany holders on the sides, point down, three of each player
   for (let player = 0; player < 4; player++) {
     const side = player % 2 ? 1 : -1;
@@ -249,6 +264,7 @@ export function createDartMachine(scene) {
     for (let i = -1; i <= 1; i++) {
       const dart = add(createDart(player), x, y - C.DART_TIP, C.DART_HOLDER_Z + i * C.DART_HOLDER_SPACING);
       dart.rotation.y = Math.PI / 4 + i * 0.3;
+      waiting[player].push(dart);
     }
   }
 
@@ -262,5 +278,22 @@ export function createDartMachine(scene) {
 
   receiveWallLampsDeep(root);
   scene.add(root);
-  return root;
+
+  const lampOn = new THREE.MeshBasicMaterial({ color: 0xff5a30, toneMapped: false });
+  return {
+    root,
+    /** The score of a player (0 to 3) on his display; null = dark. */
+    showScore(player, value) {
+      if (scores[player] === value) return;
+      scores[player] = value;
+      displays[player].userData.repaint();
+    },
+    setLamp(player, on) {
+      lamps[player].material = on ? lampOn : lampOff;
+    },
+    /** The darts of a player in their holder (away while he has them). */
+    showDarts(player, inHolder) {
+      for (const dart of waiting[player]) dart.visible = inHolder;
+    },
+  };
 }

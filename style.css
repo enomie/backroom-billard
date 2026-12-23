@@ -2222,3 +2222,83 @@ body.at-chess #match {
   display: flex;
   gap: 0.4rem;
 }
+
+/* Darts: the crosshair, and above the action bar the score, the strength and the throw button (see _docs/dart.md). */
+#dart-cross {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+#dart-cross::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  box-sizing: border-box;
+  border: 2px solid #ffd45a;
+  border-radius: 50%;
+  background:
+    linear-gradient(#ffd45a, #ffd45a) center / 100% 1px no-repeat,
+    linear-gradient(#ffd45a, #ffd45a) center / 1px 100% no-repeat;
+}
+
+.dart-hud {
+  position: absolute;
+  left: 50%;
+  bottom: 4.5rem;
+  transform: translateX(-50%);
+  width: min(90%, 18rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dart-hud[hidden],
+#dart-cross[hidden] {
+  display: none;
+}
+
+.dart-hud__status {
+  margin: 0;
+  color: #f6ecd2;
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+}
+
+.dart-meter {
+  position: relative;
+  width: 100%;
+  height: 0.6rem;
+  border-radius: 0.3rem;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.dart-meter__zone {
+  position: absolute;
+  left: 62%;
+  width: 16%;
+  height: 100%;
+  background: #3fae62;
+}
+
+.dart-meter__mark {
+  position: absolute;
+  top: -0.2rem;
+  width: 4px;
+  height: 1rem;
+  margin-left: -2px;
+  background: #fff;
+}
+
+.dart-hud .btn-key {
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+}

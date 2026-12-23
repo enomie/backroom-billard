@@ -79,3 +79,45 @@ export const DART_FIN = [[0.002, 0], [0.021, 0.021], [0.02, 0.04], [0.013, DART_
 export const DART_HOLDER_HEIGHTS = [1.48, 1.2];
 export const DART_HOLDER_Z = 0.13;
 export const DART_HOLDER_SPACING = 0.055;
+
+/* ---- Playing (see _docs/dart.md) ------------------------------------------------------------------------------------ */
+
+/** Points of a game; a single player practises. */
+export const DART_GAME_POINTS = 301;
+/** Sit down (F) when the free camera is this close to the front of the machine (along the floor, m). */
+export const DART_REACH = 1.2;
+/** Seen from the throw line: eye height, the height looked at, field of view (degrees; narrower than in the room: the board is small). */
+export const DART_EYE_HEIGHT = 1.65;
+export const DART_LOOK_HEIGHT = 1.38;
+export const DART_FOV = 38;
+/** The things of the player at the left table, offsets from its middle. */
+export const DART_SPOTS = { glass: [0.1, 0.09], pack: [-0.11, 0.06], lighter: [0, 0.15], ashtray: DART_ASHTRAY_LOCAL };
+
+/** The crosshair stays inside this ellipse on the wall: height of its middle, half width, half height. */
+export const AIM_CENTER_HEIGHT = 1.5;
+export const AIM_HALF_WIDTH = 0.95;
+export const AIM_HALF_HEIGHT = 0.88;
+/** It circles even when sober (m); the player's condition (rad, player-state.js) is turned into meters with this factor. */
+export const AIM_TREMOR = 0.015;
+export const AIM_CONDITION = 1.6;
+/** Scatter of every throw (m). */
+export const THROW_SCATTER = 0.006;
+/** Holding the throw: seconds for the power to go up and down once; the good zone; meters of height per unit outside it. */
+export const POWER_SECONDS = 1.4;
+export const POWER_ZONE = [0.62, 0.78];
+export const POWER_DROP = 0.9;
+/** Weaker than this, the dart does not reach the machine. */
+export const POWER_SHORT = 0.25;
+/** Flight: seconds, height of the arc (m), where the hand lets go [x, y, before the throw line towards the board]. */
+export const FLIGHT_SECONDS = 0.42;
+export const FLIGHT_ARC = 0.12;
+export const FLIGHT_FROM = [0.12, 1.55, 0.3];
+/** How deep the point goes in (m). */
+export const STICK_DEPTH = 0.01;
+/** A dart near a wire (m) bounces off with this chance. */
+export const WIRE_WIDTH = 0.0015;
+export const WIRE_CHANCE = 0.35;
+/** Pause after the last dart of a turn before the darts come back (s). */
+export const TURN_PAUSE = 1.8;
+/** Loudness of the dart sounds. */
+export const DART_GAIN = { board: 0.35, wood: 0.3, metal: 0.18, floor: 0.15 };
