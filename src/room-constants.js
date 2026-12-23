@@ -63,10 +63,10 @@ export const LAMP_COLOR_CABLE = 0x050505;
  */
 export const BALL_REFLECTION_SIZE = 256;
 export const BALL_REFLECTION_INTENSITY = 1;
-export const METAL_REFLECTION_INTENSITY = 1.5; // chrome, brass and steel: the room is dark
+export const METAL_REFLECTION_INTENSITY = 1; // chrome, brass and steel: the room is dark
 export const METAL_REFLECTION_FROM = [2, 1.4, 0];
 export const METAL_STUDIO_COLOR = 0xfff0dc; // light strips that only the metals see
-export const METAL_STUDIO_BRIGHTNESS = 3;
+export const METAL_STUDIO_BRIGHTNESS = 2;
 export const LAMP_REFLECTION_GLOW = 14;
 
 /** Spot light of each lamp. */

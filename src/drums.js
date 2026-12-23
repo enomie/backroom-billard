@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import * as C from "./drums-constants.js";
+import { addContactShadow } from "./contact-shadow.js";
 import { addDrum, cymbalGeometry, drumMaterials } from "./drum-model.js";
 import { createDrumsSound } from "./drums-sound.js";
 import { PLAYED_DRUM } from "./multiplayer-constants.js";
@@ -60,6 +61,12 @@ export function createDrums(scene, onPlay) {
   addWoodStool(root, C.DRUMS_STOOL);
   const [sx, sz] = C.DRUMS_STOOL;
   addSideTable(root, C.DRUMS_SIDE_TABLE);
+  // shadows on the floor: one wide under the kit, darker ones under the drums and the furniture
+  addContactShadow(root, 0, -0.1, 1.7, 1.2, 0.55);
+  for (const name of ["kick", "tomlow", "snare"]) addContactShadow(root, C.DRUMS_PIECES[name][0], C.DRUMS_PIECES[name][2], 0.55);
+  for (const name of ["hat", "splash", "ride"]) addContactShadow(root, C.DRUMS_PIECES[name][0], C.DRUMS_PIECES[name][2], 0.4);
+  addContactShadow(root, sx, sz, 0.55);
+  addContactShadow(root, C.DRUMS_SIDE_TABLE[0], C.DRUMS_SIDE_TABLE[1], 0.55);
 
   receiveWallLampsDeep(root);
   scene.add(root);

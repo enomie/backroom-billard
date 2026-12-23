@@ -8,6 +8,7 @@ import { createBassSound } from "./bass-sound.js";
 import { PLAYED_BASS } from "./multiplayer-constants.js";
 import { addSideTable } from "./instrument-furniture.js";
 import { mahoganyMaterial } from "./wood.js";
+import { addContactShadow } from "./contact-shadow.js";
 
 /** @param {(what: number, note: number, velocity: number) => void} [onPlay] — what this guest plays (for the others) */
 export function createBass(scene, onPlay) {
@@ -122,6 +123,9 @@ export function createBass(scene, onPlay) {
   // bar stool (the same as at the bar) and side table
   addBarStool(root, ...C.BASS_STOOL);
   addSideTable(root, C.BASS_SIDE_TABLE);
+  addContactShadow(root, 0, -0.08, 0.8, 0.6); // the bass on its end pin
+  addContactShadow(root, C.BASS_STOOL[0], C.BASS_STOOL[1], 0.6);
+  addContactShadow(root, C.BASS_SIDE_TABLE[0], C.BASS_SIDE_TABLE[1], 0.55);
 
   receiveWallLampsDeep(root);
   scene.add(root);

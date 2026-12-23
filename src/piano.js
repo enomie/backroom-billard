@@ -47,6 +47,7 @@ import {
 } from "./piano-constants.js";
 import { PLAYED_PIANO, PLAYED_PEDAL } from "./multiplayer-constants.js";
 import { createPianoSound } from "./piano-sound.js";
+import { addContactShadow } from "./contact-shadow.js";
 
 /**
  * The outline of a grand piano seen from above, as a shape in the XY plane whose y is the distance
@@ -181,6 +182,9 @@ export function createPiano(scene, onPlay) {
     stool.add(leg);
   }
   root.add(stool);
+  addContactShadow(root, 0, 0.1, PIANO_WIDTH * 1.35, PIANO_LENGTH * 1.2, 0.6);
+  for (const [x, z] of legs) addContactShadow(root, x, z, 0.3);
+  addContactShadow(root, 0, stool.position.z, PIANO_STOOL_WIDTH * 1.4, PIANO_STOOL_DEPTH * 1.8);
 
   receiveWallLampsDeep(root);
   scene.add(root);
