@@ -24,7 +24,7 @@ Links neben dem Flügel (`src/drums.js`, Maße in `drums-constants.js`): Bassdru
 
 Rechts neben dem Flügel (`src/bass.js`, Maße in `bass-constants.js`): Kontrabass auf seinem Stachel, Barhocker und Beistelltisch mit Kerze. Klang: Preset „Kontrabass (pizzicato)“ (`bass-sound.js`).
 
-- **Hinsetzen:** wie am Schlagzeug (`F`, `⌫`).
+- **Hinsetzen:** wie am Schlagzeug (`F`, `⌫`). Der Hocker steht hinter dem Bass, der Kopf ist darüber gebeugt und schaut von oben auf die Saiten.
 - **Spielen:** je Saite eine Tastenreihe, jede Taste ein Halbton höher: `Z X C …` E-Saite, `A S D …` A-Saite, `Q W E …` D-Saite, `1 2 3 …` G-Saite. Oder die Saiten anklicken: unten die leere Saite, auf dem Griffbrett nach oben höher (eine Oktave). Halten = klingt, Loslassen = gedämpft. Die Saite schwingt.
 - **USB-MIDI:** wer am Bass sitzt, spielt ihn (E1 bis G4).
 - **Mehrspieler:** wie am Flügel (Tabelle `bass`, `sit_bass`, `leave_bass`).

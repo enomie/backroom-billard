@@ -1,6 +1,6 @@
 /**
  * The double bass with its bar stool and side table (meters), at the wall opposite the door, right of the grand piano.
- * Local frame: origin on the floor at the end pin, +z = towards the audience, +x = the side of the stool.
+ * Local frame: origin on the floor at the end pin, +z = towards the audience, +x = the side of the table. The player sits behind the bass.
  * See _docs/instruments.md.
  */
 export const BASS_X = 2.7;
@@ -8,9 +8,9 @@ export const BASS_Z = -11.3;
 /** Turn about the vertical axis (rad): towards the billard table. */
 export const BASS_TURN = -0.35;
 
-/** The instrument itself: turned towards the stool (rad) and leaning back (rad). */
-export const BASS_BODY_TURN = 1.1;
-export const BASS_BODY_LEAN = -0.08;
+/** The instrument itself: turned a little (rad) and leaning back towards the player (rad). */
+export const BASS_BODY_TURN = 0.15;
+export const BASS_BODY_LEAN = -0.12;
 /** End pin, then the body from bottom to top, and its thickness. */
 export const BASS_PIN = 0.14;
 export const BASS_BODY_HEIGHT = 1.1;
@@ -28,9 +28,9 @@ export const BASS_OPEN_NOTES = [28, 33, 38, 43];
 export const BASS_TOP_NOTE = 67;
 
 /** The bar stool: x, z, seat height, radius. */
-export const BASS_STOOL = [0.56, 0.08, 0.74, 0.17];
+export const BASS_STOOL = [0.16, -0.44, 0.74, 0.17];
 /** A small round table beside the stool: x, z, height, radius. */
-export const BASS_SIDE_TABLE = [1.05, -0.2, 0.66, 0.23];
+export const BASS_SIDE_TABLE = [0.88, -0.58, 0.66, 0.23];
 /** The things on it: offsets from its middle. */
 export const BASS_SPOTS = { glass: [-0.08, -0.03], ashtray: [0.06, -0.08], pack: [0.09, 0.04], lighter: [-0.03, -0.11] };
 
@@ -40,9 +40,18 @@ export const BASS_COLOR_BRIDGE = 0xc99c66;
 export const BASS_COLOR_STRING = 0xd8d4c8;
 
 export const BASS_ENTER_DISTANCE = 1.4;
-/** Where his eyes are (x, z, height): a step back from the strings, so that he sees them. */
-export const BASS_EYE = [0.74, 0.32];
-export const BASS_EYE_HEIGHT = 1.55;
+/**
+ * Where the player's eyes are and what he looks at, both in the instrument's own frame (x to the side of the neck, y up,
+ * z out of the belly): his head is bent over the upper body, so that he looks down onto the strings.
+ */
+export const BASS_EYE = [0.22, 1.75, 0.52];
+export const BASS_LOOK = [0, 0.92, 0.16];
+/** A point of the instrument in the bass's frame (leaning, then turned): [x, y, z]. */
+export function bassPoint([x, y, z]) {
+  const up = y * Math.cos(BASS_BODY_LEAN) - z * Math.sin(BASS_BODY_LEAN);
+  const out = y * Math.sin(BASS_BODY_LEAN) + z * Math.cos(BASS_BODY_LEAN);
+  return [x * Math.cos(BASS_BODY_TURN) + out * Math.sin(BASS_BODY_TURN), up, -x * Math.sin(BASS_BODY_TURN) + out * Math.cos(BASS_BODY_TURN)];
+}
 export const BASS_CLICK_DISTANCE = 3;
 /** How long a plucked string swings (s). */
 export const BASS_SHAKE_SECONDS = 0.8;
