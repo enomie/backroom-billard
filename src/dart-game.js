@@ -264,7 +264,10 @@ export function createDartGame(machine, player, onThrow) {
     const status = lines.join("\n");
     const line = element("dart-status");
     if (line.textContent !== status) line.textContent = status;
-    element("dart-mark").style.left = `${(holdSince === null ? 0 : power()) * 100}%`;
+    const strength = holdSince === null ? 0 : power();
+    const [low, high] = C.POWER_ZONE;
+    element("dart-mark").style.left = element("dart-fill").style.width = `${strength * 100}%`;
+    element("dart-zone").classList.toggle("is-hit", strength >= low && strength <= high);
     setHidden("dart-throwing", staking() || (playing() && !myTurn()));
     const cross = element("dart-cross");
     const show = ready();

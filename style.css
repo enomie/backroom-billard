@@ -2365,26 +2365,44 @@ body.at-chess #match {
 .dart-meter {
   position: relative;
   width: 100%;
-  height: 0.6rem;
-  border-radius: 0.3rem;
-  background: rgba(0, 0, 0, 0.55);
+  height: 1.1rem;
+  border: 1px solid rgba(253, 230, 138, 0.65);
+  border-radius: 0.35rem;
+  background: rgba(40, 32, 22, 0.9);
 }
 
+.dart-meter__fill {
+  position: absolute;
+  left: 0;
+  width: 0;
+  height: 100%;
+  border-radius: 0.3rem 0 0 0.3rem;
+  background: linear-gradient(90deg, #8a5a14, #f2b63c);
+}
+
+/* above the fill and a little see-through, so the fill shows inside it; it lights up while letting go would be right */
 .dart-meter__zone {
   position: absolute;
   left: 62%;
   width: 16%;
   height: 100%;
-  background: #3fae62;
+  background: rgba(63, 200, 105, 0.75);
+}
+
+.dart-meter__zone.is-hit {
+  background: #6dff9b;
+  box-shadow: 0 0 10px 2px rgba(109, 255, 155, 0.8);
 }
 
 .dart-meter__mark {
   position: absolute;
-  top: -0.2rem;
+  top: -0.25rem;
   width: 4px;
-  height: 1rem;
+  height: calc(100% + 0.5rem);
   margin-left: -2px;
+  border-radius: 2px;
   background: #fff;
+  box-shadow: 0 0 4px #000;
 }
 
 .dart-hud .btn-key {
