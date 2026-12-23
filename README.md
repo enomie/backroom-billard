@@ -87,7 +87,7 @@ Stand: volle Bildrate des Monitors (75 fps bei 75 Hz, 120 fps auf einem 120-Hz-M
 | `chat-box.js` | Chat im Mehrspieler: Eingabefeld (`Enter`), eigene Nachricht, Handy-Knopf; die Sprechblase über dem Kopf zeichnet `face-ball.js` |
 | `radio.js`, `radio-audio.js`, `radio-metadata.js`, `radio-constants.js` | Sideboard mit Radio, Stream, Titelanzeige und Raumklang über zwei Lautsprecher |
 | `audio.js`, `shot-sounds.js`, `collision-sounds.js`, `cup-sounds.js`, `rolling-sound.js`, `synth-utils.js`, `sound-constants.js` | Audio-Kontext und alle generierten Klänge |
-| `piano.js`, `drums.js`, `bass.js`, `*-sound.js`, `synth-engine.js`, `beat-studio/` | Flügel, Jazz-Schlagzeug und Kontrabass, gespielt vom Synth aus Beat Studio (Kopie, `npm run sync:synth`), USB-MIDI |
+| `piano.js`, `drums.js`, `bass.js`, `bass-body.js`, `*-sound.js`, `synth-engine.js`, `beat-studio/` | Flügel, Jazz-Schlagzeug und Kontrabass, gespielt vom Synth aus Beat Studio (Kopie, `npm run sync:synth`), USB-MIDI |
 | `cue-model.js`, `cue-constants.js` | Der Queue (Gummispitze, Zwinge, Ahorn-Schaft, Messing-Verbindung, dunkles Griffstück) und seine Haltepose nach dem Stoß |
 | `furniture.js`, `furniture-constants.js` | Runde Tische mit Clubsesseln |
 | `chess-table.js`, `chess-table-constants.js` | Schachtisch mit Holzstühlen und Stechuhr-Box |
