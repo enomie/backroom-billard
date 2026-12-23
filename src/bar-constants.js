@@ -61,6 +61,18 @@ export const BACKBAR_BOTTLE_SEED = 7;
 export const BACKBAR_LAMP_CLEARANCE = 0.3;
 
 /**
+ * Cabinets under the back bar, against the wall: depth into the room, number of doors, how far the black marble
+ * top (at the height of the bar counter) reaches over the wood at the front and at both sides; the top is as
+ * wide as the frame of the back bar (m).
+ */
+export const CABINET_DEPTH = 0.4;
+export const CABINET_DOORS = 5;
+export const CABINET_TOP_OVERHANG = 0.1;
+export const CABINET_TOP_CORNER_RADIUS = 0.07;
+export const CABINET_COLOR_MARBLE_GROUND = "#0e0e10";
+export const CABINET_COLOR_MARBLE_VEIN = "200,200,205";
+
+/**
  * Shelf lighting: an LED strip under the front edge of each shelf and the soft light it throws on
  * the wall below (a faded plane, no real light: it costs nothing per pixel). Color, strip
  * thickness, height of the light on the wall (m) and its strength (0…1).

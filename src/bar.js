@@ -43,16 +43,16 @@ import {
   STOOL_SPACING,
 } from "./bar-constants.js";
 
-/** White marble with soft grey veins. */
-function marbleTexture() {
+/** Marble with soft veins: ground color and vein color ("r,g,b"). */
+function marbleTexture(ground, veinColor) {
   const c = document.createElement("canvas");
   c.width = 1024;
   c.height = 512;
   const ctx = c.getContext("2d");
-  ctx.fillStyle = "#f4f1ec";
+  ctx.fillStyle = ground;
   ctx.fillRect(0, 0, c.width, c.height);
   const vein = (x, y, length, width, alpha) => {
-    ctx.strokeStyle = `rgba(${BAR_COLOR_MARBLE_VEIN}, ${alpha})`;
+    ctx.strokeStyle = `rgba(${veinColor}, ${alpha})`;
     ctx.lineWidth = width;
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -75,9 +75,9 @@ function marbleTexture() {
   return tex;
 }
 
-/** The marble of the top and of the back bar. */
-export function marbleMaterial() {
-  return new THREE.MeshPhysicalMaterial({ color: BAR_COLOR_MARBLE, map: marbleTexture(), roughness: 0.12, clearcoat: 0.5, clearcoatRoughness: 0.08 });
+/** The marble of the top and of the back bar (white unless said otherwise). */
+export function marbleMaterial(color = BAR_COLOR_MARBLE, ground = "#f4f1ec", veinColor = BAR_COLOR_MARBLE_VEIN) {
+  return new THREE.MeshPhysicalMaterial({ color, map: marbleTexture(ground, veinColor), roughness: 0.12, clearcoat: 0.5, clearcoatRoughness: 0.08 });
 }
 
 /** A rounded rectangle in the XY plane (centered). */
@@ -95,6 +95,29 @@ function roundedRect(width, height, radius) {
   s.lineTo(x, y + radius);
   s.quadraticCurveTo(x, y, x + radius, y);
   return s;
+}
+
+/**
+ * A counter top from its plan view (x, y = -z), with rounded edges; lies flat, its underside
+ * BAR_TOP_EDGE_ROUND below y = 0.
+ */
+export function slabGeometry(topShape) {
+  const plate = new THREE.ExtrudeGeometry(topShape, {
+    depth: BAR_TOP_THICKNESS - 2 * BAR_TOP_EDGE_ROUND,
+    bevelEnabled: true,
+    bevelThickness: BAR_TOP_EDGE_ROUND,
+    bevelSize: BAR_TOP_EDGE_ROUND,
+    bevelSegments: 3,
+    curveSegments: 10,
+  });
+  // texture coordinates over the plan view (the extrusion's x/y)
+  plate.computeBoundingBox();
+  const bb = plate.boundingBox;
+  const uv = plate.attributes.uv;
+  const pos = plate.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), (pos.getY(i) - bb.min.y) / (bb.max.y - bb.min.y));
+  plate.rotateX(-Math.PI / 2); // the extrusion (z) becomes up (y), the shape's y becomes -z
+  return plate;
 }
 
 /**
@@ -142,22 +165,7 @@ export function createBar(scene, glasses, bottles) {
 
   // the top: a rounded plate with rounded edges, lying flat
   const topShape = roundedRect(BAR_WIDTH + 2 * BAR_TOP_OVERHANG, BAR_DEPTH + 2 * BAR_TOP_OVERHANG, BAR_TOP_CORNER_RADIUS);
-  const plate = new THREE.ExtrudeGeometry(topShape, {
-    depth: BAR_TOP_THICKNESS - 2 * BAR_TOP_EDGE_ROUND,
-    bevelEnabled: true,
-    bevelThickness: BAR_TOP_EDGE_ROUND,
-    bevelSize: BAR_TOP_EDGE_ROUND,
-    bevelSegments: 3,
-    curveSegments: 10,
-  });
-  // texture coordinates over the plan view (the extrusion's x/y)
-  plate.computeBoundingBox();
-  const bb = plate.boundingBox;
-  const uv = plate.attributes.uv;
-  const pos = plate.attributes.position;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), (pos.getY(i) - bb.min.y) / (bb.max.y - bb.min.y));
-  plate.rotateX(-Math.PI / 2); // the extrusion (z) becomes up (y), the shape's y becomes -z
-  const top = new THREE.Mesh(plate, marble);
+  const top = new THREE.Mesh(slabGeometry(topShape), marble);
   top.position.y = BAR_HEIGHT - BAR_TOP_THICKNESS + BAR_TOP_EDGE_ROUND;
   root.add(top);
 

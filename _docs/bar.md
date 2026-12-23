@@ -30,6 +30,7 @@ Eine Bar an der langen Wand **gegenüber dem Radio** (`x = -ROOM_WIDTH/2`, in H�
 Hinter der Bar, an der Wand (`src/backbar.js`):
 
 - **Rückwand:** 3,6 m breit, 3 m hoch, 6 cm dick, direkt an der Wand. **Bis zur Höhe des Bar-Pults (1,2 m) Holz** (wie die Wandvertäfelung), darüber **Marmor** wie die Platte.
+- **Kästen:** unten an der Wand eine Kastenzeile mit 5 Türen (Holz und Sockelleiste wie die Vertäfelung, Messingknöpfe), 0,4 m tief. Darauf eine **schwarze Marmorplatte** auf Pulthöhe, 0,5 m tief, so breit wie der Rahmen, steht vorne und an beiden Seiten 10 cm über, vorne abgerundete Ecken (`back-cabinets.js`, `CABINET_*`).
 - **Rahmen:** links, rechts und oben ein Holzrahmen im Holz der Wandvertäfelung, 7 cm breit und 8 cm tief (steht 2 cm vor dem Marmor), außen um den Marmor herum (`BACKBAR_FRAME_*`). Die Maserung läuft oben waagerecht.
 - **Regale:** drei Ebenen (1,45 / 2,0 / 2,55 m), 3,2 m breit (also nicht bis an den Rand des Marmors), 22 cm tief, aus Holz. Der Abstand von 55 cm lässt Flaschen (bis 30 cm) bequem darauf stehen.
 - **Beleuchtung:** Nur die **oberen zwei** Regale sind beleuchtet (`BACKBAR_LIT_SHELVES`). Unter der Vorderkante des Regals eine warme LED-Leiste (leuchtet von selbst) und darunter an der Wand ein weicher Lichtschein (45 cm hoch, nach unten ausgeblendet). Das ist **kein echtes Licht**: Der Schein ist eine additive, ausgeblendete Fläche, es kostet also pro Pixel nichts (wie bei den Wandleuchten wollten wir keine zusätzlichen Lichter; deren Kegel-Shader passt für schmale Regallicht-Streifen nicht). Werte `BACKBAR_LED_*`.

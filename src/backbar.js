@@ -7,6 +7,7 @@ import { woodTexture, wainscotWoodMaterial } from "./wood.js";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import { ROOM_WIDTH, WAINSCOT_PROTRUSION } from "./room-constants.js";
 import { marbleMaterial } from "./bar.js";
+import { createBackCabinets } from "./back-cabinets.js";
 import {
   BAR_WALL_SIDE,
   BAR_WALL_Z,
@@ -125,6 +126,8 @@ export function createBackbar(scene, bottles) {
       x += r + BACKBAR_BOTTLE_GAP + (rnd() < 0.25 ? 0.12 : 0);
     }
   }
+
+  root.add(createBackCabinets());
 
   receiveWallLampsDeep(root);
   scene.add(root);

@@ -110,9 +110,9 @@ function wallTexture() {
 }
 
 /** One framed panel: vertical grain, a groove around a slightly lighter field. Repeats along the wall. */
-function panelTexture() {
+export function panelTexture(width = WAINSCOT_PANEL_WIDTH, height = WAINSCOT_HEIGHT) {
   const w = 256;
-  const h = Math.round((w * WAINSCOT_HEIGHT) / WAINSCOT_PANEL_WIDTH);
+  const h = Math.round((w * height) / width);
   return canvasTexture(w, (ctx) => {
     drawWainscotGrain(ctx, w, h);
     const edge = 22; // stile/rail width in px
@@ -148,6 +148,23 @@ function roundedCorner(cx, cy, r, steps = 6) {
   });
 }
 
+/** Baseboard profile: stepped, rounded top edge. */
+const BASEBOARD = [[0, 0], [0.05, 0], [0.05, 0.11], [0.045, 0.125], [0.03, 0.14], [0, 0.14]];
+
+/**
+ * The baseboard of the paneling, along z and centered, sticking out towards +x. A mitred end reaches further out
+ * the further the profile does, so two pieces meet around an outer corner.
+ */
+export function baseboardGeometry(length, mitreStart = false, mitreEnd = false) {
+  const geometry = railGeometry(BASEBOARD, length);
+  const position = geometry.attributes.position;
+  for (let i = 0; i < position.count; i++) {
+    const z = position.getZ(i);
+    if (z < 0 ? mitreStart : mitreEnd) position.setZ(i, z + Math.sign(z) * position.getX(i));
+  }
+  return geometry;
+}
+
 /**
  * Paneling for one wall. `wall` is a group with its origin on the wall surface, +z into the room.
  * @param {THREE.Group} wall
@@ -161,8 +178,6 @@ function addWainscot(wall, length, mats, x = 0) {
   panel.position.set(x, H / 2, T / 2);
   panel.castShadow = panel.receiveShadow = true;
 
-  // Baseboard: stepped, rounded top edge
-  const base = [[0, 0], [0.05, 0], [0.05, 0.11], [0.045, 0.125], [0.03, 0.14], [0, 0.14]];
   // Cap rail: flat ledge, convex ovolo, narrow neck, small bead, rounded top
   const cap = [
     [0, 0],
@@ -174,7 +189,7 @@ function addWainscot(wall, length, mats, x = 0) {
     ...roundedCorner(0.045, 0.045, 0.02),
     [0, 0.065],
   ];
-  const baseboard = new THREE.Mesh(railGeometry(base, length), mats.trim);
+  const baseboard = new THREE.Mesh(baseboardGeometry(length), mats.trim);
   baseboard.rotation.y = -Math.PI / 2;
   const capRail = new THREE.Mesh(railGeometry(cap, length), mats.trim);
   capRail.rotation.y = -Math.PI / 2;
