@@ -2065,6 +2065,33 @@ html {
   min-width: 13rem;
 }
 
+/* The key legend under the mode buttons: key on the left, what it does on the right; only with a mouse */
+.welcome__keys {
+  display: none;
+  width: min(320px, 100%);
+  margin: 32px auto 0;
+  font-size: 13px;
+  line-height: 1.9;
+}
+.welcome__keys div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+.welcome__keys dt {
+  text-align: left;
+}
+.welcome__keys dd {
+  margin: 0;
+  text-align: right;
+  opacity: 0.65;
+}
+@media (hover: hover) and (pointer: fine) {
+  .welcome__keys {
+    display: block;
+  }
+}
+
 .welcome__step > .welcome__title {
   text-align: center;
 }

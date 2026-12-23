@@ -6,7 +6,7 @@ Das Spiel wird **erst beim Klick auf die Spielart** heruntergeladen: Der gedrüc
 
 ## Ablauf
 
-1. **Spielart:** Titel „Wie willst du spielen?“, zwei große Knöpfe: **Einzelspiel** (offline) und **Mehrspieler**.
+1. **Spielart:** Titel „Wie willst du spielen?“, zwei große Knöpfe: **Einzelspiel** (offline) und **Mehrspieler**. Darunter, nur mit Maus (Desktop), eine kurze **Tasten-Legende** (links die Taste, rechts wofür).
 2. **Nur Mehrspieler: das Konto.**
    - Hat der Browser schon einen Schlüssel, wird **sofort angemeldet** (Spinner auf dem Knopf) und es geht zur Karte; kennt die Datenbank den Schlüssel nicht (mehr), landet man bei „Neu hier“.
    - **Neu hier:** Name (drei Felder), Land, Gesicht. **Weiter** legt das Konto an (15.000 $) und zeigt den **Schlüssel einmal groß** (Knopf **Kopieren**, „Gespeichert“).
