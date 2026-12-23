@@ -43,6 +43,7 @@ import EnterReducer from "./enter_reducer";
 import HeartbeatReducer from "./heartbeat_reducer";
 import JoinRoomReducer from "./join_room_reducer";
 import LeavePianoReducer from "./leave_piano_reducer";
+import LeavePlaceReducer from "./leave_place_reducer";
 import LeaveTableReducer from "./leave_table_reducer";
 import PlaceBidReducer from "./place_bid_reducer";
 import PlayKeysReducer from "./play_keys_reducer";
@@ -57,6 +58,7 @@ import SetRadioReducer from "./set_radio_reducer";
 import SetReadyReducer from "./set_ready_reducer";
 import SetStakeReducer from "./set_stake_reducer";
 import SitPianoReducer from "./sit_piano_reducer";
+import SitPlaceReducer from "./sit_place_reducer";
 import TakeSeatReducer from "./take_seat_reducer";
 import TakeShotReducer from "./take_shot_reducer";
 import WithdrawBidReducer from "./withdraw_bid_reducer";
@@ -73,6 +75,7 @@ import HandRow from "./hand_table";
 import KitRow from "./kit_table";
 import LobbyRow from "./lobby_table";
 import PianoRow from "./piano_table";
+import PlaceRow from "./place_table";
 import PlayerRow from "./player_table";
 import PocketRow from "./pocket_table";
 import PresenceRow from "./presence_table";
@@ -187,6 +190,21 @@ const tablesSchema = __schema({
       { name: 'piano_id_key', constraint: 'unique', columns: ['id'] },
     ],
   }, PianoRow),
+  place: __table({
+    name: 'place',
+    indexes: [
+      { accessor: 'id', name: 'place_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+      { accessor: 'sitter', name: 'place_sitter_idx_btree', algorithm: 'btree', columns: [
+        'sitter',
+      ] },
+    ],
+    constraints: [
+      { name: 'place_id_key', constraint: 'unique', columns: ['id'] },
+      { name: 'place_sitter_key', constraint: 'unique', columns: ['sitter'] },
+    ],
+  }, PlaceRow),
   player: __table({
     name: 'player',
     indexes: [
@@ -313,6 +331,7 @@ const reducersSchema = __reducers(
   __reducerSchema("heartbeat", HeartbeatReducer),
   __reducerSchema("join_room", JoinRoomReducer),
   __reducerSchema("leave_piano", LeavePianoReducer),
+  __reducerSchema("leave_place", LeavePlaceReducer),
   __reducerSchema("leave_table", LeaveTableReducer),
   __reducerSchema("place_bid", PlaceBidReducer),
   __reducerSchema("play_keys", PlayKeysReducer),
@@ -327,6 +346,7 @@ const reducersSchema = __reducers(
   __reducerSchema("set_ready", SetReadyReducer),
   __reducerSchema("set_stake", SetStakeReducer),
   __reducerSchema("sit_piano", SitPianoReducer),
+  __reducerSchema("sit_place", SitPlaceReducer),
   __reducerSchema("take_seat", TakeSeatReducer),
   __reducerSchema("take_shot", TakeShotReducer),
   __reducerSchema("withdraw_bid", WithdrawBidReducer),

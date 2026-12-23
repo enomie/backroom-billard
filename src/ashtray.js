@@ -65,7 +65,7 @@ function random(seed) {
  *            slots: { x: number, y: number, z: number, yaw: number, scale: number, onFrame: boolean, side: number }[],
  *            applyReflection: (reflection: object) => void }}
  */
-export function createAshtrays(scene) {
+export function createAshtrays(scene, reserved) {
   const group = new THREE.Group();
   group.name = "ashtrays";
   const rnd = random(ASHTRAY_SEED);
@@ -82,24 +82,29 @@ export function createAshtrays(scene) {
 
   const taken = []; // the ashtrays on the round tables
   const slots = []; // every ashtray: where it stands (for the cigarettes lying in it)
-  const place = (x, y, z, scale = 1, onFrame = false, side = -1) => {
+  const build = (x, y, z, scale = 1, onFrame = false, side = -1) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
     m.scale.setScalar(scale);
     m.rotation.y = rnd() * Math.PI * 2;
     m.renderOrder = 1; // after the opaque objects behind it
     group.add(m);
-    slots.push({ x, y, z, yaw: m.rotation.y, scale, onFrame, side, mesh: m });
+    return { x, y, z, yaw: m.rotation.y, scale, onFrame, side, mesh: m };
   };
+  const place = (...args) => slots.push(build(...args));
 
   // Round tables: some have one, off to the side of the candle
   for (const table of FURNITURE_TABLES) {
-    const angle = rnd() * Math.PI * 2;
     if (rnd() > ASHTRAY_TABLE_SHARE) continue;
-    const x = table.x + Math.cos(angle) * ASHTRAY_TABLE_RING;
-    const z = table.z + Math.sin(angle) * ASHTRAY_TABLE_RING;
-    place(x, FURNITURE_TABLE_HEIGHT, z);
-    taken.push({ x, z, r: ASHTRAY_RADIUS });
+    for (let attempt = 0; attempt < 24; attempt++) {
+      const angle = rnd() * Math.PI * 2;
+      const x = table.x + Math.cos(angle) * ASHTRAY_TABLE_RING;
+      const z = table.z + Math.sin(angle) * ASHTRAY_TABLE_RING;
+      if (reserved.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + ASHTRAY_RADIUS)) continue; // (the places of the chairs stay free)
+      place(x, FURNITURE_TABLE_HEIGHT, z);
+      taken.push({ x, z, r: ASHTRAY_RADIUS });
+      break;
+    }
   }
 
   // Billard table: one per player on the left long side of the frame
@@ -116,6 +121,13 @@ export function createAshtrays(scene) {
     setSeat(side, present) {
       const slot = slots.find((s) => s.onFrame && s.side === side);
       if (slot) slot.mesh.visible = present;
+    },
+    /** The ashtray of a chair or stool; returns its slot (for the cigarettes lying in it). */
+    makePlaced(x, y, z, scale) {
+      return build(x, y, z, scale);
+    },
+    removePlaced(slot) {
+      group.remove(slot.mesh);
     },
     /** Let the glass reflect the room (call after the room reflection was captured). */
     applyReflection(reflection) {

@@ -19,6 +19,7 @@ import { createCeilingLamps } from "./ceiling-lamps.js";
 import { captureRoomReflection } from "./ball-reflection.js";
 import { createRoom } from "./room.js";
 import { createFurniture } from "./furniture.js";
+import { createChessTable } from "./chess-table.js";
 import { createCandles } from "./candle.js";
 import { createAshtrays } from "./ashtray.js";
 import { createGlasses } from "./glasses.js";
@@ -45,6 +46,9 @@ import { createRankingPanel } from "./ranking-panel.js";
 import { debugFlag } from "./debug-flags.js";
 import { createFullscreenButton } from "./fullscreen.js";
 import { createSeats } from "./seats.js";
+import { createPlaceKits } from "./place-kits.js";
+import { SEAT_PLACES, PIANO_PLACE, TABLE_RESERVED } from "./places.js";
+import { PLACE_REACH, PLACE_LOOK_YAW, PLACE_LOOK_DOWN, PLACE_LOOK_UP, PLACE_LOOK_TOUCH } from "./places-constants.js";
 import { createChatBox } from "./chat-box.js";
 import { createDrinkMenu } from "./drink-menu.js";
 import { createWallLamps } from "./wall-lamps.js";
@@ -176,7 +180,7 @@ const tableDimensions = {
 const pocketSpecs = createPocketSpecs(tableDimensions);
 
 // State
-let camMode = "cue"; // the camera: "cue" (behind the white ball, looking at it), "free" (flies about) or "piano" (on the stool); see setCamMode
+let camMode = "cue"; // the camera: "cue" (behind the white ball, looking at it), "free" (flies about) or "seat" (on a chair or stool); see setCamMode
 let aimAngle = 0; // shot direction −Z (the rack lies in −Z)
 // Where the cue tip meets the ball, set with the nub on the shoot button: -1..1 across / up (unit circle)
 const strikeNub = { x: 0, y: 0 };
@@ -231,6 +235,11 @@ let candles = null; // candle holders on the tables (candle.js)
 let piano = null; // grand piano, can be played with the mouse and the keys (piano.js)
 let pianoMine = false; // multiplayer: the database says that I sit at the piano
 let pianoSitter = null; // multiplayer: the name of the guest who sits there (not me), or null
+let pianoSitterId = null; // and who he is
+let placeKitFactory = null; // the things at a chair or stool (place-kits.js)
+let myPlace = null; // where I sit (places.js), or null
+let takenRows = []; // multiplayer: the chairs and stools that are taken: [{ place, guest, mine }]
+const placeKits = new Map(); // guest (hex, "me": myself) → { place, kit }: whose things stand where
 /** The multiplayer game (null fields in single player): is one running, and is it this guest's turn. */
 const mpGame = { running: false, myTurn: false, turnSeat: 0 };
 let mpWantCamera = null; // "cue" / "free": the camera follows the turn (to the cue view when it is my turn, else free) until it is there
@@ -350,16 +359,12 @@ function init() {
     tellStakeWindow();
   });
   smoking = createSmoking(cigarettes, exhale, wallet, (dt) => playerState.drag(dt), () => ownKit());
-  let orderFor = null; // the empty glass the menu is for
   drinkMenu = createDrinkMenu(wallet, (item) => {
-    if (wallet.spend(item.price, item.kind)) orderFor.replace(item.kind);
+    if (wallet.spend(item.price, item.kind)) ownKit()?.glass.replace(item.kind); // (the glass of the kit I have now: he may have sat down meanwhile)
   });
   // he drinks from the glass of his own kit: at his seat, or (no seat) the one in his hand (never the nearest glass: that can be somebody else's)
   const ownGlasses = { get player() { const kit = ownKit(); return kit ? [kit.glass] : []; } };
-  drinking = createDrinking(ownGlasses, () => playerState.sip(), (glass) => {
-    orderFor = glass;
-    drinkMenu.show();
-  });
+  drinking = createDrinking(ownGlasses, () => playerState.sip(), () => drinkMenu.show());
   bottles.applyReflection(ballReflection);
 
   // 2.6 Initialize balls
@@ -384,7 +389,7 @@ function init() {
 }
 
 /** Groups of the scene whose objects stand still for the whole game. */
-const STATIC_GROUPS = new Set(["room", "furniture", "bottles", "ashtrays", "wall-lamps", "ceiling-lamps", "atmosphere", "cigarette-packs"]);
+const STATIC_GROUPS = new Set(["room", "furniture", "bottles", "ashtrays", "wall-lamps", "ceiling-lamps", "atmosphere", "cigarette-packs", "chess-table"]);
 
 /** Jump the cue camera to the cue ball (start, new rack). */
 function snapFpsCamera() {
@@ -407,14 +412,16 @@ function setupLightingAndRoom() {
   createNeonSign(scene); // the neon sign on the wall opposite
   piano = createPiano(scene, (midis) => pianoMine && multiplayer.playKeys(midis)); // the grand piano beside it (the keys I hold go to the others)
   createFurniture(scene);
+  createChessTable(scene);
   candles = createCandles(scene);
-  ashtrays = createAshtrays(scene);
-  glasses = createGlasses(scene, [...candles.taken, ...ashtrays.taken]);
+  ashtrays = createAshtrays(scene, TABLE_RESERVED);
+  glasses = createGlasses(scene, [...candles.taken, ...ashtrays.taken, ...TABLE_RESERVED]);
   bottles = createBottles(scene, glasses.taken);
   cigarettes = createCigarettes(scene, ashtrays.slots);
   packs = createCigarettePacks(scene, bottles.taken);
   lighters = createLighters(scene);
   seats = createSeats({ glasses, packs, lighters, ashtrays, cigarettes });
+  placeKitFactory = createPlaceKits({ glasses, packs, lighters, ashtrays, cigarettes });
   radio = createRadio(scene);
   createCoinBox(scene); // only looks (see coin-box.js)
   createBar(scene, glasses, bottles);
@@ -1026,9 +1033,8 @@ function setupControls() {
   // Mouse control (drag to aim; a click does not shoot: E or the SHOOT button does)
   container.addEventListener("mousedown", (e) => {
     if (e.button === 0 && tryPianoPress(e)) return; // a key of the piano: play it, no aiming, no shot
-    if (camMode === "piano") return; // seated at the piano: the mouse only plays
-    if (camMode === "free") {
-      // Free camera: drag to look (the mouse is not captured: a click on the radio, a face or the piano uses the pointer)
+    if (camMode !== "cue") {
+      // Free camera and seated: drag to look (the mouse is not captured: a click on the radio, a face or the piano uses the pointer)
       if (e.button === 0) {
         freeLookDragging = true;
         freeClickDistance = 0;
@@ -1067,7 +1073,7 @@ function setupControls() {
 
   window.addEventListener("mouseup", (e) => {
     piano?.release();
-    if (freeLookDragging && freeClickDistance < 5 && camMode === "free") tryRadioClick(e);
+    if (freeLookDragging && freeClickDistance < 5 && camMode !== "cue") tryRadioClick(e);
     freeLookDragging = false;
     if (isMouseDown && camMode === "cue") {
       if (totalDragDist < 5) tryRadioClick(e); // (clicked briefly: maybe the radio knob)
@@ -1076,14 +1082,12 @@ function setupControls() {
   });
 
   window.addEventListener("mousemove", (e) => {
-    if (camMode === "piano" || cameraMove.active) return;
-    if (camMode === "free") {
+    if (cameraMove.active) return;
+    if (camMode !== "cue") {
       // Mouse look: only while dragging (button down)
       if (freeLookDragging) {
         freeClickDistance += Math.abs(e.movementX) + Math.abs(e.movementY);
-        freeYaw -= e.movementX * FREE_CAM_LOOK_SENSITIVITY;
-        freePitch -= e.movementY * FREE_CAM_LOOK_SENSITIVITY;
-        freePitch = Math.max(-Math.PI / 2 + 0.01, Math.min(Math.PI / 2 - 0.01, freePitch));
+        look(-e.movementX * FREE_CAM_LOOK_SENSITIVITY, -e.movementY * FREE_CAM_LOOK_SENSITIVITY);
       }
       return;
     }
@@ -1101,20 +1105,21 @@ function setupControls() {
     if (dy !== 0) elevationGlide = false; // the player tilts the camera: his choice wins
   });
 
-  // The piano: F (or the button) sits down at it when the free camera is close, Backspace (or the button) gets up; seated, the keys play it.
-  // This runs before the game keys and takes all keys while seated.
+  // Sitting: F (or the button) sits down on the chair or stool that is close to the free camera, Backspace (or the button) gets up; at the
+  // piano the keys play it. This runs before the game keys and takes all keys at the piano (on a chair R, T and the others work).
   document.addEventListener(
     "keydown",
     (e) => {
       if (!piano || settings.isOpen() || isStartScreenOpen() || drinkMenu.isOpen() || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target.closest?.("input")) return; // typing (the chat)
-      const seated = camMode === "piano";
-      if (!seated && e.code === "KeyF" && camMode === "free" && !cameraMove.active && piano.isNear(camera)) {
-        if (!e.repeat) enterPiano(); // F sits down; once seated it is only a key (Esc or the button gets up)
-      } else if (!seated) {
-        return;
+      if (!myPlace) {
+        const found = e.code === "KeyF" && !nearCoinBox() && nearestPlace();
+        if (!found) return;
+        if (!e.repeat) sitDown(found);
       } else if (e.code === "Backspace") {
-        leavePiano(); // (Backspace gets up: it is no note, and Escape would also end the full screen)
+        leaveSeat(); // (Backspace gets up: it is no note, and Escape would also end the full screen)
+      } else if (myPlace !== PIANO_PLACE) {
+        return;
       } else if (!cameraMove.active) {
         piano.keyDown(e.code, e.repeat);
       }
@@ -1127,11 +1132,11 @@ function setupControls() {
     "keyup",
     (e) => {
       if (!piano) return;
-      if (piano.keyUp(e.code) || camMode === "piano") e.stopPropagation(); // seated, the keys are not for the game
+      if (piano.keyUp(e.code) || myPlace === PIANO_PLACE) e.stopPropagation(); // at the piano the keys are not for the game
     },
     true
   );
-  document.getElementById("btn-piano").addEventListener("click", togglePiano);
+  document.getElementById("btn-seat").addEventListener("click", toggleSeat);
 
   // Keyboard: C switches the camera, N resets; E shoots; in cue view arrow keys / A & D aim; in free camera mode WASD move, space goes up and shift goes down.
   window.addEventListener("keydown", (e) => {
@@ -1194,14 +1199,12 @@ function setupControls() {
   let touchX = 0;
   let touchY = 0;
   let touchMoved = false;
+  let touchOnKey = false; // the finger is on a piano key: it does not turn the head
   container.addEventListener(
     "touchstart",
     (e) => {
-      if (camMode === "piano" && !cameraMove.active && e.touches.length === 1) {
-        const rect = renderer.domElement.getBoundingClientRect();
-        const touch = e.touches[0];
-        if (piano.pressAt(camera, { x: ((touch.clientX - rect.left) / rect.width) * 2 - 1, y: -(((touch.clientY - rect.top) / rect.height) * 2 - 1) })) return;
-      }
+      touchOnKey = myPlace === PIANO_PLACE && !cameraMove.active && e.touches.length === 1 && tryPianoPress(e.touches[0]);
+      if (touchOnKey) return;
       if (e.touches.length === 1) {
         touchX = e.touches[0].clientX;
         touchY = e.touches[0].clientY;
@@ -1223,6 +1226,13 @@ function setupControls() {
         aimAngle -= dx * 0.006;
         aimElevation = THREE.MathUtils.clamp(aimElevation + dy * 0.005, FP_CAM_MIN_ELEVATION, FP_CAM_MAX_ELEVATION);
         if (dy !== 0) elevationGlide = false;
+      } else if (camMode === "seat" && !touchOnKey && !cameraMove.active && e.touches.length === 1) {
+        const dx = e.touches[0].clientX - touchX;
+        const dy = e.touches[0].clientY - touchY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) touchMoved = true;
+        touchX = e.touches[0].clientX;
+        touchY = e.touches[0].clientY;
+        look(dx * PLACE_LOOK_TOUCH, dy * PLACE_LOOK_TOUCH); // (the picture follows the finger)
       } else if (camMode === "free" && e.touches.length === 1) {
         // Free camera: swipe sideways = turn, swipe up = closer, down = further away
         const dx = e.touches[0].clientX - touchX;
@@ -1243,7 +1253,7 @@ function setupControls() {
     piano?.release();
     if (camMode === "cue" && !touchMoved) {
       fireCueStrike();
-    } else if (camMode === "free" && !touchMoved && e.changedTouches.length) {
+    } else if (camMode !== "cue" && !touchMoved && !touchOnKey && e.changedTouches.length) {
       tryRadioClick(e.changedTouches[0]); // a tap on the radio
     }
   });
@@ -1369,41 +1379,77 @@ let freeClickDistance = 0; // mouse movement since the button went down (a click
 /** Currently held keys (KeyboardEvent.code) for the free camera movement. */
 const heldKeys = new Set();
 
-/** Sit down at the piano (the camera flies to the stool and looks at the keys) or get up. */
-function togglePiano() {
-  if (camMode === "piano") leavePiano();
-  else enterPiano();
+/** Turn the head (seated) or the free camera by these angles (rad). */
+function look(yaw, pitch) {
+  if (camMode === "seat") {
+    seatYaw = THREE.MathUtils.clamp(seatYaw + yaw, -PLACE_LOOK_YAW, PLACE_LOOK_YAW);
+    seatPitch = THREE.MathUtils.clamp(seatPitch + pitch, -PLACE_LOOK_DOWN, PLACE_LOOK_UP);
+    return;
+  }
+  freeYaw += yaw;
+  freePitch = Math.max(-Math.PI / 2 + 0.01, Math.min(Math.PI / 2 - 0.01, freePitch + pitch));
 }
 
-function enterPiano() {
-  if (!piano || camMode !== "free" || cameraMove.active || !piano.isNear(camera)) return;
-  if (mpMode && (pianoSitter || (mpGame.running && mpGame.myTurn))) return; // somebody sits there, or I am up at the table
-  if (mpMode) multiplayer.sitPiano();
+/** Somebody else sits there (multiplayer). */
+const isTaken = (place) => (place === PIANO_PLACE ? !!pianoSitter : takenRows.some((r) => !r.mine && r.place === place.id));
+
+/** The free chair or stool the free camera is close to (the nearest one), or the piano (also when somebody sits there), or null. */
+function nearestPlace() {
+  if (camMode !== "free" || cameraMove.active) return null;
+  let best = null;
+  let bestDistance = PLACE_REACH;
+  for (const place of SEAT_PLACES) {
+    const distance = Math.hypot(camera.position.x - place.seat[0], camera.position.z - place.seat[1]);
+    if (distance < bestDistance && !isTaken(place)) [best, bestDistance] = [place, distance];
+  }
+  return best ?? (piano?.isNear(camera) ? PIANO_PLACE : null);
+}
+
+function toggleSeat() {
+  if (myPlace) leaveSeat();
+  else {
+    const place = nearestPlace();
+    if (place) sitDown(place);
+  }
+}
+
+/** Sit down: the camera flies to the eyes of a guest there, and his things are put in front of him. */
+function sitDown(place) {
+  if (myPlace || camMode !== "free" || cameraMove.active || isTaken(place)) return;
+  if (mpMode && mpGame.running && mpGame.myTurn) return; // I am up at the table
+  if (mpMode) place === PIANO_PLACE ? multiplayer.sitPiano() : multiplayer.sitPlace(place.id);
   heldKeys.clear();
-  setCamMode("piano");
+  seatYaw = 0;
+  seatPitch = place.pitch;
+  moveMyKit(() => (myPlace = place));
+  setCamMode("seat");
 }
 
-function leavePiano() {
-  if (camMode !== "piano") return;
+/** Get up: the things go back to where the guest has them without a chair. */
+function leaveSeat() {
+  if (!myPlace) return;
   piano.releaseAll();
-  if (mpMode) multiplayer.leavePiano();
+  if (mpMode) myPlace === PIANO_PLACE ? multiplayer.leavePiano() : multiplayer.leavePlace();
+  moveMyKit(() => (myPlace = null));
   setCamMode("free"); // (the free camera is where it was: it did not move while he sat)
 }
 
-/** The piano button: shown close to the piano (free camera) and while seated; "play" or "leave". */
-function renderPianoButton() {
-  const seated = camMode === "piano";
-  const dock = document.getElementById("piano-dock");
-  const show = seated || (camMode === "free" && !!piano && piano.isNear(camera));
+/** The seat button: shown close to a chair, stool or the piano (free camera) and while seated. */
+function renderSeatButton() {
+  const near = myPlace ? null : nearestPlace();
+  const dock = document.getElementById("seat-dock");
+  const show = !!myPlace || (!!near && !nearCoinBox());
   if (dock.hidden === show) dock.hidden = !show;
-  const cap = seated ? "⌫" : "F"; // F sits down, Backspace (or the button) gets up
-  const capElement = document.getElementById("piano-cap");
+  if (!show) return;
+  const cap = myPlace ? "⌫" : "F"; // F sits down, Backspace (or the button) gets up
+  const capElement = document.getElementById("seat-cap");
   if (capElement.textContent !== cap) capElement.textContent = cap;
-  const taken = !seated && !!pianoSitter;
-  const label = taken ? t("piano.taken", { name: pianoSitter }) : t(seated ? "piano.leave" : "piano.play");
-  const button = document.getElementById("btn-piano");
+  const taken = near === PIANO_PLACE && !!pianoSitter;
+  const atPiano = (myPlace ?? near) === PIANO_PLACE;
+  const label = taken ? t("piano.taken", { name: pianoSitter }) : atPiano ? t(myPlace ? "piano.leave" : "piano.play") : t(myPlace ? "seat.leave" : "seat.sit");
+  const button = document.getElementById("btn-seat");
   if (button.disabled !== taken) button.disabled = taken; // (somebody else sits there)
-  const labelElement = document.getElementById("piano-label");
+  const labelElement = document.getElementById("seat-label");
   if (labelElement.textContent !== label) labelElement.textContent = label; // (called every frame: only touch the page on a change)
 }
 
@@ -1438,20 +1484,21 @@ function freePose(out) {
   out.position.copy(freePosition);
   out.quaternion.setFromEuler(_poseEuler.set(freePitch, freeYaw, 0, "YXZ"));
 }
-/** The pose of the guest on the piano stool, looking at the keys. */
-function pianoPose(out) {
-  const seat = piano.seat();
-  _poseCamera.position.copy(seat.position);
-  _poseCamera.lookAt(seat.target);
-  out.position.copy(_poseCamera.position);
-  out.quaternion.copy(_poseCamera.quaternion);
+/** The pose of the seated guest: his eyes, turned from the direction of the seat by how he holds his head. */
+let seatYaw = 0;
+let seatPitch = 0;
+let posePlace = null; // the place the camera is on (kept while it flies away from it)
+function seatPose(out) {
+  posePlace = myPlace ?? posePlace;
+  out.position.set(...posePlace.eye);
+  out.quaternion.setFromEuler(_poseEuler.set(seatPitch, posePlace.yaw + seatYaw, 0, "YXZ"));
 }
 
 /** Every frame: the camera is at the pose of its mode, or on its way there. */
 function updateCamera(dt) {
   if (camMode === "cue") cuePose(_pose);
   else if (camMode === "free") freePose(_pose);
-  else pianoPose(_pose);
+  else seatPose(_pose);
   if (!cameraMove.active) {
     camera.position.copy(_pose.position);
     camera.quaternion.copy(_pose.quaternion);
@@ -1464,14 +1511,14 @@ function updateCamera(dt) {
   if (cameraMove.t >= 1) cameraMove.active = false;
 }
 
-/** Change the mode of the camera ("cue", "free", "piano"): the one way to do it; the camera flies from where it is to the new pose. */
+/** Change the mode of the camera ("cue", "free", "seat"): the one way to do it; the camera flies from where it is to the new pose. */
 function setCamMode(mode) {
   if (mode === camMode) return;
   const from = camMode;
   cameraMove.from.copy(camera.position);
   cameraMove.fromQuat.copy(camera.quaternion);
   cameraMove.t = 0;
-  cameraMove.seconds = mode === "piano" || from === "piano" ? PIANO_SEAT_SECONDS : CAMERA_FLIGHT_SECONDS;
+  cameraMove.seconds = mode === "seat" || from === "seat" ? PIANO_SEAT_SECONDS : CAMERA_FLIGHT_SECONDS;
   cameraMove.active = true;
   camMode = mode;
   if (mode === "free" && from === "cue" && mpMode) placeFreeCameraBehindCue(); // (multiplayer: after the shot back and up from the cue camera)
@@ -1480,13 +1527,13 @@ function setCamMode(mode) {
     aimElevation = FP_CAM_DEFAULT_ELEVATION; // back at the table: flat, as at every turn
   }
   renderCameraLabel();
-  renderPianoButton();
+  renderSeatButton();
   document.getElementById("aim-crosshair").style.display = mode === "cue" ? "flex" : "none";
 }
 
 /** The button C: from the cue camera to the free one and back. */
 function toggleCamera() {
-  if (camMode === "piano") return; // sitting at the piano: first get up
+  if (camMode === "seat") return; // sitting: first get up
   if (mpGame.running && !mpGame.myTurn && camMode === "free") return; // the other one is up: stay in the free camera and watch
   if (camMode === "free" && !canPlay()) return; // a spectator has no cue
   setCamMode(camMode === "cue" ? "free" : "cue");
@@ -1522,7 +1569,7 @@ function renderGameInterface() {
 }
 
 /** May this guest get up from the table (multiplayer, seated)? */
-const canStandUp = () => mpMode && mySideNow !== null && camMode !== "piano";
+const canStandUp = () => mpMode && mySideNow !== null && !myPlace;
 
 /** Get up from the table; a game that runs would be lost, so it is asked first. */
 function standUp() {
@@ -1675,7 +1722,7 @@ function renderGameOver() {
 function renderDynamicTexts() {
   updateStatusDisplay(isCueMoving);
   renderCameraLabel();
-  renderPianoButton();
+  renderSeatButton();
   renderNote();
   renderMatch();
   renderGameOver();
@@ -2058,7 +2105,7 @@ function gameLoop(currentTime) {
       cueStickPivot.position.set(cueBall.pos.x, cueBall.pos.y, cueBall.pos.z);
       cueStickPivot.rotation.y = aimAngle + aimSway;
     }
-    cueStickPivot.visible = canPlay() || remoteCue.active; // also visible with the free camera (carried); a spectator carries none
+    cueStickPivot.visible = (canPlay() && camMode !== "seat") || remoteCue.active; // also visible with the free camera (carried); a spectator carries none
 
     // Aiming: the tip rests close to the ball; during a shot the stroke animation drives the gap
     cueGap = remoteCue.active ? remoteCue.gap : stroke ? stroke.gap : CUE_AIM_GAP;
@@ -2104,14 +2151,15 @@ function gameLoop(currentTime) {
   }
   if (camMode === "free" && !cameraMove.active) updateFreeCamera(Math.min(frameSeconds, 0.1)); // real frame time, so the speed does not depend on the physics cap
   updateCamera(frameSeconds);
-  renderPianoButton();
+  if (myPlace && mpMode && mpGame.running && mpGame.myTurn) leaveSeat(); // my turn: the table comes first
+  renderSeatButton();
   renderCoinBoxButton();
   renderGameInterface();
   const standUpDock = document.getElementById("standup-dock");
   if (standUpDock.hidden === canStandUp()) standUpDock.hidden = !canStandUp();
   if (mpWantCamera) {
     if (camMode === mpWantCamera) mpWantCamera = null;
-    else if (camMode !== "piano" && !cameraMove.active) toggleCamera(); // the turn changed: to the cue view when it is mine, else free
+    else if (camMode !== "seat" && !cameraMove.active) toggleCamera(); // the turn changed: to the cue view when it is mine, else free
   }
   multiplayer?.update(frameSeconds, camera, camMode !== "cue");
 
@@ -2210,7 +2258,8 @@ const smokeUp = () => {
 
 /**
  * The others drink and smoke: for each other guest the same animations run as for me (drinking.js, smoking.js), driven by his R and T keys (as the
- * database tells) and by where his head is. At a seat it is the glass, pack and lighter of that seat; without a seat (a spectator) his own kit in
+ * database tells) and by where his head is. On a chair or stool it is the kit there; at a seat of the billard table the glass, pack and lighter of
+ * that seat; else (a spectator) his own kit in
  * the hand, which is seen only while he uses it. No money, no body marker.
  */
 const remoteHands = new Map(); // guest (hex) → { carried, seat, kit, view, drinking, smoking, held }
@@ -2218,15 +2267,19 @@ const guestKits = new Map(); // guest (hex) → his last kit { drink, sips, pack
 const silentWallet = { spend: () => true, say: () => {}, format: String };
 function remoteHandOf(guest, seat) {
   let hand = remoteHands.get(guest);
-  if (hand && hand.seat !== seat) {
+  const at = placeKits.get(guest);
+  const where = at ? `place ${at.place.id}` : seat;
+  if (hand && hand.where !== where) {
     removeRemoteHand(guest); // he sat down, got up or moved: a new hand for the new place of his kit
     hand = null;
   }
   if (hand) return hand;
-  const carried = seat === 0;
-  const kit = carried ? makeCarriedKit(guestKits.get(guest) ?? { drink: "beer", sips: DRINK_SIPS, pack: 0, packCount: PACK_SIZE }) : seats.kit(seat === 1 ? 1 : 0); // (seat 1 is the +z side of the table, seat 2 the −z side)
+  const carried = !at && seat === 0;
+  const kit = at?.kit ?? (carried ? makeCarriedKit(kitOfGuest(guest)) : seats.kit(seat === 1 ? 1 : 0)); // (seat 1 is the +z side of the table, seat 2 the −z side)
   hand = {
     carried,
+    rail: !at && seat > 0, // at a seat of the billard table
+    where,
     seat,
     kit,
     view: new THREE.PerspectiveCamera(), // (a camera: the animations look along its −z)
@@ -2261,8 +2314,13 @@ function updateRemoteHands(dt) {
       hand.drinking.update(dt, hand.view);
       hand.smoking.update(dt, hand.view);
     }
-    const waiting = hand.carried ? null : pendingKits.get(hand.seat);
-    if (waiting && !hand.drinking.isBusy() && !hand.smoking.isBusy()) applyKit(hand.seat, waiting); // (also without his head pose)
+    if (hand.drinking.isBusy() || hand.smoking.isBusy()) continue;
+    const waiting = hand.rail ? pendingKits.get(hand.seat) : null;
+    if (waiting) applyKit(hand.seat, waiting); // (also without his head pose)
+    if (hand.stale) {
+      hand.stale = false;
+      applyPlaceKit(guest);
+    }
   }
 }
 
@@ -2348,6 +2406,7 @@ function updateTurnClock() {
 const REFUSED_TEXTS = [
   ["not enough money", "refused.money"],
   ["somebody sits at the piano", "refused.piano"],
+  ["the place is taken", "refused.place"],
   ["you are up", "refused.up"],
   ["only spectators bid", "refused.bid"],
   ["a bid is", "refused.amount"],
@@ -2404,6 +2463,10 @@ function onMultiplayerGame(e) {
   }
   if (e.kind === "kicked") {
     // the account was opened on another device: this one is out of the room and plays on alone
+    leaveSeat();
+    for (const guest of [...placeKits.keys()]) removePlaceKit(guest);
+    takenRows = [];
+    pianoSitter = pianoSitterId = null;
     mpMode = false;
     radio.setToggleHandler(null); // the radio is his own again
     chatBox.setEnabled(false);
@@ -2422,9 +2485,18 @@ function onMultiplayerGame(e) {
     const wasMine = pianoMine;
     pianoMine = e.mine;
     pianoSitter = e.sitter && !e.mine ? e.sitter : null;
+    pianoSitterId = e.mine ? null : e.sitterId;
     piano.setRemoteKeys(e.mine ? [] : e.midis);
-    if (!e.mine && (wasMine || e.sitter) && camMode === "piano") leavePiano();
-    renderPianoButton();
+    if (!e.mine && (wasMine || e.sitter) && myPlace === PIANO_PLACE) leaveSeat();
+    syncRemotePlaces();
+    renderSeatButton();
+    return;
+  }
+  if (e.kind === "places") {
+    takenRows = e.rows;
+    if (myPlace && myPlace !== PIANO_PLACE && isTaken(myPlace)) leaveSeat(); // somebody was faster
+    syncRemotePlaces();
+    renderSeatButton();
     return;
   }
   if (e.kind === "table") {
@@ -2441,12 +2513,14 @@ function onMultiplayerGame(e) {
     return;
   }
   if (e.kind === "kit") {
-    guestKits.set(e.guest, e); // (his kit: at his seat when he sits, in his hand when he does not)
-    if (e.seat > 0) applyKit(e.seat, e);
+    guestKits.set(e.guest, e); // (his kit: at his place or seat when he sits, in his hand when he does not)
+    if (placeKits.has(e.guest)) applyPlaceKit(e.guest);
+    else if (e.seat > 0) applyKit(e.seat, e);
     return;
   }
   if (e.kind === "gone") {
     removeRemoteHand(e.guest);
+    removePlaceKit(e.guest);
     guestKits.delete(e.guest);
     return;
   }
@@ -2454,7 +2528,7 @@ function onMultiplayerGame(e) {
     // that guest holds R or T (or let go): at his seat, or (a spectator) with the kit in his hand
     const hand = remoteHandOf(e.guest, e.seat);
     placeRemoteView(e.guest, hand);
-    if (hand.carried && !hand.drinking.isBusy() && !hand.smoking.isBusy() && guestKits.has(e.guest)) setCarriedKit(hand.kit, guestKits.get(e.guest)); // (as he has it now)
+    if (hand.carried && !hand.drinking.isBusy() && !hand.smoking.isBusy() && guestKits.has(e.guest)) setKit(hand.kit, guestKits.get(e.guest)); // (as he has it now)
     if (e.drinking !== hand.held.drinking) (e.drinking ? hand.drinking.press(hand.view) : hand.drinking.release());
     if (e.smoking !== hand.held.smoking) (e.smoking ? hand.smoking.press(hand.view) : hand.smoking.release(hand.view));
     hand.held = { drinking: e.drinking, smoking: e.smoking };
@@ -2633,45 +2707,121 @@ function makeCarriedKit(data) {
   const kit = {
     carried: true,
     glass: glasses.makeCarriedGlass(data.drink),
-    pack: { count: data.packCount, design: data.pack, setCount(n) { this.count = n; } },
+    pack: {
+      count: data.packCount,
+      design: data.pack,
+      setCount(n) {
+        this.count = n;
+      },
+      set(design, count) {
+        this.design = design;
+        this.count = count;
+      },
+    },
     lighter: lighters.makeCarried(),
     glowing: () => null, // (it is stubbed out when he lets go: nothing glows in an ashtray)
     spawn: () => cigarettes.spawnCarried(),
   };
-  setCarriedKit(kit, data);
+  setKit(kit, data);
   return kit;
 }
-function setCarriedKit(kit, data) {
+/** Put a state ({ drink, sips, pack, packCount }) into a kit (in the hand or on a place), or read it. */
+function setKit(kit, data) {
   if (kit.glass.kind !== data.drink) kit.glass.replace(data.drink);
   kit.glass.sipsLeft = data.sips;
   kit.glass.setShare(data.sips / DRINK_SIPS);
-  kit.pack.design = data.pack;
-  kit.pack.count = data.packCount;
+  kit.pack.set(data.pack, data.packCount);
 }
-const readCarriedKit = (kit) => ({ drink: kit.glass.kind, sips: kit.glass.sipsLeft, pack: kit.pack.design, packCount: kit.pack.count });
+const readKit = (kit) => ({ drink: kit.glass.kind, sips: kit.glass.sipsLeft, pack: kit.pack.design, packCount: kit.pack.count });
 let myCarried = null; // my kit in the hand (made when I first need it without a seat)
-/** The kit this guest smokes and drinks with: his seat's, or (no seat) the one in his hand; null before he has a kit. */
+/** The kit this guest smokes and drinks with: the one on his chair or stool, else his seat's, else the one in his hand; null before he has a kit. */
 function ownKit() {
   if (!myKit) return null;
+  if (myPlace) return placeKits.get("me")?.kit ?? null;
   if (mySideNow !== null) return seats.kit(mySideNow);
   return (myCarried ??= makeCarriedKit(myKit));
 }
-/** My kit as it stands now (the seat or the hand holds it while it is in use). */
-const readOwnKit = () => (mySideNow !== null ? seats.read(mySideNow) : myCarried ? readCarriedKit(myCarried) : myKit);
+/** My kit as it stands now (the place, the seat or the hand holds it while it is in use). */
+function readOwnKit() {
+  const at = placeKits.get("me");
+  if (at) return readKit(at.kit);
+  if (mySideNow !== null) return seats.read(mySideNow);
+  return myCarried ? readKit(myCarried) : myKit;
+}
+/** I get up, sit down or move (`move` changes where I am): my kit goes with me, as it is (an empty glass stays empty: only buying fills it). */
+function moveMyKit(move) {
+  if (!myKit) {
+    move();
+    return;
+  }
+  drinkUp();
+  smokeUp();
+  myKit = readOwnKit();
+  move();
+  removePlaceKit("me");
+  renderRail();
+  if (myPlace) addPlaceKit("me", myPlace, myKit);
+  else if (mySideNow !== null) seats.set(mySideNow, myKit);
+  else if (myCarried) setKit(myCarried, myKit);
+}
+
+function addPlaceKit(guest, place, data) {
+  const kit = placeKitFactory.make(place, data);
+  setKit(kit, data);
+  placeKits.set(guest, { place, kit });
+}
+function removePlaceKit(guest) {
+  const at = placeKits.get(guest);
+  if (!at) return;
+  placeKits.delete(guest);
+  at.kit.remove();
+}
+const kitOfGuest = (guest) => guestKits.get(guest) ?? { drink: "beer", sips: DRINK_SIPS, pack: 0, packCount: PACK_SIZE };
+/** The things of another guest on his place as he has them (when his hand is at rest). */
+function applyPlaceKit(guest) {
+  const hand = remoteHands.get(guest);
+  const at = placeKits.get(guest);
+  const data = kitOfGuest(guest);
+  if (hand && (hand.drinking.isBusy() || hand.smoking.isBusy())) {
+    const now = readKit(at.kit);
+    if (data.drink === now.drink && data.sips <= now.sips) {
+      hand.stale = true; // his animation shows the change itself
+      return;
+    }
+  }
+  setKit(at.kit, data);
+}
+/** The others on chairs, stools and the piano stool: their things stand there; who got up has them at his seat or in his hand again. */
+function syncRemotePlaces() {
+  const where = new Map(takenRows.filter((r) => !r.mine).map((r) => [r.guest, SEAT_PLACES.find((p) => p.id === r.place)]));
+  if (pianoSitterId) where.set(pianoSitterId, PIANO_PLACE);
+  for (const [guest, at] of [...placeKits]) {
+    if (guest === "me" || where.get(guest) === at.place) continue;
+    removeRemoteHand(guest);
+    removePlaceKit(guest);
+    const seat = multiplayer.seatOf(guest);
+    if (seat > 0 && !where.has(guest) && guestKits.has(guest)) applyKit(seat, guestKits.get(guest));
+  }
+  for (const [guest, place] of where) {
+    if (!place || placeKits.has(guest)) continue;
+    removeRemoteHand(guest);
+    addPlaceKit(guest, place, kitOfGuest(guest));
+  }
+  renderRail();
+}
+
+let railTaken = [false, false]; // which seats of the billard table are taken (side 0 and 1)
+/** The sets on the frame stand there for the seats that are taken, unless that guest sits somewhere else just now. */
+function renderRail() {
+  const away = new Set([...placeKits.keys()].map((guest) => (guest === "me" ? mySideNow : { 1: 1, 2: 0 }[multiplayer.seatOf(guest)])));
+  [0, 1].forEach((side) => seats.setTaken(side, railTaken[side] && !away.has(side) && !(myPlace && side === mySideNow)));
+}
 
 function applySeats(taken, mySide) {
-  if (myKit && mySide !== mySideNow) {
-    // he gets up, sits down or moves: his kit goes with him (it stands at the seat, or is in his hand when he has none)
-    myKit = readOwnKit();
-    if (mySide === null && myCarried) setCarriedKit(myCarried, myKit);
-  }
-  [0, 1].forEach((side) => seats.setTaken(side, taken[side]));
-  if (myKit && mySide !== null && mySide !== mySideNow) {
-    // he sits (or sits elsewhere now): his kit stands at his seat as it is (an empty glass stays empty: only buying fills it)
-    seats.set(mySide, myKit);
-  }
+  railTaken = taken;
   const satDown = mySideNow === null && mySide !== null;
-  mySideNow = mySide;
+  if (mySide !== mySideNow) moveMyKit(() => (mySideNow = mySide));
+  else renderRail();
   if (!mpMode) return;
   if (!canPlay()) {
     if (camMode === "cue") setCamMode("free");
@@ -2693,7 +2843,7 @@ function sendMyKit(dt) {
 const pendingKits = new Map(); // seat → kit
 function applyKit(seat, kit) {
   const side = seat === 1 ? 1 : 0;
-  const hand = [...remoteHands.values()].find((h) => !h.carried && h.seat === seat);
+  const hand = [...remoteHands.values()].find((h) => h.rail && h.seat === seat);
   const at = seats.read(side);
   const bought = kit.drink !== at.drink || kit.sips > at.sips; // (sips only fall while drinking: more means a new glass)
   if (hand && !bought && (hand.drinking.isBusy() || hand.smoking.isBusy())) {

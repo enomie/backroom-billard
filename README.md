@@ -82,6 +82,8 @@ Stand: volle Bildrate des Monitors (75 fps bei 75 Hz, 120 fps auf einem 120-Hz-M
 | `audio.js`, `shot-sounds.js`, `collision-sounds.js`, `cup-sounds.js`, `rolling-sound.js`, `synth-utils.js`, `sound-constants.js` | Audio-Kontext und alle generierten Klänge |
 | `cue-model.js`, `cue-constants.js` | Der Queue (Gummispitze, Zwinge, Ahorn-Schaft, Messing-Verbindung, dunkles Griffstück) und seine Haltepose nach dem Stoß |
 | `furniture.js`, `furniture-constants.js` | Runde Tische mit Clubsesseln |
+| `chess-table.js`, `chess-table-constants.js` | Schachtisch mit Holzstühlen und Stechuhr-Box |
+| `places.js`, `places-constants.js`, `place-kits.js` | Sitzplätze und die Sachen des Gastes dort |
 | `candle.js`, `candle-constants.js` | Kerzenhalter mit Kerze, Flamme und flackerndem Schein auf jedem Tisch |
 | `ashtray.js`, `ashtray-constants.js` | Glas-Aschenbecher auf Tischen und am Billardtisch |
 | `glasses.js`, `glasses-constants.js` | Gläser mit Getränk (zehn Sorten, Eiswürfel, die schmelzen) auf Tischen, an der Bar und am Billardtisch |
@@ -118,11 +120,13 @@ Die Oberfläche ist Englisch (Standard) und Deutsch; in den Einstellungen (Symbo
 - [`_docs/table.md`](_docs/table.md) — Maße und Geometrie von Tisch, Bande und Taschen
 - [`_docs/physics.md`](_docs/physics.md) — Physik-Modell und Stellschrauben
 - [`_docs/games.md`](_docs/games.md) — Plan (erst Schritt 1 umgesetzt): mehrere Spiele im Backroom (Billard, später Schach, Dart), Interface in Raum, Gast und Spiel getrennt
+- [`_docs/chess-table.md`](_docs/chess-table.md) — Schachtisch mit zwei Holzstühlen und Stechuhr-Box zwischen Radio und Eingangstür (Möbel umgesetzt, Spiel noch nicht)
 - [`_docs/game-concept.md`](_docs/game-concept.md) — Spielkonzept: Zustand (Balken), Trinken, Rauchen, Geld; Ideen (Mehrspieler, Wette)
 - [`_docs/sound.md`](_docs/sound.md) — Klänge: Stoß, Kugeln, Bande, Rollen, Becher
 - [`_docs/shot-animation.md`](_docs/shot-animation.md) — Stoß-Animation mit Zurückziehen, Vorschnalzen und physischer Cue-Spitze
 - [`_docs/radio.md`](_docs/radio.md) — Radio auf dem Sideboard mit Display, Stream und Stereo-Lautsprechern
 - [`_docs/bar.md`](_docs/bar.md) — Bar gegenüber dem Radio (Hauptmodul mit Silbersockel, Holzblock, Marmorplatte, und drei Hocker; Rückbuffet mit Marmorwand, Regalen und Flaschen)
+- [`_docs/seating.md`](_docs/seating.md) — Sitzen auf Sesseln, Barhockern und am Flügel, eigene Sachen am Platz
 - [`_docs/piano.md`](_docs/piano.md) — Flügel (spielbar mit der Maus, generativer Klang) mit geschlossenem Deckel, voller Klaviatur und Hocker an der Neon-Wand
 - [`_docs/glass-objects.md`](_docs/glass-objects.md) — Kerzenhalter, Aschenbecher, Gläser, Flaschen, Trinken und Getränkekarte
 - [`_docs/cigarettes.md`](_docs/cigarettes.md) — Zigaretten, Packung, Feuerzeug, Rauch, Rauchen mit `T`

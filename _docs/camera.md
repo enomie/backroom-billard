@@ -42,7 +42,7 @@ Zwei Zustandsvariablen (`cameraMode`, `pianoMode`) und drei Übergangsmechanisme
 - **Eine Zielpose je Modus**, als reine Funktion (Position und Drehung, ohne die Kamera zu verändern):
   - `cuePose()`: hinter der Kugel, schaut auf sie (Teil 2).
   - `freePose()`: aus **eigenen** Variablen `freePosition`, `freeYaw`, `freePitch` (nicht mehr aus `camera`); nur im Modus „free“ bewegen Tasten und Maus sie.
-  - `pianoPose()`: der Hocker (`piano.seat()`).
+  - `seatPose()` (früher `pianoPose`): die Augen auf dem Sitzplatz (`places.js`), mit Kopfdrehung.
 - **Eine** Übergangsregel: Bei einem Wechsel wird die **aktuelle Pose** gemerkt und `t = 0` gesetzt; jeden Frame ist die Kamera `Mischung(gemerkte Pose, Zielpose des Modus, weich(t))`; bei `t = 1` ist sie genau die Zielpose. Das ist der heutige Flug, aber **für alle Wechsel gleich** und ohne gesonderten Fall für die Spielerkamera.
 - Die freien Variablen bleiben beim Sitzen am Klavier unberührt: **Aufstehen = zurück in den Modus „free“**, `pianoReturn` und `freeSavedPosition` entfallen.
 - **Mehrspieler:** `mpWantCamera` wird zu einem einzigen „gewünschten Modus“, den das Spiel setzt (am Zug: „cue“; nach dem Zug und für Zuschauer: „free“; Klavier nur, wenn man frei ist). Der Anfangsort der freien Kamera nach dem Zug („hinter und über dem Cue“, `placeFreeCameraBehindCue`) wird einmal beim Wechsel in „free“ in die freien Variablen geschrieben.

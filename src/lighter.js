@@ -141,17 +141,17 @@ export function createLighters(scene) {
     };
   };
 
-  const lighters = [-1, 1].map((sz, side) => {
-    const { root, api } = build(materials[side]);
-    // lying on its broad side across the frame, the lid end pointing along the frame
-    root.rotation.set(-Math.PI / 2, Math.PI / 2, 0, "YXZ");
-    root.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (Math.random() - 0.5) * 2 * LIGHTER_FRAME_TURN)); // a little askew
-    const center = new THREE.Vector3(frameX, frameTop + D / 2, sz * LIGHTER_FRAME_Z);
+  /** A lighter lying on its broad side with its middle at (x, z) on a surface at y, the lid end pointing along `turn` (a little askew). */
+  const lay = (metal, x, y, z, turn) => {
+    const { root, api } = build(metal);
+    root.rotation.set(-Math.PI / 2, turn + (Math.random() - 0.5) * 2 * LIGHTER_FRAME_TURN, 0, "YXZ");
     const half = new THREE.Vector3(0, (CASE + LID) / 2, 0).applyQuaternion(root.quaternion);
-    root.position.copy(center).sub(half);
+    root.position.set(x, y + D / 2, z).sub(half);
     group.add(root);
-    return { side, ...api, rest: { position: root.position.clone(), quaternion: root.quaternion.clone() } };
-  });
+    return { ...api, rest: { position: root.position.clone(), quaternion: root.quaternion.clone() } };
+  };
+
+  const lighters = [-1, 1].map((sz, side) => ({ side, ...lay(materials[side], frameX, frameTop, sz * LIGHTER_FRAME_Z, Math.PI / 2) }));
 
   scene.add(group);
   return {
@@ -166,7 +166,11 @@ export function createLighters(scene) {
       group.add(root);
       return { side: -1, carried: true, ...api, rest: { position: new THREE.Vector3(), quaternion: new THREE.Quaternion() } };
     },
-    /** A guest with a lighter in the hand leaves. */
+    /** The lighter of a chair or stool. */
+    makePlaced(x, y, z, turn) {
+      return { side: -1, ...lay(materials[0], x, y, z, turn) };
+    },
+    /** A lighter that is not the frame's goes (a guest with one in the hand leaves, or gets up). */
     removeCarried(lighter) {
       group.remove(lighter.group);
     },

@@ -102,6 +102,12 @@ export const Piano = __t.object("Piano", {
 });
 export type Piano = __Infer<typeof Piano>;
 
+export const Place = __t.object("Place", {
+  id: __t.u8(),
+  sitter: __t.identity(),
+});
+export type Place = __Infer<typeof Place>;
+
 export const Player = __t.object("Player", {
   identity: __t.identity(),
   name: __t.string(),

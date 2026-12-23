@@ -1,0 +1,34 @@
+# Schachtisch (Plan)
+
+> **Status: Schritt 1 (Möbel) umgesetzt** (`src/chess-table.js`, `src/chess-table-constants.js`); Hinsetzen und Anmelden noch nicht. **Kein** Schachbrett und **kein** Schachspiel.
+
+## Entschieden
+
+- **Platz:** auf der Radio-Seite, vom Sideboard 3 m Richtung Eingangstür: Tischmitte `x = 4.6`, `z = 3` (Ursprung = Mitte des Billardtischs). Etwa 2,6 m zum nächsten runden Tisch.
+- **Stühle:** zwei Holzstühle wie auf der Vorlage (Foto eines Bistrotischs): breites Lehnenbrett, senkrechte Stäbe darunter, dunkelbrauner Ledersitz.
+
+## Aufbau
+
+| Teil | Stand |
+|------|-----------|
+| Platte | quadratisch 90 × 90 cm, Höhe 75 cm, dick, dunkles Nussholz |
+| Fuß | schwarze Vierkantsäule auf flacher quadratischer Bodenplatte |
+| Stühle | einander gegenüber in Längsrichtung des Raums (bei `±z`), Sitzhöhe 45 cm |
+| Aufteilung | Mitte 50 × 50 cm frei (später das Brett), vor jedem Spieler rund 20 cm für Glas, Aschenbecher, Packung, Feuerzeug |
+| Box | Schach-Stechuhr auf der Platte, am Rand zur Billardseite, etwa 30 × 10 × 9 cm |
+| Kerze | wie auf den runden Tischen, am Rand gegenüber der Box |
+
+**Stechuhr-Box:** abgenutztes Metall und Eckschrauben wie die Münzbox am Billardtisch; vorne zwei runde Zifferblätter, dazwischen Münzschlitz und roter, leicht glühender Knopf; oben zwei Kipptasten. Die Front zeigt zum Billardtisch.
+
+## Schritte
+
+1. **Möbel (umgesetzt):** Tisch, Stühle und Box als eigenes Modul (`chess-table.js`, Maße in `chess-table-constants.js`). Die Box steht da, tut noch nichts, die Zeiger stehen.
+2. **Hinsetzen:** beide Stühle als Plätze wie die Clubsessel ([`seating.md`](seating.md)), mit den eigenen Sachen vor dem Gast.
+3. **Anmelden an der Box** (`F`): erst mit dem Schachspiel, weil die Datenbank dafür Plätze je Spiel braucht (Schritt 3 in [`games.md`](games.md)).
+
+Prüfen nach Schritt 1 und 2: `npm run build`, im Browser Abstand zum runden Tisch und zum Billardtisch, Sitzblick auf beiden Stühlen, Bildrate.
+
+## Offene Fragen
+
+- (keine)
+- Bis das Schachspiel da ist: Darf sich jeder einfach hinsetzen (Schritt 2), oder bleibt der Tisch vorerst Kulisse?

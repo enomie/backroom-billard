@@ -164,6 +164,10 @@ Getränk, Zigaretten, Zustandsbalken und Geld gehören dem jeweiligen Spieler (s
   - **Der Sieger will aufhören oder loggt sich aus:** Der **Höchstbietende** setzt sich auf den Platz, der **zweithöchste** fordert ihn; die übrigen Gebote bleiben stehen. Gibt es nur ein Gebot oder keines, wartet der Tisch.
   - **Ein Spieler fehlt nach 10 Sekunden und kein Zuschauer hat eine Wette:** Das Spiel ist beendet, der Verbliebene gewinnt.
 
+## Sessel und Barhocker (umgesetzt)
+
+Die Tabelle `place` hält, **wer** auf welchem Sessel oder Hocker sitzt (ein Gast je Platz, ein Platz je Gast; `sit_place`, `leave_place`). Wer am Billardtisch dran ist, wird aufgestanden; Verbindungsende gibt den Platz frei. Die Nummern (1 bis 27) stehen in `src/places.js` und im Modul (`PLACES`). Siehe [`seating.md`](seating.md).
+
 ## Klavier im Mehrspieler (umgesetzt)
 
 Am Flügel sitzt **immer nur einer**; was er spielt, hören und sehen alle.
