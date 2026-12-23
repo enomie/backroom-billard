@@ -172,6 +172,17 @@ export const Lobby = __t.object("Lobby", {
 });
 export type Lobby = __Infer<typeof Lobby>;
 
+export const Mic = __t.object("Mic", {
+  id: __t.u8(),
+  sitter: __t.option(__t.identity()),
+  session: __t.u32(),
+  muted: __t.bool(),
+});
+export type Mic = __Infer<typeof Mic>;
+
+export const MySignals = __t.object("MySignals", {});
+export type MySignals = __Infer<typeof MySignals>;
+
 export const Piano = __t.object("Piano", {
   id: __t.u8(),
   sitter: __t.option(__t.identity()),
@@ -252,6 +263,16 @@ export const Rate = __t.object("Rate", {
   calls: __t.u32(),
 });
 export type Rate = __Infer<typeof Rate>;
+
+export const RtcSignal = __t.object("RtcSignal", {
+  id: __t.u64(),
+  sender: __t.identity(),
+  receiver: __t.identity(),
+  session: __t.u32(),
+  kind: __t.u8(),
+  data: __t.string(),
+});
+export type RtcSignal = __Infer<typeof RtcSignal>;
 
 export const Shot = __t.object("Shot", {
   seq: __t.u32(),

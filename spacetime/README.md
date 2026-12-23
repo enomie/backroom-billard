@@ -29,6 +29,8 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `turn` | wann der Zug des Spielers, der dran ist, begann (der Countdown, 3 Minuten) und ob sein Stoß läuft |
 | `piano`, `drums`, `bass` | wer am Flügel, am Schlagzeug und am Kontrabass sitzt (je nur einer); `piano.keys` ist unbenutzt und bleibt, damit das Veröffentlichen keine Daten löschen muss |
 | `played` | (Ereignis-Tabelle, speichert nichts) was auf den Instrumenten gespielt wird: Taste, Pedal oder Schlag mit Stärke |
+| `mic` | wer am Mikrofon steht (nur einer), Zähler je Antreten, stumm |
+| `rtcSignal` | (privat) die Nachrichten zum Aufbau der Sprachverbindung; jeder liest über die View `my_signals` nur die an ihn gerichteten |
 | `place` | belegte Sessel und Barhocker: Nummer des Platzes und wer dort sitzt |
 | `chess` | der Schachtisch: wer auf den zwei Stühlen sitzt, die Züge, die Uhren, Ergebnis |
 | `dart`, `dartSeat`, `dartPin` | der Dartautomat: das Spiel, die bis zu vier Plätze mit Stand und Angebot, die Pfeile des Zugs (siehe `_docs/dart.md`) |
@@ -52,6 +54,8 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `set_aim`, `take_shot`, `push_chunk`, `end_shot` | Zielen, Schuss (nur wer dran ist und kein Stoß läuft), Häppchen der Aufnahme, Ende des Stoßes mit Ergebnis |
 | `sit_place`, `leave_place` | auf einen Sessel oder Barhocker setzen (einer je Platz, nicht wer am Tisch dran ist) und aufstehen |
 | `sit_piano`, `leave_piano`, `sit_drums`, `leave_drums`, `sit_bass`, `leave_bass` | Instrumente: hinsetzen (nur einer je Instrument, nicht wer am Tisch dran ist; wer dran kommt, steht auf) und aufstehen; ohne Verbindung oder nach 10 s Stille wird der Sitz frei |
+| `sit_mic`, `leave_mic`, `set_mic_muted` | ans Mikrofon treten (wie bei den Instrumenten), verlassen, stumm |
+| `send_signal`, `ack_signal` | Verbindungsnachricht zwischen Sängerin und Zuhörer senden; der Empfänger löscht sie |
 | `play` | Taste, Pedal oder Schlag senden (nur wer dort sitzt) |
 | `chess_sit`, `chess_leave`, `chess_move`, `chess_again` | Schach: auf einen freien Stuhl setzen (zuerst Weiß), aufstehen (laufende Partie verloren), Zug (Regeln mit `chess.js`), nächste Partie (beide; der Verlierer bekommt Weiß) |
 | `dart_sit`, `dart_leave`, `dart_stake`, `dart_ready`, `dart_throw` | Darts: an den Automaten, weg, Angebot, Bereit, ein Pfeil (Punkte, Reihenfolge und Topf führt das Modul) |

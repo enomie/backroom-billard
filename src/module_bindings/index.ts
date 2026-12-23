@@ -34,6 +34,7 @@ import {
 } from "spacetimedb";
 
 // Import all reducer arg schemas
+import AckSignalReducer from "./ack_signal_reducer";
 import BuyReducer from "./buy_reducer";
 import CheckTimeoutsReducer from "./check_timeouts_reducer";
 import ChessAgainReducer from "./chess_again_reducer";
@@ -53,6 +54,7 @@ import HeartbeatReducer from "./heartbeat_reducer";
 import JoinRoomReducer from "./join_room_reducer";
 import LeaveBassReducer from "./leave_bass_reducer";
 import LeaveDrumsReducer from "./leave_drums_reducer";
+import LeaveMicReducer from "./leave_mic_reducer";
 import LeavePianoReducer from "./leave_piano_reducer";
 import LeavePlaceReducer from "./leave_place_reducer";
 import LeaveTableReducer from "./leave_table_reducer";
@@ -61,16 +63,19 @@ import PlayReducer from "./play_reducer";
 import PushChunkReducer from "./push_chunk_reducer";
 import RefreshRankingReducer from "./refresh_ranking_reducer";
 import SayReducer from "./say_reducer";
+import SendSignalReducer from "./send_signal_reducer";
 import SetAimReducer from "./set_aim_reducer";
 import SetHandReducer from "./set_hand_reducer";
 import SetKitReducer from "./set_kit_reducer";
 import SetLightsReducer from "./set_lights_reducer";
+import SetMicMutedReducer from "./set_mic_muted_reducer";
 import SetPresenceReducer from "./set_presence_reducer";
 import SetRadioReducer from "./set_radio_reducer";
 import SetReadyReducer from "./set_ready_reducer";
 import SetStakeReducer from "./set_stake_reducer";
 import SitBassReducer from "./sit_bass_reducer";
 import SitDrumsReducer from "./sit_drums_reducer";
+import SitMicReducer from "./sit_mic_reducer";
 import SitPianoReducer from "./sit_piano_reducer";
 import SitPlaceReducer from "./sit_place_reducer";
 import TakeSeatReducer from "./take_seat_reducer";
@@ -95,6 +100,8 @@ import HandRow from "./hand_table";
 import KitRow from "./kit_table";
 import LightsRow from "./lights_table";
 import LobbyRow from "./lobby_table";
+import MicRow from "./mic_table";
+import MySignalsRow from "./my_signals_table";
 import PianoRow from "./piano_table";
 import PlaceRow from "./place_table";
 import PlayedRow from "./played_table";
@@ -278,6 +285,17 @@ const tablesSchema = __schema({
       { name: 'lobby_identity_key', constraint: 'unique', columns: ['identity'] },
     ],
   }, LobbyRow),
+  mic: __table({
+    name: 'mic',
+    indexes: [
+      { accessor: 'id', name: 'mic_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+    ],
+    constraints: [
+      { name: 'mic_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, MicRow),
   piano: __table({
     name: 'piano',
     indexes: [
@@ -425,10 +443,18 @@ const tablesSchema = __schema({
       { name: 'turn_id_key', constraint: 'unique', columns: ['id'] },
     ],
   }, TurnRow),
+  mySignals: __table({
+    name: 'my_signals',
+    indexes: [
+    ],
+    constraints: [
+    ],
+  }, MySignalsRow),
 });
 
 /** The schema information for all reducers in this module. This is defined the same way as the reducers would have been defined in the server, except the body of the reducer is omitted in code generation. */
 const reducersSchema = __reducers(
+  __reducerSchema("ack_signal", AckSignalReducer),
   __reducerSchema("buy", BuyReducer),
   __reducerSchema("check_timeouts", CheckTimeoutsReducer),
   __reducerSchema("chess_again", ChessAgainReducer),
@@ -448,6 +474,7 @@ const reducersSchema = __reducers(
   __reducerSchema("join_room", JoinRoomReducer),
   __reducerSchema("leave_bass", LeaveBassReducer),
   __reducerSchema("leave_drums", LeaveDrumsReducer),
+  __reducerSchema("leave_mic", LeaveMicReducer),
   __reducerSchema("leave_piano", LeavePianoReducer),
   __reducerSchema("leave_place", LeavePlaceReducer),
   __reducerSchema("leave_table", LeaveTableReducer),
@@ -456,16 +483,19 @@ const reducersSchema = __reducers(
   __reducerSchema("push_chunk", PushChunkReducer),
   __reducerSchema("refresh_ranking", RefreshRankingReducer),
   __reducerSchema("say", SayReducer),
+  __reducerSchema("send_signal", SendSignalReducer),
   __reducerSchema("set_aim", SetAimReducer),
   __reducerSchema("set_hand", SetHandReducer),
   __reducerSchema("set_kit", SetKitReducer),
   __reducerSchema("set_lights", SetLightsReducer),
+  __reducerSchema("set_mic_muted", SetMicMutedReducer),
   __reducerSchema("set_presence", SetPresenceReducer),
   __reducerSchema("set_radio", SetRadioReducer),
   __reducerSchema("set_ready", SetReadyReducer),
   __reducerSchema("set_stake", SetStakeReducer),
   __reducerSchema("sit_bass", SitBassReducer),
   __reducerSchema("sit_drums", SitDrumsReducer),
+  __reducerSchema("sit_mic", SitMicReducer),
   __reducerSchema("sit_piano", SitPianoReducer),
   __reducerSchema("sit_place", SitPlaceReducer),
   __reducerSchema("take_seat", TakeSeatReducer),
@@ -477,22 +507,62 @@ const reducersSchema = __reducers(
 const proceduresSchema = __procedures(
 );
 
+type __SchemaWithTableAccessorAliases = Omit<typeof tablesSchema.schemaType, "tables"> & {
+  tables: typeof tablesSchema.schemaType.tables & {
+    /** @deprecated Use `mySignals` instead. This alias will be removed in the next major version. */
+    readonly "my_signals": Omit<typeof tablesSchema.schemaType.tables["mySignals"], "accessorName"> & { readonly accessorName: "my_signals" };
+  };
+};
+
 /** The remote SpacetimeDB module schema, both runtime and type information. */
 const REMOTE_MODULE = {
   versionInfo: {
     cliVersion: "2.14.1" as const,
   },
-  tables: tablesSchema.schemaType.tables,
+  tables: tablesSchema.schemaType.tables as __SchemaWithTableAccessorAliases["tables"],
   reducers: reducersSchema.reducersType.reducers,
   ...proceduresSchema,
 } satisfies __RemoteModule<
-  typeof tablesSchema.schemaType,
+  __SchemaWithTableAccessorAliases,
   typeof reducersSchema.reducersType,
   typeof proceduresSchema
 >;
 
+const tableAccessorAliases = {
+  "my_signals": "mySignals",
+} as const;
+
+function __withTableAccessorAliases<T extends object>(target: T, freeze = false): T {
+  const out = Object.create(Object.getPrototypeOf(target)) as T & Record<string, unknown>;
+  Object.defineProperties(out, Object.getOwnPropertyDescriptors(target));
+  for (const [deprecatedAccessor, targetAccessor] of Object.entries(tableAccessorAliases)) {
+    if (deprecatedAccessor in out) {
+      continue;
+    }
+    Object.defineProperty(out, deprecatedAccessor, {
+      enumerable: true,
+      configurable: false,
+      get: () => out[targetAccessor],
+    });
+  }
+  return freeze ? Object.freeze(out) : out;
+}
+
+type __DbViewBase = __DbConnectionImpl<typeof REMOTE_MODULE>["db"];
+export type DbView = __DbViewBase & {
+  /** @deprecated Use `mySignals` instead. This alias will be removed in the next major version. */
+  readonly "my_signals": __DbViewBase["mySignals"];
+};
+
+type __TablesBase = __QueryBuilder<typeof tablesSchema.schemaType>;
+export type Tables = __TablesBase & {
+  /** @deprecated Use `mySignals` instead. This alias will be removed in the next major version. */
+  readonly "my_signals": __TablesBase["mySignals"];
+};
+
 /** The tables available in this remote SpacetimeDB module. Each table reference doubles as a query builder. */
-export const tables: __QueryBuilder<typeof tablesSchema.schemaType> = __makeQueryBuilder(tablesSchema.schemaType);
+const tablesBase: __TablesBase = __makeQueryBuilder(tablesSchema.schemaType);
+export const tables: Tables = __withTableAccessorAliases(tablesBase, true) as Tables;
 
 /** The reducers available in this remote SpacetimeDB module. */
 export const reducers = __convertToAccessorMap(reducersSchema.reducersType.reducers);
@@ -501,13 +571,13 @@ export const reducers = __convertToAccessorMap(reducersSchema.reducersType.reduc
 export const procedures = __convertToAccessorMap(proceduresSchema.procedures);
 
 /** The context type returned in callbacks for all possible events. */
-export type EventContext = __EventContextInterface<typeof REMOTE_MODULE>;
+export type EventContext = Omit<__EventContextInterface<typeof REMOTE_MODULE>, "db"> & { db: DbView };
 /** The context type returned in callbacks for reducer events. */
-export type ReducerEventContext = __ReducerEventContextInterface<typeof REMOTE_MODULE>;
+export type ReducerEventContext = Omit<__ReducerEventContextInterface<typeof REMOTE_MODULE>, "db"> & { db: DbView };
 /** The context type returned in callbacks for subscription events. */
-export type SubscriptionEventContext = __SubscriptionEventContextInterface<typeof REMOTE_MODULE>;
+export type SubscriptionEventContext = Omit<__SubscriptionEventContextInterface<typeof REMOTE_MODULE>, "db"> & { db: DbView };
 /** The context type returned in callbacks for error events. */
-export type ErrorContext = __ErrorContextInterface<typeof REMOTE_MODULE>;
+export type ErrorContext = Omit<__ErrorContextInterface<typeof REMOTE_MODULE>, "db"> & { db: DbView };
 /** The subscription handle type to manage active subscriptions created from a {@link SubscriptionBuilder}. */
 export type SubscriptionHandle = __SubscriptionHandleImpl<typeof REMOTE_MODULE>;
 
@@ -519,6 +589,13 @@ export class DbConnectionBuilder extends __DbConnectionBuilder<DbConnection> {}
 
 /** The typed database connection to manage connections to the remote SpacetimeDB instance. This class has type information specific to the generated module. */
 export class DbConnection extends __DbConnectionImpl<typeof REMOTE_MODULE> {
+  declare db: DbView;
+
+  constructor(config: __DbConnectionConfig<typeof REMOTE_MODULE>) {
+    super(config);
+    this.db = __withTableAccessorAliases(this.db) as DbView;
+  }
+
   /** Creates a new {@link DbConnectionBuilder} to configure and connect to the remote SpacetimeDB instance. */
   static builder = (): DbConnectionBuilder => {
     return new DbConnectionBuilder(REMOTE_MODULE, (config: __DbConnectionConfig<typeof REMOTE_MODULE>) => new DbConnection(config));

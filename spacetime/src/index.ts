@@ -70,7 +70,37 @@ const MAX_CHUNK_INDEX = 1_000; // at 10 pieces per second that is more than a mi
 const BALLS = 16; // the white ball (0) and the 15 coloured ones
 const PLACES = 27; // chairs and bar stools a guest can sit at (ids 1…27, the same as in src/places.js: change both)
 
+const SIGNAL_MAX_CHARS = 16_384; // an offer or answer of WebRTC is a few kB
+const SIGNAL_KINDS = 4; // 0 hello, 1 offer, 2 answer, 3 ice
+const SIGNAL_MAX_WAITING = 50; // unread messages from one guest to another
+
+/** A message that sets up the voice connection between the singer and one listener (it carries IP addresses: private). */
+const rtcSignal = table(
+  { indexes: [{ accessor: 'receiver', algorithm: 'btree', columns: ['receiver'] }] },
+  {
+    id: t.u64().primaryKey().autoInc(),
+    sender: t.identity(),
+    receiver: t.identity(),
+    session: t.u32(),
+    kind: t.u8(),
+    data: t.string(),
+  }
+);
+
 const spacetimedb = schema({
+  rtcSignal,
+
+  /** The microphone (row id 1): who sings (only one); `session` counts up each time somebody steps up. */
+  mic: table(
+    { public: true },
+    {
+      id: t.u8().primaryKey(),
+      sitter: t.identity().optional(),
+      session: t.u32(),
+      muted: t.bool(),
+    }
+  ),
+
   /** Everybody who is in the room (players and spectators). `face` is the JSON of face.js. */
   player: table(
     { public: true },
@@ -462,6 +492,11 @@ const spacetimedb = schema({
 });
 export default spacetimedb;
 
+/** The voice messages addressed to the caller, and to nobody else. */
+export const my_signals = spacetimedb.view({ name: 'my_signals', public: true }, t.array(rtcSignal.rowType), (ctx) =>
+  Array.from(ctx.db.rtcSignal.receiver.filter(ctx.sender))
+);
+
 type Ctx = Parameters<Parameters<typeof spacetimedb.reducer>[1]>[0];
 
 const me = (ctx: Ctx) => {
@@ -553,6 +588,17 @@ function freeBass(ctx: Ctx, identity: Ctx['sender']) {
   if (bass.sitter?.toHexString() === identity.toHexString()) ctx.db.bass.id.update({ ...bass, sitter: undefined });
 }
 
+/** The microphone. Made on first use. */
+const theMic = (ctx: Ctx) => ctx.db.mic.id.find(1) ?? ctx.db.mic.insert({ id: 1, sitter: undefined, session: 0, muted: false });
+
+/** The guest leaves the microphone, if he stands there; the messages of that session are void. */
+function freeMic(ctx: Ctx, identity: Ctx['sender']) {
+  const mic = theMic(ctx);
+  if (mic.sitter?.toHexString() !== identity.toHexString()) return;
+  ctx.db.mic.id.update({ ...mic, sitter: undefined, muted: false });
+  for (const signal of [...ctx.db.rtcSignal.iter()]) ctx.db.rtcSignal.id.delete(signal.id);
+}
+
 /** The guest gets up from his chair or stool. */
 const freePlace = (ctx: Ctx, identity: Ctx['sender']) => ctx.db.place.sitter.delete(identity);
 
@@ -574,7 +620,11 @@ function standUpIfUp(ctx: Ctx) {
   const bassist = theBass(ctx).sitter;
   if (bassist && game.state === GAME_PLAYING && ctx.db.player.identity.find(bassist)?.seat === game.turnSeat) freeBass(ctx, bassist);
   if (game.state !== GAME_PLAYING) return;
-  for (const p of [...ctx.db.player.iter()]) if (p.seat === game.turnSeat) freePlace(ctx, p.identity);
+  for (const p of [...ctx.db.player.iter()])
+    if (p.seat === game.turnSeat) {
+      freePlace(ctx, p.identity);
+      freeMic(ctx, p.identity);
+    }
 }
 
 /** Sit down at the piano: only one at a time, and not for the one who is up at the table. */
@@ -587,6 +637,7 @@ export const sit_piano = spacetimedb.reducer((ctx) => {
   const sitter = piano.sitter && ctx.db.player.identity.find(piano.sitter);
   if (piano.sitter && sitter?.connected && piano.sitter.toHexString() !== ctx.sender.toHexString()) throw new SenderError('somebody sits at the piano');
   freePlace(ctx, ctx.sender);
+  freeMic(ctx, ctx.sender);
   freeDrums(ctx, ctx.sender);
   freeBass(ctx, ctx.sender);
   ctx.db.piano.id.update({ ...piano, sitter: ctx.sender, keys: new Uint8Array(PIANO_KEY_BYTES) });
@@ -603,6 +654,7 @@ export const sit_place = spacetimedb.reducer({ id: t.u8() }, (ctx, { id }) => {
   if (taken && taken.sitter.toHexString() !== ctx.sender.toHexString() && ctx.db.player.identity.find(taken.sitter)?.connected) throw new SenderError('the place is taken');
   if (taken) ctx.db.place.id.delete(id);
   freePlace(ctx, ctx.sender);
+  freeMic(ctx, ctx.sender);
   const piano = thePiano(ctx);
   if (piano.sitter && piano.sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
   freeDrums(ctx, ctx.sender);
@@ -613,6 +665,7 @@ export const sit_place = spacetimedb.reducer({ id: t.u8() }, (ctx, { id }) => {
 /** Get up from the chair or bar stool. */
 export const leave_place = spacetimedb.reducer((ctx) => {
   freePlace(ctx, ctx.sender);
+  freeMic(ctx, ctx.sender);
 });
 
 /** Get up from the piano. */
@@ -631,6 +684,7 @@ export const sit_drums = spacetimedb.reducer((ctx) => {
   const sitter = drums.sitter && ctx.db.player.identity.find(drums.sitter);
   if (sitter?.connected && drums.sitter!.toHexString() !== ctx.sender.toHexString()) throw new SenderError('somebody sits at the drums');
   freePlace(ctx, ctx.sender);
+  freeMic(ctx, ctx.sender);
   const piano = thePiano(ctx);
   if (piano.sitter && piano.sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
   freeBass(ctx, ctx.sender);
@@ -653,6 +707,7 @@ export const sit_bass = spacetimedb.reducer((ctx) => {
   const sitter = bass.sitter && ctx.db.player.identity.find(bass.sitter);
   if (sitter?.connected && bass.sitter!.toHexString() !== ctx.sender.toHexString()) throw new SenderError('somebody sits at the bass');
   freePlace(ctx, ctx.sender);
+  freeMic(ctx, ctx.sender);
   const piano = thePiano(ctx);
   if (piano.sitter && piano.sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
   freeDrums(ctx, ctx.sender);
@@ -662,6 +717,64 @@ export const sit_bass = spacetimedb.reducer((ctx) => {
 /** Get up from the bass. */
 export const leave_bass = spacetimedb.reducer((ctx) => {
   freeBass(ctx, ctx.sender);
+});
+
+/** Step up to the microphone: like the piano, only one and not the one who is up at the table. */
+export const sit_mic = spacetimedb.reducer((ctx) => {
+  if (limited(ctx)) return;
+  const player = me(ctx);
+  const game = theGame(ctx);
+  if (game.state === GAME_PLAYING && player.seat === game.turnSeat) throw new SenderError('you are up: the table');
+  const mic = theMic(ctx);
+  if (mic.sitter?.toHexString() === ctx.sender.toHexString()) return;
+  if (mic.sitter && ctx.db.player.identity.find(mic.sitter)?.connected) throw new SenderError('somebody stands at the microphone');
+  if (mic.sitter) freeMic(ctx, mic.sitter);
+  freePlace(ctx, ctx.sender);
+  const piano = thePiano(ctx);
+  if (piano.sitter && piano.sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
+  freeDrums(ctx, ctx.sender);
+  freeBass(ctx, ctx.sender);
+  ctx.db.mic.id.update({ ...theMic(ctx), sitter: ctx.sender, session: mic.session + 1, muted: false });
+});
+
+/** Leave the microphone. */
+export const leave_mic = spacetimedb.reducer((ctx) => {
+  freeMic(ctx, ctx.sender);
+});
+
+/** The singer mutes or unmutes (everybody sees it). */
+export const set_mic_muted = spacetimedb.reducer({ muted: t.bool() }, (ctx, { muted }) => {
+  if (limited(ctx)) return;
+  const mic = theMic(ctx);
+  if (mic.sitter?.toHexString() !== ctx.sender.toHexString()) throw new SenderError('not your microphone');
+  ctx.db.mic.id.update({ ...mic, muted });
+});
+
+/** A connection message between the singer and a listener in the room, for the current session only. */
+export const send_signal = spacetimedb.reducer(
+  { receiver: t.identity(), session: t.u32(), kind: t.u8(), data: t.string() },
+  (ctx, { receiver, session, kind, data }) => {
+    if (limited(ctx)) return;
+    me(ctx);
+    const mic = theMic(ctx);
+    const singer = mic.sitter?.toHexString();
+    const from = ctx.sender.toHexString();
+    const to = receiver.toHexString();
+    if (!singer || session !== mic.session) return; // (late: the singer has left in the meantime)
+    if (from === to || (from !== singer && to !== singer)) throw new SenderError('only between the singer and a listener');
+    if (!ctx.db.player.identity.find(receiver)) return;
+    if (kind >= SIGNAL_KINDS || data.length > SIGNAL_MAX_CHARS) throw new SenderError('bad signal');
+    const waiting = [...ctx.db.rtcSignal.receiver.filter(receiver)].filter((row) => row.sender.toHexString() === from);
+    if (waiting.length >= SIGNAL_MAX_WAITING) return;
+    ctx.db.rtcSignal.insert({ id: 0n, sender: ctx.sender, receiver, session, kind, data });
+  }
+);
+
+/** The receiver has handled a message. */
+export const ack_signal = spacetimedb.reducer({ id: t.u64() }, (ctx, { id }) => {
+  if (limited(ctx)) return;
+  const row = ctx.db.rtcSignal.id.find(id);
+  if (row && row.receiver.toHexString() === ctx.sender.toHexString()) ctx.db.rtcSignal.id.delete(id);
 });
 
 /** A key, the pedal or a drum hit of the one who sits at that instrument; passed on to everybody. */
@@ -685,6 +798,7 @@ export const onDisconnect = spacetimedb.clientDisconnected((ctx) => {
   ctx.db.chat.identity.delete(ctx.sender); // his message goes with him
   ctx.db.presence.identity.delete(ctx.sender); // the face goes away with the guest
   freePlace(ctx, ctx.sender);
+  freeMic(ctx, ctx.sender);
   ctx.db.hand.identity.delete(ctx.sender);
   ctx.db.kit.identity.delete(ctx.sender);
   tidyTable(ctx); // (does nothing while a game runs: the 10 s of check_timeouts decide then)
@@ -919,6 +1033,7 @@ function dropGuest(ctx: Ctx, identity: Parameters<typeof ctx.db.player.identity.
   ctx.db.lobby.identity.delete(identity);
   ctx.db.chat.identity.delete(identity);
   freePlace(ctx, identity);
+  freeMic(ctx, identity);
   const piano = thePiano(ctx);
   if (piano.sitter && piano.sitter.toHexString() === identity.toHexString()) freePiano(ctx);
   freeDrums(ctx, identity);
@@ -1291,6 +1406,7 @@ export const chess_sit = spacetimedb.reducer((ctx) => {
   if (row.white && row.black) throw new SenderError('the place is taken');
   ctx.db.bid.bidder.delete(ctx.sender);
   freePlace(ctx, ctx.sender);
+  freeMic(ctx, ctx.sender);
   const piano = thePiano(ctx);
   if (piano.sitter && piano.sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
   freeDrums(ctx, ctx.sender);

@@ -1,6 +1,6 @@
 # Mikrofonplatz für die Sängerin (Planung)
 
-> **Status: Schritt 1 umgesetzt** (das Mikrofon steht im Raum, `src/mic.js`, Maße in `src/mic-constants.js`); alles andere ist geplant. Ziel: gleich die vollständige Fassung, kein Wegwerf-Test.
+> **Status: Schritte 1 und 2 umgesetzt** (das Mikrofon steht im Raum, `src/mic.js`, Maße in `src/mic-constants.js`; der Datenbank-Teil ist lokal geprüft, **noch nicht auf Maincloud veröffentlicht**); alles andere ist geplant. Ziel: gleich die vollständige Fassung, kein Wegwerf-Test.
 
 Vor dem Flügel steht ein Mikrofon. Wer sich daran stellt, wird **live** von allen im Multiplayer-Raum gehört, mit dem Ton **vom Mikrofon aus** (Richtung und Entfernung folgen der Kamera). Der Ton läuft per **WebRTC** über einen externen **Relay-Server (TURN)**; SpacetimeDB vermittelt nur.
 
@@ -55,7 +55,7 @@ Chrom wie bei den anderen Metallteilen (`METAL_REFLECTION_INTENSITY`), Licht der
 | `send_signal` | nur zwischen Sängerin und einem Gast im Raum, nur zur laufenden `session`, `data` höchstens 16 kB |
 | `ack_signal` | Empfänger löscht die verarbeitete Zeile |
 
-`mic` wird wie die Instrumente freigegeben (`onDisconnect`, `dropGuest`, Zugbeginn). Beim Freiwerden werden alle Signale gelöscht. Die ICE-Kandidaten werden gebündelt (alle 200 ms), damit die Grenze von 100 Aufrufen je Sekunde hält. Eigenes Abo für die neuen Tabellen (wie bei `lights`), danach veröffentlichen und Bindings erzeugen.
+`mic` wird wie die Instrumente freigegeben (`onDisconnect`, `dropGuest`, Zugbeginn). Beim Freiwerden werden alle Signale gelöscht. Die ICE-Kandidaten werden gebündelt (alle 200 ms), damit die Grenze von 100 Aufrufen je Sekunde hält. Der Client braucht für die neuen Tabellen ein eigenes Abo (wie bei `lights`).
 
 ## 5. Verbindungsaufbau
 
