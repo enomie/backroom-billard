@@ -467,6 +467,7 @@ html {
   height: 0.5rem;
   border: 1px solid rgba(0, 0, 0, 0.6);
   border-radius: 999px;
+  container-type: inline-size; /* the marker is placed in shares of this width */
   background: linear-gradient(
     90deg,
     #b91c1c,
@@ -483,7 +484,9 @@ html {
 .meter__marker {
   position: absolute;
   top: -0.25rem;
-  left: 50%;
+  left: 0;
+  transform: translateX(50cqw);
+  will-change: transform;
   width: 0.35rem;
   height: 1rem;
   margin-left: -0.175rem;

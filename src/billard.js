@@ -326,7 +326,7 @@ function setMarker(marker, percent) {
   const rounded = Math.round(percent * 20) / 20; // 0.05 % steps are far below a pixel
   if (rounded === marker.value) return;
   marker.value = rounded;
-  marker.element.style.left = rounded + "%";
+  marker.element.style.transform = `translateX(${rounded}cqw)`; // (cqw: of the track; no layout, no paint)
 }
 
 /* ====================================================
@@ -437,11 +437,16 @@ function init() {
   renderCameraLabel();
   snapFpsCamera();
 
-  // What never moves keeps its matrices: they are not recomputed every frame
+  // What never moves keeps its matrices: they are not recomputed every frame, and groups that stay
+  // as they are now are not even walked through
   scene.updateMatrixWorld(true);
   for (const child of scene.children) {
     if (STATIC_GROUPS.has(child.name)) child.traverse((object) => (object.matrixAutoUpdate = false));
+    if (FROZEN_GROUPS.has(child.name)) child.updateMatrixWorld = () => {};
   }
+
+  // Compile the shaders of what is not in view yet now, not when it first comes into view
+  renderer.compileAsync(scene, camera);
 
   // Start the animation loop
   requestAnimationFrame(gameLoop);
@@ -449,6 +454,8 @@ function init() {
 
 /** Groups of the scene whose objects stand still for the whole game. */
 const STATIC_GROUPS = new Set(["room", "furniture", "bottles", "ashtrays", "wall-lamps", "ceiling-lamps", "atmosphere", "cigarette-packs", "chess-table", "coat-stands"]);
+/** Static groups that nothing is added to or moved in after the start. */
+const FROZEN_GROUPS = new Set(["room", "furniture", "bottles", "wall-lamps", "ceiling-lamps", "atmosphere", "coat-stands"]);
 
 /** Jump the cue camera to the cue ball (start, new rack). */
 function snapFpsCamera() {

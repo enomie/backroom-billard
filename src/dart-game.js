@@ -12,6 +12,11 @@ import * as C from "./dart-constants.js";
 
 const UP = new THREE.Vector3(0, 1, 0);
 const element = (id) => document.getElementById(id);
+/** Called every frame: only touch the page on a change. */
+const setHidden = (id, hidden) => {
+  const node = element(id);
+  if (node.hidden !== hidden) node.hidden = hidden;
+};
 
 /**
  * @param {ReturnType<typeof import("./dart-machine.js").createDartMachine>} machine
@@ -260,10 +265,10 @@ export function createDartGame(machine, player, onThrow) {
     const line = element("dart-status");
     if (line.textContent !== status) line.textContent = status;
     element("dart-mark").style.left = `${(holdSince === null ? 0 : power()) * 100}%`;
-    element("dart-throwing").hidden = staking() || (playing() && !myTurn());
+    setHidden("dart-throwing", staking() || (playing() && !myTurn()));
     const cross = element("dart-cross");
     const show = ready();
-    cross.hidden = !show;
+    setHidden("dart-cross", !show);
     if (!show) return;
     restlessness();
     camera.updateMatrixWorld();
@@ -328,8 +333,8 @@ export function createDartGame(machine, player, onThrow) {
       if (pause && (pause -= dt) <= 0) afterPause();
       followOthers();
       showMachine();
-      element("dart-hud").hidden = !here;
-      if (!here) element("dart-cross").hidden = true;
+      setHidden("dart-hud", !here);
+      if (!here) setHidden("dart-cross", true);
       else showHud(camera);
     },
   };

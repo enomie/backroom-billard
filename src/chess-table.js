@@ -114,6 +114,7 @@ function createClock() {
     for (const color of ["w", "b"]) {
       dials[color].show(remaining[color]);
       rockers[color].position.y = h + (color === turn ? 0.012 : 0.004);
+      rockers[color].updateMatrix(); // (the table is a static group)
     }
   };
   return { clock, show };
