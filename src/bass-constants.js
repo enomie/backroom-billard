@@ -15,8 +15,19 @@ export const BASS_BODY_LEAN = -0.25;
 export const BASS_PIN = 0.14;
 export const BASS_BODY_HEIGHT = 1.1;
 export const BASS_BODY_DEPTH = 0.2;
-/** Half the outline of the body, bottom to top: [half width, height above the bottom edge]. */
-export const BASS_OUTLINE = [[0, 0], [0.22, 0.02], [0.32, 0.14], [0.33, 0.27], [0.28, 0.41], [0.19, 0.48], [0.18, 0.62], [0.25, 0.71], [0.26, 0.82], [0.22, 0.94], [0.1, 1.06], [0, BASS_BODY_HEIGHT]];
+/** How far the top is arched above its edge. */
+export const BASS_BODY_ARCH = 0.03;
+/** Half the outline of the body as Bézier curves [x from the middle, height above the bottom edge]: lower bout, its corner, the waist, the upper corner, the sloping shoulders. */
+export const BASS_OUTLINE = [
+  [[0, 0], [0.2, 0], [0.335, 0.06], [0.335, 0.19]],
+  [[0.335, 0.19], [0.335, 0.28], [0.315, 0.35], [0.275, 0.39]],
+  [[0.275, 0.39], [0.2, 0.4], [0.17, 0.45], [0.17, 0.52]],
+  [[0.17, 0.52], [0.17, 0.6], [0.2, 0.645], [0.255, 0.652]],
+  [[0.255, 0.652], [0.235, 0.69], [0.265, 0.73], [0.263, 0.8]],
+  [[0.263, 0.8], [0.258, 0.95], [0.08, 0.97], [0.035, BASS_BODY_HEIGHT]],
+];
+/** Varnish of the body [r, g, b]: the middle of the sunburst, its ring, the edge. */
+export const BASS_VARNISH = [[196, 118, 48], [138, 60, 26], [52, 20, 12]];
 /** The strings from the bridge to the nut: heights above the floor, distance in front of the belly, spread at both ends. */
 export const BASS_BRIDGE_Y = 0.55;
 export const BASS_NUT_Y = 1.7;

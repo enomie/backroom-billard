@@ -7,7 +7,7 @@ import * as C from "./bass-constants.js";
 import { createBassSound } from "./bass-sound.js";
 import { PLAYED_BASS } from "./multiplayer-constants.js";
 import { addSideTable } from "./instrument-furniture.js";
-import { mahoganyMaterial } from "./wood.js";
+import { createBassBody, bellyZ } from "./bass-body.js";
 import { addContactShadow } from "./contact-shadow.js";
 
 /** @param {(what: number, note: number, velocity: number) => void} [onPlay] — what this guest plays (for the others) */
@@ -20,8 +20,6 @@ export function createBass(scene, onPlay) {
   instrument.rotation.set(C.BASS_BODY_LEAN, C.BASS_BODY_TURN, 0, "YXZ");
   root.add(instrument);
 
-  const wood = mahoganyMaterial();
-  wood.map.rotation = Math.PI / 2; // the grain runs up the instrument
   const ebony = new THREE.MeshStandardMaterial({ color: C.BASS_COLOR_EBONY, roughness: 0.4 });
   const maple = new THREE.MeshStandardMaterial({ color: C.BASS_COLOR_BRIDGE, roughness: 0.6 });
   const steel = metalMaterial({ color: C.BASS_COLOR_STRING, roughness: 0.22 });
@@ -43,32 +41,36 @@ export function createBass(scene, onPlay) {
     return m;
   };
 
-  // the body: its outline, pulled out to a thickness
-  const half = C.BASS_OUTLINE.map(([x, y]) => new THREE.Vector2(x, y));
-  const shape = new THREE.Shape();
-  shape.moveTo(0, 0);
-  shape.splineThru(half.slice(1));
-  shape.splineThru(half.slice(0, -1).reverse().map((p) => new THREE.Vector2(-p.x, p.y)));
-  const belly = new THREE.ExtrudeGeometry(shape, { depth: C.BASS_BODY_DEPTH, bevelThickness: 0.018, bevelSize: 0.012, bevelSegments: 3, curveSegments: 24 });
-  mesh(belly, wood, 0, C.BASS_PIN, -C.BASS_BODY_DEPTH / 2);
-  const front = C.BASS_BODY_DEPTH / 2 + 0.019;
+  const body = createBassBody(ebony);
+  body.group.position.y = C.BASS_PIN;
+  instrument.add(body.group);
+  const wood = body.maple;
+  /** The arched top, at a height in the instrument's frame. */
+  const belly = (x, y) => bellyZ(x, y - C.BASS_PIN);
   rod([0, 0, 0], [0, C.BASS_PIN + 0.02, 0], 0.008, steel);
-  // the two f-holes
-  for (const side of [-1, 1]) {
-    const curve = new THREE.CatmullRomCurve3([[0.1, 0.66], [0.13, 0.63], [0.11, 0.54], [0.135, 0.45], [0.165, 0.43]].map(([x, y]) => new THREE.Vector3(side * x, y, front)));
-    mesh(new THREE.TubeGeometry(curve, 24, 0.007, 6), ebony, 0, 0, 0);
-  }
 
   // neck, fingerboard, pegbox, scroll and pegs
   const [zBridge, zNut] = C.BASS_STRING_Z;
   const top = C.BASS_PIN + C.BASS_BODY_HEIGHT;
-  rod([0, top - 0.04, 0.02], [0, C.BASS_NUT_Y, zNut - 0.05], 0.028, wood);
   const boardY = C.BASS_BRIDGE_Y + 0.2;
   const boardFrom = new THREE.Vector3(0, boardY, THREE.MathUtils.mapLinear(boardY, C.BASS_BRIDGE_Y, C.BASS_NUT_Y, zBridge, zNut) - 0.035);
   const boardTo = new THREE.Vector3(0, C.BASS_NUT_Y, zNut - 0.018);
   const board = box(0.075, boardFrom.distanceTo(boardTo), 0.022, ebony, 0, 0, 0);
   board.position.copy(boardFrom).add(boardTo).multiplyScalar(0.5);
   board.rotation.x = Math.atan2(boardTo.z - boardFrom.z, boardTo.y - boardFrom.y);
+  // the neck under the fingerboard, its heel running down to the back: a side view (z, y), pulled out to its width
+  const under = (y) => THREE.MathUtils.mapLinear(y, boardFrom.y, boardTo.y, boardFrom.z, boardTo.z) - 0.01;
+  const profile = new THREE.Shape();
+  const back = -C.BASS_BODY_DEPTH / 2;
+  profile.moveTo(under(top - 0.08), top - 0.08);
+  profile.lineTo(under(C.BASS_NUT_Y), C.BASS_NUT_Y);
+  profile.lineTo(under(C.BASS_NUT_Y) - 0.045, C.BASS_NUT_Y);
+  profile.lineTo(under(top + 0.14) - 0.055, top + 0.14);
+  profile.quadraticCurveTo(under(top) - 0.07, top + 0.01, back, top);
+  profile.lineTo(back + 0.012, top - 0.08);
+  const neck = new THREE.ExtrudeGeometry(profile, { depth: 0.04, bevelThickness: 0.009, bevelSize: 0.006, bevelOffset: -0.006, bevelSegments: 4 });
+  neck.rotateY(-Math.PI / 2); // the profile's x becomes z, the extrusion the width
+  mesh(neck, wood, 0.02, 0, 0);
   box(0.06, 0.16, 0.05, wood, 0, C.BASS_NUT_Y + 0.08, zNut - 0.045);
   mesh(new THREE.TorusGeometry(0.032, 0.018, 10, 24), wood, 0, C.BASS_NUT_Y + 0.19, zNut - 0.045).rotation.y = Math.PI / 2;
   for (let i = 0; i < 4; i++) {
@@ -78,6 +80,7 @@ export function createBass(scene, onPlay) {
     mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 16), steel, side * 0.075, y, zNut - 0.045).rotation.z = Math.PI / 2;
   }
   // the bridge: two feet on the belly, a waisted body with a heart and two eyes, the arched top that carries the strings
+  const front = belly(0.066, C.BASS_BRIDGE_Y) - 0.001; // the feet stand on the arched top
   const height = zBridge - front;
   const outerString = 1.5 * C.BASS_STRING_SPREAD[0];
   /** How far the top lies below its crown at x. */
@@ -102,9 +105,20 @@ export function createBass(scene, onPlay) {
   const bridgeGeometry = new THREE.ExtrudeGeometry(bridge, { depth: C.BASS_BRIDGE_THICKNESS, bevelEnabled: false, curveSegments: 16 });
   bridgeGeometry.rotateX(Math.PI / 2); // the shape's height stands out of the belly, its thickness lies along the strings
   mesh(bridgeGeometry, maple, 0, C.BASS_BRIDGE_Y + C.BASS_BRIDGE_THICKNESS / 2, front);
-  // the tailpiece, held by its gut at the end pin
-  box(0.06, 0.24, 0.025, ebony, 0, C.BASS_PIN + 0.16, front + 0.02).rotation.x = 0.15;
-  rod([0, C.BASS_PIN + 0.05, front + 0.01], [0, C.BASS_PIN, 0], 0.005, ebony);
+  // the tailpiece: wider towards the bridge, rising from the saddle at the bottom edge; its gut holds it at the end pin
+  const tailTop = C.BASS_PIN + 0.27;
+  const tailBottom = C.BASS_PIN + 0.07;
+  const tailZ = [belly(0, tailBottom) + 0.008, belly(0, tailTop) + 0.03];
+  const tail = new THREE.Shape();
+  tail.moveTo(-0.014, 0);
+  tail.lineTo(0.014, 0);
+  tail.quadraticCurveTo(0.02, 0.1, 0.036, 0.19);
+  tail.quadraticCurveTo(0, 0.215, -0.036, 0.19);
+  tail.quadraticCurveTo(-0.02, 0.1, -0.014, 0);
+  const tailpiece = mesh(new THREE.ExtrudeGeometry(tail, { depth: 0.01, bevelThickness: 0.005, bevelSize: 0.004, bevelSegments: 3 }), ebony, 0, tailBottom, tailZ[0] - 0.01);
+  tailpiece.rotation.x = Math.atan2(tailZ[1] - tailZ[0], tailTop - tailBottom);
+  rod([0, tailBottom, tailZ[0] - 0.004], [0, C.BASS_PIN - 0.006, C.BASS_BODY_DEPTH / 2], 0.005, ebony);
+  rod([0, C.BASS_PIN - 0.006, C.BASS_BODY_DEPTH / 2], [0, C.BASS_PIN - 0.01, 0], 0.005, ebony);
 
   // the four strings, each with its pivot so that it can swing
   const strings = C.BASS_OPEN_NOTES.map((open, i) => {
@@ -112,7 +126,7 @@ export function createBass(scene, onPlay) {
     const bottom = [x, C.BASS_BRIDGE_Y, zBridge - drop(x) + 0.002]; // resting on the bridge
     const end = [(i - 1.5) * C.BASS_STRING_SPREAD[1], C.BASS_NUT_Y, zNut];
     const line = rod(bottom, end, 0.0028 - i * 0.0004, steel);
-    rod([(i - 1.5) * 0.012, C.BASS_PIN + 0.27, front + 0.048], bottom, 0.001, steel);
+    rod([(i - 1.5) * 0.012, tailTop - 0.01, tailZ[1] + 0.008], bottom, 0.001, steel);
     return { line, x: line.position.x, open, struck: 0 };
   });
   // (an unseen wide strip over the strings: easy to hit with the pointer)
