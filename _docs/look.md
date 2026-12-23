@@ -22,6 +22,10 @@ Alle Maße und Farben sind Parameter in `src/room-constants.js`. Die freie Kamer
 
 Mit `C` **fliegt** die Kamera zur anderen Ansicht (weich, `CAMERA_FLIGHT_SECONDS`, 1,1 s): zur freien Kamera an die Stelle, wo sie zuletzt war, zurück zur Spielerkamera hinter der Weißen; währenddessen ist das Umschauen mit der Maus gesperrt. **Die Maus wird in der freien Kamera nicht gefangen** (kein Pointer-Lock): Umschauen geht nur durch Ziehen (Taste halten und bewegen), Klicks auf Radio, Gesichter und Flügel gelten dort, wo der Zeiger ist.
 
+## Tanzfläche
+
+4 × 3 m, quer zwischen Billardtisch und Flügel: Schachbrett aus 48 Fliesen in dunkelgrünem und cremefarbenem Marmor, feine Messingfugen, Messingrahmen. Liegt flach auf dem Teppich, man geht einfach darüber. Werte in `dance-floor-constants.js`.
+
 ## Deckenleuchten
 
 **Drei gleiche Leuchten** über dem Tisch, nach der Skizze:

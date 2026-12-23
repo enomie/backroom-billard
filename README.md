@@ -107,7 +107,7 @@ Stand: volle Bildrate des Monitors (75 fps bei 75 Hz, 120 fps auf einem 120-Hz-M
 | `atmosphere.js` | Wandernder Boden- und Deckennebel, sichtbare Lichtkegel der Deckenleuchten |
 | `light-switch.js`, `light-switch-constants.js` | Kippschalter neben der Tür und das Putzlicht |
 | `door.js`, `door-constants.js` | Doppelte Pendeltür aus Holz und Bernsteinglas in der Wand hinter dem Spieler (Attrappe) |
-| `room.js`, `wood.js`, `ceiling-lamps.js`, `wall-lamps.js`, `wall-lamp-places.js`, `wall-lamp-light.js`, `room-constants.js` | Raum (Teppich, Wände mit Holzvertäfelung, Holzdecke, Nebel), Holz-Material, Decken- und Wandleuchten und alle Parameter dazu |
+| `room.js`, `dance-floor.js`, `dance-floor-constants.js`, `wood.js`, `ceiling-lamps.js`, `wall-lamps.js`, `wall-lamp-places.js`, `wall-lamp-light.js`, `room-constants.js` | Raum (Teppich, Wände mit Holzvertäfelung, Holzdecke, Nebel), Holz-Material, Decken- und Wandleuchten und alle Parameter dazu |
 | `i18n/` | Übersetzungen (`locales/`), Flaggen, Sprachumschalter |
 | `settings.js` | Einstellungen-Overlay: Re-rack, Sprache, Hinweise zur Bedienung |
 | `welcome-screen.js`, `account-key.js`, `name-rules.js`, `profile-store.js` | Welcome-Screen (Spielart, Konto, Karte), Konto-Schlüssel, Namensregeln, Geldbeutel des Einzelspiels im Browser |

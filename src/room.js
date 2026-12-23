@@ -1,5 +1,5 @@
 /**
- * The room around the table: carpet floor, four cream-colored walls, wooden ceiling.
+ * The room around the table: carpet floor with the dance floor, four cream-colored walls, wooden ceiling.
  * Sizes and colors live in room-constants.js; the fog is set up here as well.
  */
 import * as THREE from "three";
@@ -23,6 +23,7 @@ import {
 } from "./room-constants.js";
 import { woodTexture, glossyWoodMaterial, drawWainscotGrain } from "./wood.js";
 import { wallWithDoorGeometry } from "./door.js";
+import { createDanceFloor } from "./dance-floor.js";
 import { receiveWallLamps } from "./wall-lamp-light.js";
 import { DOOR_OPENING_WIDTH, DOOR_CASING_WIDTH } from "./door-constants.js";
 
@@ -220,6 +221,7 @@ export function createRoom(scene) {
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   group.add(floor);
+  group.add(createDanceFloor());
 
   // Ceiling (faces down)
   const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(ROOM_WIDTH, ROOM_LENGTH), ceilingMat);
