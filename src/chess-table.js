@@ -72,7 +72,7 @@ function createDial() {
   return { tex, show };
 }
 
-/** The clock box (local frame: origin on its bottom, front = +z). */
+/** The clock box (local frame: origin on its bottom, coin slot and button on +z, dials on -z). */
 function createClock() {
   const clock = new THREE.Group();
   const w = C.CHESS_CLOCK_WIDTH;
@@ -93,8 +93,8 @@ function createClock() {
   for (const [color, side] of [["b", -1], ["w", 1]]) {
     const x = side * (w / 2 - r - 0.025);
     const dial = new THREE.MeshStandardMaterial({ map: (dials[color] = createDial()).tex, roughness: 0.3 });
-    add(new THREE.CircleGeometry(r, 32), dial, x, h / 2, face + 0.001);
-    add(new THREE.TorusGeometry(r, 0.004, 8, 32), metal, x, h / 2, face + 0.001);
+    add(new THREE.CircleGeometry(r, 32).rotateY(Math.PI), dial, x, h / 2, -face - 0.001);
+    add(new THREE.TorusGeometry(r, 0.004, 8, 32), metal, x, h / 2, -face - 0.001);
     // the rocker on top: up on the side whose time runs
     rockers[color] = add(new RoundedBoxGeometry(0.07, 0.016, 0.035, 2, 0.006), metal, x, h, 0);
   }
@@ -102,7 +102,11 @@ function createClock() {
   const red = new THREE.MeshStandardMaterial({ color: COIN_BOX_COLOR_BUTTON, emissive: COIN_BOX_COLOR_BUTTON, emissiveIntensity: COIN_BOX_BUTTON_GLOW, roughness: 0.25 });
   add(new THREE.SphereGeometry(0.014, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.45), red, 0, h * 0.35, face);
   const screw = new THREE.CylinderGeometry(0.003, 0.003, 0.003, 10).rotateX(Math.PI / 2);
-  for (const sx of [-1, 1]) for (const sy of [0.01, h - 0.01]) add(screw, metal, sx * (w / 2 - 0.01), sy, face + 0.001);
+  for (const sx of [-1, 1]) {
+    for (const sy of [0.01, h - 0.01]) {
+      for (const sz of [-1, 1]) add(screw, metal, sx * (w / 2 - 0.01), sy, sz * (face + 0.001));
+    }
+  }
   /** The times left (s) and the side to move. */
   const show = (remaining, turn) => {
     for (const color of ["w", "b"]) {
@@ -146,7 +150,7 @@ export function createChessTable(scene) {
 
   const { clock, show: showClock } = createClock();
   clock.position.set(-(C.CHESS_TABLE_SIZE / 2 - C.CHESS_CLOCK_EDGE_GAP - C.CHESS_CLOCK_DEPTH / 2), C.CHESS_TABLE_HEIGHT, 0);
-  clock.rotation.y = -Math.PI / 2; // the front looks at the billiard table
+  clock.rotation.y = -Math.PI / 2; // slot and button look at the billiard table, the dials at the board
   group.add(clock);
 
   receiveWallLampsDeep(group);

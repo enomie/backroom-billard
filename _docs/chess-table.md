@@ -18,7 +18,7 @@
 | Box | Schach-Stechuhr auf der Platte, am Rand zur Billardseite, etwa 30 × 10 × 9 cm |
 | Kerze | wie auf den runden Tischen, am Rand gegenüber der Box |
 
-**Stechuhr-Box:** abgenutztes Metall und Eckschrauben wie die Münzbox am Billardtisch; vorne zwei runde Zifferblätter, dazwischen Münzschlitz und roter, leicht glühender Knopf; oben zwei Kipptasten. Die Front zeigt zum Billardtisch. Die Zifferblätter zeigen die Restzeit (dicker Zeiger Minuten, dünner Sekunden), die Kipptaste steht oben auf der Seite, die am Zug ist.
+**Stechuhr-Box:** abgenutztes Metall und Eckschrauben wie die Münzbox am Billardtisch; zum Brett zwei runde Zifferblätter, außen (zum Billardtisch) Münzschlitz und roter, leicht glühender Knopf; oben zwei Kipptasten. Die Zifferblätter zeigen die Restzeit (dicker Zeiger Minuten, dünner Sekunden), die Kipptaste steht oben auf der Seite, die am Zug ist.
 
 ## Schritte
 
