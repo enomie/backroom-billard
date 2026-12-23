@@ -5,6 +5,8 @@
  */
 import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
+import { leatherMaterial } from "./seating.js";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { ROOM_LENGTH } from "./room-constants.js";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import {
@@ -34,7 +36,6 @@ import {
   PIANO_COLOR_LACQUER,
   PIANO_COLOR_WHITE_KEY,
   PIANO_COLOR_BLACK_KEY,
-  PIANO_COLOR_STOOL_SEAT,
   PIANO_COLOR_BRASS,
   PIANO_CLICK_DISTANCE,
   PIANO_KEY_PRESS_ANGLE,
@@ -167,8 +168,7 @@ export function createPiano(scene, onPlay) {
   // the stool: padded seat on four legs, turned to the keyboard
   const stool = new THREE.Group();
   stool.position.set(0, 0, front + PIANO_KEYBED_DEPTH + PIANO_STOOL_DISTANCE);
-  const seatMat = new THREE.MeshStandardMaterial({ color: PIANO_COLOR_STOOL_SEAT, roughness: 0.6 });
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(PIANO_STOOL_WIDTH, PIANO_STOOL_SEAT_THICKNESS, PIANO_STOOL_DEPTH), seatMat);
+  const seat = new THREE.Mesh(new RoundedBoxGeometry(PIANO_STOOL_WIDTH, PIANO_STOOL_SEAT_THICKNESS, PIANO_STOOL_DEPTH, 4, PIANO_STOOL_SEAT_THICKNESS * 0.4), leatherMaterial());
   seat.position.y = PIANO_STOOL_HEIGHT - PIANO_STOOL_SEAT_THICKNESS / 2;
   stool.add(seat);
   const legLength = PIANO_STOOL_HEIGHT - PIANO_STOOL_SEAT_THICKNESS;

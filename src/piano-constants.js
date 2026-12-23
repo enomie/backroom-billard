@@ -42,7 +42,6 @@ export const PIANO_STOOL_DISTANCE = 0.4;
 export const PIANO_COLOR_LACQUER = 0x07070a;
 export const PIANO_COLOR_WHITE_KEY = 0xf1ecdc;
 export const PIANO_COLOR_BLACK_KEY = 0x0b0b0c;
-export const PIANO_COLOR_STOOL_SEAT = 0x1a1210;
 export const PIANO_COLOR_BRASS = 0xb08d4a;
 
 /** Where the candle stands on the lid (in the piano's frame: x to the right of the keyboard, z towards the keyboard), off center. */
