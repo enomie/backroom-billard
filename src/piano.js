@@ -107,7 +107,7 @@ export function createPiano(scene, onPlay) {
   block(keysWidth, bedTop - PIANO_RIM_BOTTOM, PIANO_KEYBED_DEPTH, 0, (bedTop + PIANO_RIM_BOTTOM) / 2, front + PIANO_KEYBED_DEPTH / 2);
   // the name board: the front of the case above the keys, with a brass strip
   block(keysWidth, PIANO_RIM_TOP - PIANO_KEYS_TOP, 0.02, 0, (PIANO_RIM_TOP + PIANO_KEYS_TOP) / 2, front - 0.01);
-  block(keysWidth * 0.5, 0.012, 0.004, 0, PIANO_RIM_TOP - 0.07, front + 0.002, brass);
+  block(keysWidth * 0.5, 0.012, 0.004, 0, PIANO_RIM_TOP - 0.07, front + 0.004, brass); // proud of the case's bevelled face (front + 0.004), or they z-fight
 
   // the keys: 52 white (A0 to C8) and the black ones in the groups of two and three
   const whiteGeo = new THREE.BoxGeometry(PIANO_WHITE_KEY_WIDTH - 0.001, 0.02, PIANO_WHITE_KEY_LENGTH);
