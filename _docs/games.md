@@ -52,12 +52,12 @@ Gilt auch im Einzelspiel. Drink und Smoke bleiben immer.
 
 ## Hinsetzen und Aufstehen (umgesetzt)
 
-Zwei Tasten für alle Spiele, das Klavier und das Schlagzeug:
+Zwei Tasten für alle Spiele, das Klavier, das Schlagzeug und den Kontrabass:
 
 | Taste | Bedeutung | Wo |
 |-------|-----------|----|
-| `F` | hinsetzen, mitspielen | vor der Münzbox, vor Klavier oder Schlagzeug |
-| `⌫` (Rücktaste) | aufstehen | am Spiel, am Klavier, am Schlagzeug |
+| `F` | hinsetzen, mitspielen | vor der Münzbox, vor Klavier, Schlagzeug oder Kontrabass |
+| `⌫` (Rücktaste) | aufstehen | am Spiel, am Klavier, am Schlagzeug, am Kontrabass |
 
 - `F` kann nicht zum Verlassen dienen und kein anderer Buchstabe: am Klavier sind das Noten. `Esc` beendet das Vollbild und schließt nur noch Fenster.
 - Dazu gibt es links den Knopf **Aufstehen** (am Klavier **Klavier verlassen**).

@@ -168,7 +168,7 @@ Getränk, Zigaretten, Zustandsbalken und Geld gehören dem jeweiligen Spieler (s
 
 Die Tabelle `place` hält, **wer** auf welchem Sessel oder Hocker sitzt (ein Gast je Platz, ein Platz je Gast; `sit_place`, `leave_place`). Wer am Billardtisch dran ist, wird aufgestanden; Verbindungsende gibt den Platz frei. Die Nummern (1 bis 27) stehen in `src/places.js` und im Modul (`PLACES`). Siehe [`seating.md`](seating.md).
 
-## Klavier und Schlagzeug im Mehrspieler (umgesetzt)
+## Klavier, Schlagzeug und Kontrabass im Mehrspieler (umgesetzt)
 
 Ein Pianist und ein Schlagzeuger können so **zusammen live spielen**, jeder mit Maus, Computertastatur oder eigenem MIDI-Gerät. Für das **Schlagzeug** gelten dieselben Regeln wie für den Flügel (Tabelle `drums`, `sit_drums`, `leave_drums`), ebenso für den **Kontrabass** (`bass`, `sit_bass`, `leave_bass`).
 

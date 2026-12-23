@@ -1,6 +1,6 @@
 # Backroom Billard
 
-3D-Billard im Browser (Three.js + Rapier): First-Person-Queue zum Zielen, echter 9-Fuß-Tisch, Kugeln mit Schwerkraft, die selbst ins Loch fallen. Im Raum stehen auch ein Schachtisch (allein oder zu zweit), ein Flügel und ein Jazz-Schlagzeug.
+3D-Billard im Browser (Three.js + Rapier): First-Person-Queue zum Zielen, echter 9-Fuß-Tisch, Kugeln mit Schwerkraft, die selbst ins Loch fallen. Im Raum stehen auch ein Schachtisch (allein oder zu zweit), ein Flügel, ein Jazz-Schlagzeug und ein Kontrabass.
 
 **Hersteller:** Bad Habits Games · **Kontakt:** [bad.habits.games@proton.me](mailto:bad.habits.games@proton.me) (offizielle Adresse)
 
@@ -29,12 +29,12 @@ Beim Öffnen steht zuerst ein schlichter Startscreen auf `#1c1c1a`, zentriert: *
 | Kraft (1 bis 100, in Einerschritten, ohne %-Zeichen) | Mausrad, `W` / `S` oder Pfeil hoch/runter, vertikaler farbiger Slider rechts (auch per Touch) |
 | Stoß | Klick, `E` oder der SHOOT-Button unten in der Mitte |
 | Kamera wechseln (Spieler-Kamera ↔ freie Kamera; im Mehrspieler nur Spieler) | `C` oder der große Knopf „C · Player/Free Camera“ unten links |
-| Mehrspieler: vom Tisch aufstehen; Klavier oder Schlagzeug verlassen | `⌫` (Rücktaste) oder der Knopf links |
+| Mehrspieler: vom Tisch aufstehen; Klavier, Schlagzeug oder Kontrabass verlassen | `⌫` (Rücktaste) oder der Knopf links |
 | Mehrspieler: an der Münzbox mitspielen oder wetten | `F` oder der Knopf links, wenn man als Zuschauer davorsteht |
 | Freie Kamera (nur beobachten, Start: Seitenansicht auf Tisch und Lampen) | Maus **ziehen** (Taste halten und bewegen) schaut um, die Maus wird nicht gefangen (ein Klick auf Radio, Gesicht oder Flügel nimmt die Mausposition), `WASD` bewegen, `Leertaste` hoch, `Shift` runter; am Handy mit einem Finger: seitlich wischen dreht, nach oben näher ran, nach unten weiter weg; nicht unter Tischhöhe, 1 m Abstand zu Wänden und Decke |
 | Trinken: antippen = ein Schluck, halten = Schluck für Schluck (5 pro Getränk) | `R` oder der Knopf „Drink“ unten links |
 | Leeres Glas: Getränkekarte, Klick auf ein Getränk kauft es | Maus oder Touch |
-| Flügel und Schlagzeug: in der freien Kamera nah dran hinsetzen und spielen (auch per USB-MIDI), im Mehrspieler auch zu zweit live, siehe [`_docs/instruments.md`](_docs/instruments.md) | `F`, dann Maus, Tastatur oder MIDI-Gerät; `⌫` steht auf |
+| Flügel, Schlagzeug und Kontrabass: in der freien Kamera nah dran hinsetzen und spielen (auch per USB-MIDI), im Mehrspieler auch zusammen live, siehe [`_docs/instruments.md`](_docs/instruments.md) | `F`, dann Maus, Tastatur oder MIDI-Gerät; `⌫` steht auf |
 | Schach: in der freien Kamera nah am Schachtisch hinsetzen (allein zieht man beide Farben) | `F`, dann Figur und Feld anklicken; `⌫` steht auf |
 | Neu aufbauen | `N` oder „Re-rack“ in den Einstellungen (Zahnrad oben rechts) |
 | Ziehen an der Zigarette (halten = stärker) und ausatmen (loslassen) | `T` halten oder den Knopf „Smoke“ unten rechts gedrückt halten (Maus oder Touch) |
@@ -84,7 +84,7 @@ Stand: volle Bildrate des Monitors (75 fps bei 75 Hz, 120 fps auf einem 120-Hz-M
 | `chat-box.js` | Chat im Mehrspieler: Eingabefeld (`Enter`), eigene Nachricht, Handy-Knopf; die Sprechblase über dem Kopf zeichnet `face-ball.js` |
 | `radio.js`, `radio-audio.js`, `radio-metadata.js`, `radio-constants.js` | Sideboard mit Radio, Stream, Titelanzeige und Raumklang über zwei Lautsprecher |
 | `audio.js`, `shot-sounds.js`, `collision-sounds.js`, `cup-sounds.js`, `rolling-sound.js`, `synth-utils.js`, `sound-constants.js` | Audio-Kontext und alle generierten Klänge |
-| `piano.js`, `drums.js`, `*-sound.js`, `synth-engine.js`, `beat-studio/` | Flügel und Jazz-Schlagzeug, gespielt vom Synth aus Beat Studio (Kopie, `npm run sync:synth`), USB-MIDI |
+| `piano.js`, `drums.js`, `bass.js`, `*-sound.js`, `synth-engine.js`, `beat-studio/` | Flügel, Jazz-Schlagzeug und Kontrabass, gespielt vom Synth aus Beat Studio (Kopie, `npm run sync:synth`), USB-MIDI |
 | `cue-model.js`, `cue-constants.js` | Der Queue (Gummispitze, Zwinge, Ahorn-Schaft, Messing-Verbindung, dunkles Griffstück) und seine Haltepose nach dem Stoß |
 | `furniture.js`, `furniture-constants.js` | Runde Tische mit Clubsesseln |
 | `chess-table.js`, `chess-table-constants.js` | Schachtisch mit Holzstühlen und Stechuhr-Box |
@@ -128,12 +128,12 @@ Die Oberfläche ist Englisch (Standard) und Deutsch; in den Einstellungen (Symbo
 - [`_docs/games.md`](_docs/games.md) — Plan (teilweise umgesetzt): mehrere Spiele im Backroom (Billard, Schach, später Dart), Interface in Raum, Gast und Spiel getrennt
 - [`_docs/chess-table.md`](_docs/chess-table.md) — Schachtisch mit zwei Holzstühlen und Stechuhr-Box zwischen Radio und Eingangstür (ohne Einsatz)
 - [`_docs/game-concept.md`](_docs/game-concept.md) — Spielkonzept: Zustand (Balken), Trinken, Rauchen, Geld; Ideen (Mehrspieler, Wette)
-- [`_docs/instruments.md`](_docs/instruments.md) — Flügel und Jazz-Schlagzeug über den Synth von Beat Studio, USB-MIDI
+- [`_docs/instruments.md`](_docs/instruments.md) — Flügel, Jazz-Schlagzeug und Kontrabass über den Synth von Beat Studio, USB-MIDI
 - [`_docs/sound.md`](_docs/sound.md) — Klänge: Stoß, Kugeln, Bande, Rollen, Becher
 - [`_docs/shot-animation.md`](_docs/shot-animation.md) — Stoß-Animation mit Zurückziehen, Vorschnalzen und physischer Cue-Spitze
 - [`_docs/radio.md`](_docs/radio.md) — Radio auf dem Sideboard mit Display, Stream und Stereo-Lautsprechern
 - [`_docs/bar.md`](_docs/bar.md) — Bar gegenüber dem Radio (Hauptmodul mit Silbersockel, Holzblock, Marmorplatte, und drei Hocker; Rückbuffet mit Marmorwand, Regalen und Flaschen)
-- [`_docs/seating.md`](_docs/seating.md) — Sitzen auf Sesseln, Barhockern, am Flügel und am Schlagzeug, eigene Sachen am Platz
+- [`_docs/seating.md`](_docs/seating.md) — Sitzen auf Sesseln, Barhockern, am Flügel, am Schlagzeug und am Kontrabass, eigene Sachen am Platz
 - [`_docs/piano.md`](_docs/piano.md) — Flügel (spielbar mit Maus, Tastatur und USB-MIDI, Klang aus Beat Studio) mit geschlossenem Deckel, voller Klaviatur und Hocker an der Neon-Wand
 - [`_docs/glass-objects.md`](_docs/glass-objects.md) — Kerzenhalter, Aschenbecher, Gläser, Flaschen, Trinken und Getränkekarte
 - [`_docs/cigarettes.md`](_docs/cigarettes.md) — Zigaretten, Packung, Feuerzeug, Rauch, Rauchen mit `T`

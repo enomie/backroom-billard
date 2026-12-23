@@ -1,6 +1,6 @@
 # `src/` — directory tree
 
-_Generated automatically by `_Scripts/_BACKUP/backup.mjs` (2026-12-23T13:13:36.343Z)._
+_Generated automatically by `_Scripts/_BACKUP/backup.mjs` (2026-12-23T13:37:40.083Z)._
 
 ```
 src/
@@ -32,6 +32,7 @@ src/
 │   │   └── reducers.ts
 │   ├── aim_table.ts
 │   ├── ball_table.ts
+│   ├── bass_table.ts
 │   ├── bid_table.ts
 │   ├── buy_reducer.ts
 │   ├── chat_table.ts
@@ -43,6 +44,7 @@ src/
 │   ├── chess_table.ts
 │   ├── clear_say_reducer.ts
 │   ├── create_account_reducer.ts
+│   ├── drums_table.ts
 │   ├── end_shot_reducer.ts
 │   ├── enter_reducer.ts
 │   ├── game_table.ts
@@ -51,6 +53,8 @@ src/
 │   ├── index.ts
 │   ├── join_room_reducer.ts
 │   ├── kit_table.ts
+│   ├── leave_bass_reducer.ts
+│   ├── leave_drums_reducer.ts
 │   ├── leave_piano_reducer.ts
 │   ├── leave_place_reducer.ts
 │   ├── leave_table_reducer.ts
@@ -58,7 +62,8 @@ src/
 │   ├── piano_table.ts
 │   ├── place_bid_reducer.ts
 │   ├── place_table.ts
-│   ├── play_keys_reducer.ts
+│   ├── play_reducer.ts
+│   ├── played_table.ts
 │   ├── player_table.ts
 │   ├── pocket_table.ts
 │   ├── presence_table.ts
@@ -76,6 +81,8 @@ src/
 │   ├── set_stake_reducer.ts
 │   ├── shot_chunk_table.ts
 │   ├── shot_table.ts
+│   ├── sit_bass_reducer.ts
+│   ├── sit_drums_reducer.ts
 │   ├── sit_piano_reducer.ts
 │   ├── sit_place_reducer.ts
 │   ├── stake_table.ts
@@ -98,6 +105,9 @@ src/
 ├── bar-constants.js
 ├── bar-lamps.js
 ├── bar.js
+├── bass-constants.js
+├── bass-sound.js
+├── bass.js
 ├── billard.js
 ├── bottles-constants.js
 ├── bottles.js

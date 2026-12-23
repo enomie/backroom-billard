@@ -1,6 +1,6 @@
 # Sound
 
-> **Status: umgesetzt.** Alle Klänge sind generiert (keine Aufnahmen). Weitere Klänge: Radio (`radio.md`), Rauchen und Feuerzeug (`cigarettes.md`), Trinken (`glass-objects.md`), Flügel und Schlagzeug (`instruments.md`).
+> **Status: umgesetzt.** Alle Klänge sind generiert (keine Aufnahmen). Weitere Klänge: Radio (`radio.md`), Rauchen und Feuerzeug (`cigarettes.md`), Trinken (`glass-objects.md`), Flügel, Schlagzeug und Kontrabass (`instruments.md`).
 
 ## Code
 

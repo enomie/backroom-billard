@@ -10,6 +10,7 @@ Flügel, Schlagzeug und Kontrabass werden vom Synth aus **Beat Studio** (eigenes
 - `src/synth-engine.js`: ein Audio-Worklet je Klang, an seinem Ort im Raum (Richtung und Entfernung folgen der Kamera). Der Ton geht erst nach dem Startscreen (Klick des Browsers).
 - **Flügel:** Preset „Grand piano“ (`piano-sound.js`), Lautstärke `PIANO_GAIN`.
 - **Schlagzeug:** Kit „Jazz“ (`drums-sound.js`) mit dessen Lautstärken und Stereoplätzen, Lautstärke `DRUMS_GAIN`.
+- **Kontrabass:** Preset „Kontrabass (pizzicato)“ (`bass-sound.js`), Lautstärke `BASS_GAIN`.
 
 ## Jazz-Schlagzeug
 
@@ -35,7 +36,7 @@ Alle angeschlossenen Geräte verbinden sich **von selbst**, auch wenn man sie sp
 - **Browser:** Chrome, Edge oder Firefox (Safari kann kein Web MIDI). Nur über `https://` oder `localhost`. Beim ersten Mal fragt der Browser um Erlaubnis; „Zulassen“, er merkt es sich. Wurde abgelehnt: Schloss-Symbol neben der Adresse, MIDI wieder erlauben.
 - **Am Flügel** spielt das Keyboard den Flügel: Anschlagstärke und Haltepedal (CC 64) wirken; Töne außerhalb A0 bis C8 gibt es nicht.
 - **Am Schlagzeug** spielt es das Schlagzeug nach der General-MIDI-Belegung (36 Bassdrum, 38 Snare, 42 Hi-Hat, 44 Pedal, 41/43/45 tiefes Tom, 47/48/50 hohes Tom, 49/55/57 Splash, 51/59 Ride, 39 Besen).
-- **Einzelspiel, ohne an einem Instrument zu sitzen:** Kanal 10 (Pads) spielt das Schlagzeug, alles andere den Flügel.
+- **Einzelspiel, ohne an einem Instrument zu sitzen:** Kanal 10 (Pads) spielt das Schlagzeug, alles andere den Flügel. Wer am Kontrabass sitzt, spielt mit jedem Kanal den Bass.
 - **Mehrspieler:** Nur wer am Instrument sitzt, spielt es. Die anderen hören Anschlagstärke und Haltepedal mit.
 
 In Beat Studio funktioniert USB-MIDI ebenfalls, siehe dort `docs/MIDI.md`.
