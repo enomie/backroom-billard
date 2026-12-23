@@ -90,17 +90,17 @@ export function createBass(scene, onPlay) {
 
   // bar stool and side table
   const seatTop = (x, z, height, radius, material, thickness) => mesh(new THREE.CylinderGeometry(radius, radius, thickness, 32), material, x, height - thickness / 2, z, root);
-  const stand = (x, z, height, foot) => {
-    mesh(new THREE.CylinderGeometry(0.02, 0.02, height, 12), steel, x, height / 2, z, root);
-    mesh(new THREE.CylinderGeometry(foot, foot + 0.01, 0.025, 32), steel, x, 0.0125, z, root);
+  const stand = (x, z, height, foot, material) => {
+    mesh(new THREE.CylinderGeometry(0.02, 0.02, height, 12), material, x, height / 2, z, root);
+    mesh(new THREE.CylinderGeometry(foot, foot + 0.01, 0.025, 32), material, x, 0.0125, z, root);
   };
   const [sx, sz, seatHeight, seatRadius] = C.BASS_STOOL;
   seatTop(sx, sz, seatHeight, seatRadius, new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: 0.6 }), 0.08);
-  stand(sx, sz, seatHeight - 0.08, 0.19);
+  stand(sx, sz, seatHeight - 0.08, 0.19, steel);
   mesh(new THREE.TorusGeometry(0.15, 0.012, 8, 32), steel, sx, 0.28, sz, root).rotation.x = Math.PI / 2;
   const [tx, tz, tableHeight, tableRadius] = C.BASS_SIDE_TABLE;
   seatTop(tx, tz, tableHeight, tableRadius, wood, 0.025);
-  stand(tx, tz, tableHeight - 0.025, 0.14);
+  stand(tx, tz, tableHeight - 0.025, 0.14, wood);
 
   receiveWallLampsDeep(root);
   scene.add(root);
