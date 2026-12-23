@@ -15,7 +15,7 @@ Ein altes Röhren-Holzradio auf einem Sideboard an einer langen Wand. Es ist **s
 ## Aussehen
 
 - **Sideboard:** Holz mit Maserung, Deckplatte, zwei Türen mit Messing-Griffen, vier kurze Füße (1,6 × 0,42 × 0,78 m).
-- **Radio** (0,56 × 0,31 × 0,26 m): dunkles Nussbaum-Gehäuse mit abgerundeten Kanten und Messing-Füßchen; oben ein **goldenes Lautsprechergewebe** im Messingrahmen; darunter die schwarze **Skala**; links ein Zierknopf, **rechts der Ein/Aus-Knopf**; grüne Kontrolllampe; fünf Tasten.
+- **Radio** (0,56 × 0,31 × 0,26 m): dunkles Nussbaum-Gehäuse mit abgerundeten Kanten und Messing-Füßchen; oben ein **goldenes Lautsprechergewebe** im Messingrahmen; darunter die schwarze **Skala**; links ein Zierknopf, **rechts der Ein/Aus-Knopf**; grüne Kontrolllampe; fünf Tasten (Knöpfe und Tasten aus Chrom).
 - **Beleuchtung:** Bei eingeschaltetem Radio leuchtet die Skala warm und das Radio erhellt Gewebe und Sideboard leicht. Aus: alles dunkel, der Knopf dreht sich um 90°.
 
 ## Standort

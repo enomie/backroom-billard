@@ -57,4 +57,4 @@ export const RADIO_CLICK_DISTANCE = 6;
 export const RADIO_COLOR_WOOD = 0x6b4328;
 export const RADIO_COLOR_GRILLE = 0xc9a45c;
 export const RADIO_COLOR_BRASS = 0xb08d4a;
-export const RADIO_COLOR_KNOB = 0xe6dcc3;
+export const RADIO_COLOR_KNOB = 0xc8ccd0; // chrome

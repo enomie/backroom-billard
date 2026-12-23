@@ -281,7 +281,7 @@ export function createRadio(scene) {
 
   // Knobs: left decorative, right = power switch
   const knobGeo = new THREE.CylinderGeometry(0.03, 0.033, 0.026, 32).rotateX(Math.PI / 2);
-  const knobMat = new THREE.MeshStandardMaterial({ color: RADIO_COLOR_KNOB, roughness: 0.35, metalness: 0.4 });
+  const knobMat = metalMaterial({ color: RADIO_COLOR_KNOB, roughness: 0.45 }); // satin: flat mirror faces would only show the dark room
   const makeKnob = (x) => {
     const g = new THREE.Group();
     g.position.set(x, dialY, frontZ + 0.016);
