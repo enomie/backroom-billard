@@ -1,4 +1,5 @@
 /** A double bass, plucked, with its bar stool and a side table. Sizes: bass-constants.js; see _docs/instruments.md. */
+import { addBarStool } from "./seating.js";
 import { metalMaterial } from "./ball-reflection.js";
 import * as THREE from "three";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
@@ -118,16 +119,8 @@ export function createBass(scene, onPlay) {
   touch.position.z = (zBridge + zNut) / 2;
   touch.rotation.x = Math.atan2(zNut - zBridge, C.BASS_NUT_Y - C.BASS_BRIDGE_Y);
 
-  // bar stool and side table
-  const seatTop = (x, z, height, radius, material, thickness) => mesh(new THREE.CylinderGeometry(radius, radius, thickness, 32), material, x, height - thickness / 2, z, root);
-  const stand = (x, z, height, foot, material) => {
-    mesh(new THREE.CylinderGeometry(0.02, 0.02, height, 12), material, x, height / 2, z, root);
-    mesh(new THREE.CylinderGeometry(foot, foot + 0.01, 0.025, 32), material, x, 0.0125, z, root);
-  };
-  const [sx, sz, seatHeight, seatRadius] = C.BASS_STOOL;
-  seatTop(sx, sz, seatHeight, seatRadius, new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: 0.6 }), 0.08);
-  stand(sx, sz, seatHeight - 0.08, 0.19, steel);
-  mesh(new THREE.TorusGeometry(0.15, 0.012, 8, 32), steel, sx, 0.28, sz, root).rotation.x = Math.PI / 2;
+  // bar stool (the same as at the bar) and side table
+  addBarStool(root, ...C.BASS_STOOL);
   addSideTable(root, C.BASS_SIDE_TABLE);
 
   receiveWallLampsDeep(root);

@@ -150,6 +150,8 @@ src/
 ├── fullscreen.js
 ├── furniture-constants.js
 ├── furniture.js
+├── seating-constants.js
+├── seating.js         (green leather, round cushion, bar stool)
 ├── glasses-constants.js
 ├── glasses.js
 ├── glow.js

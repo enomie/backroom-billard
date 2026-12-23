@@ -3,6 +3,7 @@
  * chess-clock box with a coin slot. The game on it: chess-game.js. See _docs/chess-table.md.
  */
 import { metalMaterial } from "./ball-reflection.js";
+import { leatherMaterial } from "./seating.js";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -127,7 +128,7 @@ export function createChessTable(scene) {
   const walnut = glossyWoodMaterial(woodTexture({ base: "#4a3024", dark: "20,10,6", light: "130,100,80" }));
   const chairWood = glossyWoodMaterial(woodTexture({ base: "#5e351c", dark: "30,14,6", light: "145,90,50" }));
   const black = new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 0.5, metalness: 0.4 });
-  const leather = new THREE.MeshPhysicalMaterial({ color: C.CHESS_CHAIR_COLOR_LEATHER, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.4 });
+  const leather = leatherMaterial();
 
   const add = (geometry, material) => {
     const mesh = new THREE.Mesh(geometry, material);

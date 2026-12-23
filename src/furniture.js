@@ -1,11 +1,12 @@
 /**
- * Round pedestal tables (varnished mahogany) with club armchairs in wine-red
+ * Round pedestal tables (varnished mahogany) with club armchairs in green
  * leather. Built from simple shapes; the chairs are instanced. Layout: furniture-constants.js.
  */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { mahoganyMaterial } from "./wood.js";
+import { leatherMaterial } from "./seating.js";
 import { receiveWallLamps } from "./wall-lamp-light.js";
 import {
   FURNITURE_TABLE_RADIUS,
@@ -16,7 +17,7 @@ import {
   CHAIR_DEPTH,
   CHAIR_SEAT_HEIGHT,
   CHAIR_BACK_HEIGHT,
-  CHAIR_COLOR_LEATHER,
+  CHAIR_BACK_RECLINE,
   CHAIR_RING_RADIUS,
   FURNITURE_TABLES,
 } from "./furniture-constants.js";
@@ -46,19 +47,27 @@ function plateGeometry() {
 function chairGeometries() {
   const w = CHAIR_WIDTH;
   const d = CHAIR_DEPTH;
-  const box = (sx, sy, sz, x, y, z, rotX = 0) => {
-    const g = new RoundedBoxGeometry(sx, sy, sz, 3, Math.min(sx, sy, sz) * 0.3);
-    g.rotateX(rotX);
+  const box = (sx, sy, sz, x, y, z, round = Math.min(sx, sy, sz) * 0.3) => {
+    const g = new RoundedBoxGeometry(sx, sy, sz, 3, round);
     g.translate(x, y, z);
     return g;
   };
   const armW = 0.15;
+  // the base reaches from the feet to under the cushion; arms and back go down into it, so nothing gaps
+  const baseBottom = 0.13;
+  const baseTop = CHAIR_SEAT_HEIGHT - 0.1;
+  const armTop = CHAIR_SEAT_HEIGHT + 0.14;
+  const backHeight = CHAIR_BACK_HEIGHT - baseTop + 0.08;
+  // the back leans around its lower end, which stays inside the base
+  const back = box(w - 0.06, backHeight, 0.16, 0, backHeight / 2, 0);
+  back.rotateX(-CHAIR_BACK_RECLINE);
+  back.translate(0, baseTop - 0.06, -d / 2 + 0.11);
   const leather = mergeGeometries([
-    box(w - 2 * armW + 0.02, 0.13, d - 0.1, 0, CHAIR_SEAT_HEIGHT - 0.065, 0.03), // seat cushion
-    box(w - 0.04, CHAIR_BACK_HEIGHT - CHAIR_SEAT_HEIGHT + 0.1, 0.16, 0, (CHAIR_SEAT_HEIGHT + CHAIR_BACK_HEIGHT) / 2 - 0.02, -d / 2 + 0.1, -0.1), // back
-    box(armW, 0.3, d - 0.06, -(w - armW) / 2, CHAIR_SEAT_HEIGHT - 0.02, 0), // arms
-    box(armW, 0.3, d - 0.06, (w - armW) / 2, CHAIR_SEAT_HEIGHT - 0.02, 0),
-    box(w - 0.02, 0.14, d - 0.04, 0, 0.2, 0), // frame under the seat
+    box(w - 0.02, baseTop - baseBottom, d - 0.02, 0, (baseBottom + baseTop) / 2, 0, 0.045), // base
+    box(w - 2 * armW + 0.02, 0.13, d - 0.13, 0, CHAIR_SEAT_HEIGHT - 0.055, 0.065), // seat cushion
+    back,
+    box(armW, armTop - baseBottom - 0.04, d, -(w - armW) / 2, (armTop + baseBottom + 0.04) / 2, 0), // arms
+    box(armW, armTop - baseBottom - 0.04, d, (w - armW) / 2, (armTop + baseBottom + 0.04) / 2, 0),
   ]);
   const feet = [];
   for (const sx of [-1, 1]) {
@@ -71,25 +80,6 @@ function chairGeometries() {
   return { leather, wood: mergeGeometries(feet) };
 }
 
-/** Fine leather grain as a bump map. */
-function leatherBump() {
-  const size = 128;
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const ctx = c.getContext("2d");
-  const img = ctx.createImageData(size, size);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const v = 110 + Math.random() * 90;
-    img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
-    img.data[i + 3] = 255;
-  }
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 4);
-  return tex;
-}
-
 /**
  * @param {THREE.Scene} scene
  * @returns {{ group: THREE.Group }}
@@ -99,14 +89,7 @@ export function createFurniture(scene) {
   group.name = "furniture";
 
   const woodMat = mahoganyMaterial();
-  const leatherMat = new THREE.MeshPhysicalMaterial({
-    color: CHAIR_COLOR_LEATHER,
-    roughness: 0.55,
-    clearcoat: 0.3,
-    clearcoatRoughness: 0.45,
-    bumpMap: leatherBump(),
-    bumpScale: 0.6,
-  });
+  const leatherMat = leatherMaterial();
 
   // only the chairs next to a wall get light from the wall lamps (see wall-lamp-light.js)
   receiveWallLamps(woodMat);

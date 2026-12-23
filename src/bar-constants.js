@@ -39,14 +39,6 @@ export const BAR_DRINKS_SEED = 11;
 export const STOOL_COUNT = 3;
 export const STOOL_DISTANCE = 0.4;
 export const STOOL_SPACING = 0.8;
-/** Seat height, seat radius and thickness, column radius, foot radius, foot rest height above the floor (m). */
-export const STOOL_SEAT_HEIGHT = 0.78;
-export const STOOL_SEAT_RADIUS = 0.17;
-export const STOOL_SEAT_THICKNESS = 0.06;
-export const STOOL_COLUMN_RADIUS = 0.025;
-export const STOOL_FOOT_RADIUS = 0.2;
-export const STOOL_RING_HEIGHT = 0.3;
-export const STOOL_COLOR_SEAT = 0x5a1620;
 
 /**
  * Back bar behind the bar: a marble wall against the long wall with three shelves for bottles.

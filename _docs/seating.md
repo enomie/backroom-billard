@@ -4,6 +4,8 @@
 
 Man kann sich auf jeden **Clubsessel**, **Barhocker**, auf den **Klavierhocker** und den **Schlagzeughocker** und den **Barhocker am Kontrabass** ([`instruments.md`](instruments.md)) setzen (`src/places.js`, Maße in `src/places-constants.js`).
 
+Alle Sitze haben grünes Leder; Bar und Kontrabass benutzen denselben Barhocker (`src/seating.js`, `seating-constants.js`).
+
 - **Schachtisch** (nur Einzelspiel): derselbe Ablauf mit dem weißen Holzstuhl, siehe [`chess-table.md`](chess-table.md).
 - **Bedienung:** In der freien Kamera nah an einen freien Platz gehen, dann `F` oder der Knopf links. `⌫` (Rücktaste) oder derselbe Knopf steht auf.
 - **Umschauen:** ziehen (Maus oder Finger). Am Flügel zieht man neben den Tasten, ein Klick auf eine Taste spielt.

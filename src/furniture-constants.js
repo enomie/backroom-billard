@@ -14,7 +14,8 @@ export const CHAIR_WIDTH = 0.7;
 export const CHAIR_DEPTH = 0.68;
 export const CHAIR_SEAT_HEIGHT = 0.45;
 export const CHAIR_BACK_HEIGHT = 0.88;
-export const CHAIR_COLOR_LEATHER = 0x6b1420; // wine red
+/** How far the back leans (rad). */
+export const CHAIR_BACK_RECLINE = 0.22;
 /** Distance of a chair's center from the table center. */
 export const CHAIR_RING_RADIUS = 0.78;
 

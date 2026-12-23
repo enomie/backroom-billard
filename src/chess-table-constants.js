@@ -19,7 +19,6 @@ export const CHESS_CHAIR_WIDTH = 0.45;
 export const CHESS_CHAIR_DEPTH = 0.44;
 export const CHESS_CHAIR_SEAT_HEIGHT = 0.46;
 export const CHESS_CHAIR_BACK_HEIGHT = 0.93;
-export const CHESS_CHAIR_COLOR_LEATHER = 0x24140d;
 export const CHESS_CHAIR_SLATS = 7;
 
 /** Chess-clock box on the table edge facing the billiard table: width (along z), height, depth. */

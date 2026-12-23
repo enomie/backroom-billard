@@ -28,8 +28,8 @@ export const BASS_BRIDGE_ARCH = 0.01;
 /** Open strings as MIDI notes, from the viewer's left: E1 A1 D2 G2. */
 export const BASS_OPEN_NOTES = [28, 33, 38, 43];
 
-/** The bar stool: x, z, seat height, radius. */
-export const BASS_STOOL = [-0.14, -0.56, 0.74, 0.17];
+/** The bar stool: x, z (its sizes: seating-constants.js). */
+export const BASS_STOOL = [-0.14, -0.56];
 /** A small round table in front of the bass, to its left as the audience sees it, so that its candle lights the instrument: x, z, height, radius. */
 export const BASS_SIDE_TABLE = [-0.54, 0.48, 0.66, 0.23];
 /** The things on it: offsets from its middle. */
