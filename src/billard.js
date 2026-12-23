@@ -40,6 +40,9 @@ import { isStartScreenOpen } from "./start-screen.js";
 import { createDoor } from "./door.js";
 import { createNeonSign } from "./neon-sign.js";
 import { createPiano } from "./piano.js";
+import { createDrums } from "./drums.js";
+import { DRUMS_MIDI } from "./drums-constants.js";
+import { onMidi, startMidi } from "./beat-studio/midiin.js";
 import { createPlayerState } from "./player-state.js";
 import { SWAY_PITCH_OFFSET } from "./player-constants.js";
 import { createWallet } from "./wallet.js";
@@ -50,7 +53,7 @@ import { applyDebugCamera } from "./debug-camera.js";
 import { createFullscreenButton } from "./fullscreen.js";
 import { createSeats } from "./seats.js";
 import { createPlaceKits } from "./place-kits.js";
-import { SEAT_PLACES, PIANO_PLACE, CHESS_PLACES, TABLE_RESERVED } from "./places.js";
+import { SEAT_PLACES, PIANO_PLACE, DRUMS_PLACE, CHESS_PLACES, TABLE_RESERVED } from "./places.js";
 import { PLACE_REACH, PLACE_LOOK_YAW, PLACE_LOOK_DOWN, PLACE_LOOK_UP, PLACE_LOOK_TOUCH } from "./places-constants.js";
 import { createChatBox } from "./chat-box.js";
 import { createDrinkMenu } from "./drink-menu.js";
@@ -238,6 +241,7 @@ let glasses = null; // wine and beer glasses (glasses.js)
 let ashtrays = null; // glass ashtrays (ashtray.js)
 let candles = null; // candle holders on the tables (candle.js)
 let piano = null; // grand piano, can be played with the mouse and the keys (piano.js)
+let drums = null; // jazz drum kit, played with the mouse, the keys and MIDI (drums.js)
 let pianoMine = false; // multiplayer: the database says that I sit at the piano
 let pianoSitter = null; // multiplayer: the name of the guest who sits there (not me), or null
 let pianoSitterId = null; // and who he is
@@ -419,6 +423,8 @@ function setupLightingAndRoom() {
   createDoor(scene); // the (dummy) door in the wall behind the player at the start
   createNeonSign(scene); // the neon sign on the wall opposite
   piano = createPiano(scene, (midis) => pianoMine && multiplayer.playKeys(midis)); // the grand piano beside it (the keys I hold go to the others)
+  drums = createDrums(scene);
+  connectMidi();
   createFurniture(scene);
   chess = createChessGame(scene, createChessTable(scene).showClock, {
     move: (from, to, promotion) => multiplayer.chessMove(from, to, promotion),
@@ -1044,7 +1050,7 @@ function setupControls() {
 
   // Mouse control (drag to aim; a click does not shoot: E or the SHOOT button does)
   container.addEventListener("mousedown", (e) => {
-    if (e.button === 0 && tryPianoPress(e)) return; // a key of the piano: play it, no aiming, no shot
+    if (e.button === 0 && (tryPianoPress(e) || tryDrumsHit(e))) return; // an instrument: play it, no aiming, no shot
     if (camMode !== "cue") {
       // Free camera and seated: drag to look (the mouse is not captured: a click on the radio, a face or the piano uses the pointer)
       if (e.button === 0) {
@@ -1085,6 +1091,11 @@ function setupControls() {
   function tryPianoPress(e) {
     if (mpMode && !pianoMine) return false; // multiplayer: only the one who sits there plays
     return !!piano && piano.pressAt(camera, pointerNdc(e));
+  }
+
+  /** A press on a drum or cymbal strikes it, seated at the drums (true if one was hit). */
+  function tryDrumsHit(e) {
+    return myPlace === DRUMS_PLACE && !cameraMove.active && !!drums?.pressAt(camera, pointerNdc(e));
   }
 
   window.addEventListener("mouseup", (e) => {
@@ -1134,6 +1145,8 @@ function setupControls() {
         if (!e.repeat) sitDown(found);
       } else if (e.code === "Backspace") {
         requestLeave(); // (Backspace gets up: it is no note, and Escape would also end the full screen)
+      } else if (myPlace === DRUMS_PLACE) {
+        if (cameraMove.active || !drums.keyDown(e.code, e.repeat)) return; // (the other keys keep working at the drums)
       } else if (myPlace !== PIANO_PLACE) {
         return;
       } else if (!cameraMove.active) {
@@ -1219,7 +1232,7 @@ function setupControls() {
   container.addEventListener(
     "touchstart",
     (e) => {
-      touchOnKey = myPlace === PIANO_PLACE && !cameraMove.active && e.touches.length === 1 && tryPianoPress(e.touches[0]);
+      touchOnKey = !cameraMove.active && e.touches.length === 1 && ((myPlace === PIANO_PLACE && tryPianoPress(e.touches[0])) || tryDrumsHit(e.touches[0]));
       if (touchOnKey) return;
       if (e.touches.length === 1) {
         touchX = e.touches[0].clientX;
@@ -1406,6 +1419,40 @@ function look(yaw, pitch) {
   freePitch = Math.max(-Math.PI / 2 + 0.01, Math.min(Math.PI / 2 - 0.01, freePitch + pitch));
 }
 
+/**
+ * USB MIDI keyboards and pads. At the piano they play the piano, at the drums the drums; in the single-player game also
+ * from anywhere else in the room (channel 10 = drums, all others = piano). In multiplayer only who sits there plays.
+ */
+function connectMidi() {
+  const playing = new Set(); // notes that sound on the piano
+  onMidi((e) => {
+    const source = `midi:${e.device}:${e.channel}:${e.note}`;
+    if (e.type === "off") {
+      playing.delete(source);
+      piano.midiUp(source);
+      return;
+    }
+    if (e.type === "sustain") {
+      piano.setPedal(e.value && (!mpMode || pianoMine));
+      return;
+    }
+    if (e.type === "alloff") {
+      piano.setPedal(false);
+      for (const id of playing) if (id.startsWith(`midi:${e.device}:`)) piano.midiUp(id);
+      return;
+    }
+    if (e.type !== "on") return;
+    const atDrums = myPlace === DRUMS_PLACE || (!mpMode && myPlace !== PIANO_PLACE && e.channel === 9);
+    if (atDrums) {
+      if (DRUMS_MIDI[e.note]) drums.hit(DRUMS_MIDI[e.note], e.velocity);
+    } else if (mpMode ? pianoMine : true) {
+      playing.add(source);
+      piano.midiDown(source, e.note, e.velocity);
+    }
+  });
+  startMidi();
+}
+
 /** Somebody else sits there (multiplayer). */
 const isTaken = (place) => {
   if (place === PIANO_PLACE) return !!pianoSitter;
@@ -1428,7 +1475,9 @@ function nearestPlace() {
     const chair = CHESS_PLACES.find((p) => !mpMode || !isTaken(p));
     if (chair) return chair;
   }
-  return best ?? (piano?.isNear(camera) ? PIANO_PLACE : null);
+  if (best) return best;
+  if (drums?.isNear(camera)) return DRUMS_PLACE;
+  return piano?.isNear(camera) ? PIANO_PLACE : null;
 }
 
 /** The player gets up by himself: a running chess game against another guest would be lost, so it is asked first. */
@@ -1449,7 +1498,7 @@ function toggleSeat() {
 function sitDown(place) {
   if (myPlace || camMode !== "free" || cameraMove.active || isTaken(place)) return;
   if (mpMode && mpGame.running && mpGame.myTurn) return; // I am up at the table
-  if (mpMode) {
+  if (mpMode && place !== DRUMS_PLACE) {
     if (place === PIANO_PLACE) multiplayer.sitPiano();
     else if (CHESS_PLACES.includes(place)) multiplayer.chessSit();
     else multiplayer.sitPlace(place.id);
@@ -1465,7 +1514,7 @@ function sitDown(place) {
 function leaveSeat() {
   if (!myPlace) return;
   piano.releaseAll();
-  if (mpMode) {
+  if (mpMode && myPlace !== DRUMS_PLACE) {
     if (myPlace === PIANO_PLACE) multiplayer.leavePiano();
     else if (CHESS_PLACES.includes(myPlace)) multiplayer.chessLeave();
     else multiplayer.leavePlace();
@@ -1486,7 +1535,9 @@ function renderSeatButton() {
   if (capElement.textContent !== cap) capElement.textContent = cap;
   const taken = near === PIANO_PLACE && !!pianoSitter;
   const atPiano = (myPlace ?? near) === PIANO_PLACE;
-  const label = taken ? t("piano.taken", { name: pianoSitter }) : atPiano ? t(myPlace ? "piano.leave" : "piano.play") : t(myPlace ? "seat.leave" : "seat.sit");
+  const atDrums = (myPlace ?? near) === DRUMS_PLACE;
+  const kind = atPiano ? "piano" : atDrums ? "drums" : null;
+  const label = taken ? t("piano.taken", { name: pianoSitter }) : t(kind ? `${kind}.${myPlace ? "leave" : "play"}` : myPlace ? "seat.leave" : "seat.sit");
   const button = document.getElementById("btn-seat");
   if (button.disabled !== taken) button.disabled = taken; // (somebody else sits there)
   const labelElement = document.getElementById("seat-label");

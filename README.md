@@ -83,6 +83,7 @@ Stand: volle Bildrate des Monitors (75 fps bei 75 Hz, 120 fps auf einem 120-Hz-M
 | `chat-box.js` | Chat im Mehrspieler: Eingabefeld (`Enter`), eigene Nachricht, Handy-Knopf; die Sprechblase über dem Kopf zeichnet `face-ball.js` |
 | `radio.js`, `radio-audio.js`, `radio-metadata.js`, `radio-constants.js` | Sideboard mit Radio, Stream, Titelanzeige und Raumklang über zwei Lautsprecher |
 | `audio.js`, `shot-sounds.js`, `collision-sounds.js`, `cup-sounds.js`, `rolling-sound.js`, `synth-utils.js`, `sound-constants.js` | Audio-Kontext und alle generierten Klänge |
+| `piano.js`, `drums.js`, `*-sound.js`, `synth-engine.js`, `beat-studio/` | Flügel und Jazz-Schlagzeug, gespielt vom Synth aus Beat Studio (Kopie, `npm run sync:synth`), USB-MIDI |
 | `cue-model.js`, `cue-constants.js` | Der Queue (Gummispitze, Zwinge, Ahorn-Schaft, Messing-Verbindung, dunkles Griffstück) und seine Haltepose nach dem Stoß |
 | `furniture.js`, `furniture-constants.js` | Runde Tische mit Clubsesseln |
 | `chess-table.js`, `chess-table-constants.js` | Schachtisch mit Holzstühlen und Stechuhr-Box |
@@ -126,6 +127,7 @@ Die Oberfläche ist Englisch (Standard) und Deutsch; in den Einstellungen (Symbo
 - [`_docs/games.md`](_docs/games.md) — Plan (teilweise umgesetzt): mehrere Spiele im Backroom (Billard, Schach, später Dart), Interface in Raum, Gast und Spiel getrennt
 - [`_docs/chess-table.md`](_docs/chess-table.md) — Schachtisch mit zwei Holzstühlen und Stechuhr-Box zwischen Radio und Eingangstür (ohne Einsatz)
 - [`_docs/game-concept.md`](_docs/game-concept.md) — Spielkonzept: Zustand (Balken), Trinken, Rauchen, Geld; Ideen (Mehrspieler, Wette)
+- [`_docs/instruments.md`](_docs/instruments.md) — Flügel und Jazz-Schlagzeug über den Synth von Beat Studio, USB-MIDI
 - [`_docs/sound.md`](_docs/sound.md) — Klänge: Stoß, Kugeln, Bande, Rollen, Becher
 - [`_docs/shot-animation.md`](_docs/shot-animation.md) — Stoß-Animation mit Zurückziehen, Vorschnalzen und physischer Cue-Spitze
 - [`_docs/radio.md`](_docs/radio.md) — Radio auf dem Sideboard mit Display, Stream und Stereo-Lautsprechern

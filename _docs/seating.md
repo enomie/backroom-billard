@@ -2,7 +2,7 @@
 
 > **Status: umgesetzt.** Im Einzelspiel und gegen eine lokale Datenbank im Browser geprüft.
 
-Man kann sich auf jeden **Clubsessel**, **Barhocker** und auf den **Klavierhocker** setzen (`src/places.js`, Maße in `src/places-constants.js`).
+Man kann sich auf jeden **Clubsessel**, **Barhocker** auf den **Klavierhocker** und den **Schlagzeughocker** (nur lokal, [`instruments.md`](instruments.md)) setzen (`src/places.js`, Maße in `src/places-constants.js`).
 
 - **Schachtisch** (nur Einzelspiel): derselbe Ablauf mit dem weißen Holzstuhl, siehe [`chess-table.md`](chess-table.md).
 - **Bedienung:** In der freien Kamera nah an einen freien Platz gehen, dann `F` oder der Knopf links. `⌫` (Rücktaste) oder derselbe Knopf steht auf.

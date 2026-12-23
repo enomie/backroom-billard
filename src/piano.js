@@ -204,11 +204,40 @@ export function createPiano(scene, onKeys) {
     return i >= 0 && i < PIANO_WHITE_KEYS ? keys[i] : null;
   }
 
-  const heldByCode = new Map(); // the computer keys held down: code → { key, id }
+  // the keys I hold: computer keys (by code), MIDI keys ("midi:<device>:<note>") and the mouse ("mouse")
+  const heldBy = new Map(); // source → { key, id }
+  const sustained = new Set(); // ids let go while the sustain pedal is down
+  let pedal = false;
   const keyPosition = new THREE.Vector3();
   const remote = new Map(); // the keys the guest at the piano holds (multiplayer): midi → { key, id }
-  /** The keys I hold now (computer keys and the mouse), told to the others. */
-  const changed = () => onKeys?.([...heldByCode.values(), ...(held ? [held] : [])].map((n) => n.key.midi));
+  const keyOf = (midi) => keys.find((k) => k.midi === midi);
+  /** The keys I hold now, told to the others. */
+  const changed = () => onKeys?.([...heldBy.values()].map((n) => n.key.midi));
+  /** A key stays down while any source holds it. */
+  const show = (key) => setKey(key, [...heldBy.values(), ...remote.values()].some((n) => n.key === key));
+  const strength = (key) => (key.black ? 0.7 : 0.8);
+
+  function press(source, key, velocity = strength(key)) {
+    heldBy.set(source, { key, id: sound.noteOn(key.midi, velocity) });
+    setKey(key, true);
+    changed();
+  }
+  function lift(source) {
+    const note = heldBy.get(source);
+    if (!note) return false;
+    heldBy.delete(source);
+    if (pedal) sustained.add(note.id);
+    else sound.noteOff(note.id);
+    show(note.key);
+    changed();
+    return true;
+  }
+  function setPedal(down) {
+    pedal = down;
+    if (down) return;
+    for (const id of sustained) sound.noteOff(id);
+    sustained.clear();
+  }
 
   return {
     group: root,
@@ -229,28 +258,30 @@ export function createPiano(scene, onKeys) {
     keyDown(code, repeat) {
       const offset = PIANO_COMPUTER_KEYS[code];
       if (offset === undefined) return false;
-      if (repeat || heldByCode.has(code)) return true;
-      const key = keys.find((k) => k.midi === PIANO_MIDDLE_C + offset);
-      if (!key) return true;
-      heldByCode.set(code, { key, id: sound.noteOn(key.midi, key.black ? 0.7 : 0.8) });
-      setKey(key, true);
-      changed();
+      const key = keyOf(PIANO_MIDDLE_C + offset);
+      if (key && !repeat && !heldBy.has(code)) press(code, key);
       return true;
     },
     /** A computer key goes up: the note ends (true if this key was playing). */
     keyUp(code) {
-      const note = heldByCode.get(code);
-      if (!note) return false;
-      sound.noteOff(note.id);
-      setKey(note.key, false);
-      heldByCode.delete(code);
-      changed();
-      return true;
+      return lift(code);
     },
+    /** A key of a MIDI keyboard (notes outside A0 to C8 are not on this piano). */
+    midiDown(source, midi, velocity) {
+      const key = keyOf(midi);
+      if (!key) return;
+      lift(source);
+      press(source, key, velocity);
+    },
+    midiUp(source) {
+      lift(source);
+    },
+    /** The sustain pedal. */
+    setPedal,
     /** Let go of everything (the window lost the focus, the camera left). */
     releaseAll() {
-      for (const code of [...heldByCode.keys()]) this.keyUp(code);
-      this.release();
+      setPedal(false);
+      for (const source of [...heldBy.keys()]) lift(source);
     },
     /**
      * A press of the mouse button: plays the key under the pointer.
@@ -261,19 +292,13 @@ export function createPiano(scene, onKeys) {
     pressAt(camera, ndc) {
       const key = keyAt(camera, ndc);
       if (!key) return false;
-      this.release();
-      held = { key, id: sound.noteOn(key.midi, key.black ? 0.7 : 0.8) };
-      setKey(key, true);
-      changed();
+      lift("mouse");
+      press("mouse", key);
       return true;
     },
     /** The button is let go: the held note ends. */
     release() {
-      if (!held) return;
-      sound.noteOff(held.id);
-      setKey(held.key, false);
-      held = null;
-      changed();
+      lift("mouse");
     },
     /** The guest at the piano (not me) holds these keys now: the new ones sound, the ones let go end (from the piano's place in the room). */
     setRemoteKeys(midis) {
@@ -281,13 +306,13 @@ export function createPiano(scene, onKeys) {
       for (const [midi, note] of [...remote]) {
         if (down.has(midi)) continue;
         sound.noteOff(note.id);
-        setKey(note.key, false);
         remote.delete(midi);
+        show(note.key);
       }
       for (const midi of down) {
-        const key = keys.find((k) => k.midi === midi);
+        const key = keyOf(midi);
         if (!key || remote.has(midi)) continue;
-        remote.set(midi, { key, id: sound.noteOn(midi, key.black ? 0.7 : 0.8) });
+        remote.set(midi, { key, id: sound.noteOn(midi, strength(key)) });
         setKey(key, true);
       }
     },

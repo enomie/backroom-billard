@@ -11,7 +11,8 @@
     "preview": "vite preview --port 8181",
     "backup": "node _Scripts/_BACKUP/backup.mjs",
     "backup:structure": "node _Scripts/_BACKUP/backup.mjs --structure-only",
-    "backup:all": "node _Scripts/_BACKUP/backup.mjs ALL"
+    "backup:all": "node _Scripts/_BACKUP/backup.mjs ALL",
+    "sync:synth": "node _Scripts/sync-synth.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-simd": "^0.21.0",

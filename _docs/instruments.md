@@ -1,0 +1,32 @@
+# Instrumente: Flügel, Jazz-Schlagzeug, USB-MIDI
+
+> **Status: umgesetzt.** USB-MIDI ist mit simulierten Nachrichten geprüft, nicht mit einem echten Gerät.
+
+## Klang: der Synth von Beat Studio
+
+Flügel und Schlagzeug werden vom Synth aus **Beat Studio** (eigenes Projekt, Ordner `../beat-studio-v5`) gespielt. Ein Klang ist dort nur ein Satz von Reglerwerten (Preset).
+
+- `src/beat-studio/` ist eine **Kopie** (Synth, Presets, Drumkits, MIDI-Eingang). **Nicht hier ändern:** in Beat Studio ändern, dann `npm run sync:synth`.
+- `src/synth-engine.js`: ein Audio-Worklet je Klang, an seinem Ort im Raum (Richtung und Entfernung folgen der Kamera). Der Ton geht erst nach dem Startscreen (Klick des Browsers).
+- **Flügel:** Preset „Grand piano“ (`piano-sound.js`), Lautstärke `PIANO_GAIN`.
+- **Schlagzeug:** Kit „Jazz“ (`drums-sound.js`) mit dessen Lautstärken und Stereoplätzen, Lautstärke `DRUMS_GAIN`.
+
+## Jazz-Schlagzeug
+
+Links neben dem Flügel (`src/drums.js`, Maße in `drums-constants.js`): Bassdrum, Snare, Hi-Hat, zwei Toms, Ride, Splash, Hocker und ein kleiner Beistelltisch für Glas und Zigaretten, darauf eine Kerze.
+
+- **Hinsetzen:** freie Kamera nah daran, `F` oder der Knopf; `⌫` steht auf.
+- **Spielen:** Trommeln anklicken (Mitte lauter, Rand leiser) oder antippen; Computertastatur: `Leertaste` Bassdrum, `S` Snare, `D` Hi-Hat, `A` Hi-Hat-Pedal, `F`/`G` Toms, `J` Ride, `K` Splash, `L` Besen. Getroffene Teile wippen.
+- **Mehrspieler:** Das Schlagzeug ist **nur lokal**: Die anderen hören es nicht und der Hocker wird nicht belegt (dafür bräuchte die Datenbank eine Erweiterung).
+
+## USB-MIDI
+
+Alle angeschlossenen Geräte verbinden sich **von selbst**, auch wenn man sie später einsteckt. Es gibt nichts auszuwählen.
+
+- **Browser:** Chrome, Edge oder Firefox (Safari kann kein Web MIDI). Nur über `https://` oder `localhost`. Beim ersten Mal fragt der Browser um Erlaubnis; „Zulassen“, er merkt es sich. Wurde abgelehnt: Schloss-Symbol neben der Adresse, MIDI wieder erlauben.
+- **Am Flügel** spielt das Keyboard den Flügel: Anschlagstärke und Haltepedal (CC 64) wirken; Töne außerhalb A0 bis C8 gibt es nicht.
+- **Am Schlagzeug** spielt es das Schlagzeug nach der General-MIDI-Belegung (36 Bassdrum, 38 Snare, 42 Hi-Hat, 44 Pedal, 41/43/45 tiefes Tom, 47/48/50 hohes Tom, 49/55/57 Splash, 51/59 Ride, 39 Besen).
+- **Einzelspiel, ohne an einem Instrument zu sitzen:** Kanal 10 (Pads) spielt das Schlagzeug, alles andere den Flügel.
+- **Mehrspieler:** Nur wer am Flügel sitzt, spielt ihn. Die anderen hören die gedrückten Tasten, aber weder Anschlagstärke noch Pedal.
+
+In Beat Studio funktioniert USB-MIDI ebenfalls, siehe dort `docs/MIDI.md`.
