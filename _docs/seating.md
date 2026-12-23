@@ -4,6 +4,7 @@
 
 Man kann sich auf jeden **Clubsessel**, **Barhocker** und auf den **Klavierhocker** setzen (`src/places.js`, Maße in `src/places-constants.js`).
 
+- **Schachtisch** (nur Einzelspiel): derselbe Ablauf mit dem weißen Holzstuhl, siehe [`chess-table.md`](chess-table.md).
 - **Bedienung:** In der freien Kamera nah an einen freien Platz gehen, dann `F` oder der Knopf links. `⌫` (Rücktaste) oder derselbe Knopf steht auf.
 - **Umschauen:** ziehen (Maus oder Finger). Am Flügel zieht man neben den Tasten, ein Klick auf eine Taste spielt.
 - **Eigene Sachen:** Glas, Aschenbecher, Packung und Feuerzeug stehen vor dem Gast (runder Tisch, Theke, Flügeldeckel). Es ist dasselbe Kit wie am Billardtisch: Ein leeres Glas bleibt leer. Wer vom Billardtisch aufsteht und sich woanders setzt, nimmt es mit.

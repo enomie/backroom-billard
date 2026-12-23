@@ -1,10 +1,10 @@
 # Mehrere Spiele im Backroom (Plan)
 
-> **Status: Plan; umgesetzt sind Schritt 1, Aufstehen und die Anzeige oben.** Heute gibt es nur Billard.
+> **Status: Plan; umgesetzt sind Schritt 1, Aufstehen und die Anzeige oben.** Heute gibt es Billard und Schach im Einzelspiel ([`chess-table.md`](chess-table.md)); Schach ist noch nicht als Spiel-Modul nach diesem Plan getrennt.
 
 ## Ziel
 
-Der Backroom ist ein Raum mit mehreren Spielen: Billard, später z. B. Schach oder Dart. Jedes Spiel hat sein eigenes Interface. Jetzt wird nur die **Trennung** vorbereitet, **kein** weiteres Spiel gebaut.
+Der Backroom ist ein Raum mit mehreren Spielen: Billard, später z. B. Schach oder Dart. Jedes Spiel hat sein eigenes Interface. Vorbereitet wird die **Trennung**; Schach im Einzelspiel kam als erstes weiteres Spiel dazu.
 
 ## Drei Ebenen des Interfaces
 

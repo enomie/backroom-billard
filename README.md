@@ -1,6 +1,6 @@
 # Backroom Billard
 
-3D-Billard im Browser (Three.js + Rapier): First-Person-Queue zum Zielen, echter 9-Fuß-Tisch, Kugeln mit Schwerkraft, die selbst ins Loch fallen.
+3D-Billard im Browser (Three.js + Rapier): First-Person-Queue zum Zielen, echter 9-Fuß-Tisch, Kugeln mit Schwerkraft, die selbst ins Loch fallen. Im Einzelspiel steht im Raum auch ein Schachtisch.
 
 **Hersteller:** Bad Habits Games · **Kontakt:** [bad.habits.games@proton.me](mailto:bad.habits.games@proton.me) (offizielle Adresse)
 
@@ -10,6 +10,8 @@
 npm install
 npm run dev        # http://localhost:8181/
 ```
+
+Nach einem `git pull` wieder `npm install` ausführen, falls neue Pakete dazugekommen sind (sonst meldet der Build „failed to resolve import“).
 
 Produktion: `npm run build` und `npm run preview`. Der Port steht in `vite.config.js`.
 
@@ -32,6 +34,7 @@ Beim Öffnen steht zuerst ein schlichter Startscreen auf `#1c1c1a`, zentriert: *
 | Freie Kamera (nur beobachten, Start: Seitenansicht auf Tisch und Lampen) | Maus **ziehen** (Taste halten und bewegen) schaut um, die Maus wird nicht gefangen (ein Klick auf Radio, Gesicht oder Flügel nimmt die Mausposition), `WASD` bewegen, `Leertaste` hoch, `Shift` runter; am Handy mit einem Finger: seitlich wischen dreht, nach oben näher ran, nach unten weiter weg; nicht unter Tischhöhe, 1 m Abstand zu Wänden und Decke |
 | Trinken: antippen = ein Schluck, halten = Schluck für Schluck (5 pro Getränk) | `R` oder der Knopf „Drink“ unten links |
 | Leeres Glas: Getränkekarte, Klick auf ein Getränk kauft es | Maus oder Touch |
+| Schach (Einzelspiel): in der freien Kamera nah am Schachtisch hinsetzen, beide Farben ziehen | `F`, dann Figur und Feld anklicken; `⌫` steht auf |
 | Neu aufbauen | `N` oder „Re-rack“ in den Einstellungen (Zahnrad oben rechts) |
 | Ziehen an der Zigarette (halten = stärker) und ausatmen (loslassen) | `T` halten oder den Knopf „Smoke“ unten rechts gedrückt halten (Maus oder Touch) |
 
@@ -120,7 +123,7 @@ Die Oberfläche ist Englisch (Standard) und Deutsch; in den Einstellungen (Symbo
 
 - [`_docs/table.md`](_docs/table.md) — Maße und Geometrie von Tisch, Bande und Taschen
 - [`_docs/physics.md`](_docs/physics.md) — Physik-Modell und Stellschrauben
-- [`_docs/games.md`](_docs/games.md) — Plan (erst Schritt 1 umgesetzt): mehrere Spiele im Backroom (Billard, später Schach, Dart), Interface in Raum, Gast und Spiel getrennt
+- [`_docs/games.md`](_docs/games.md) — Plan (teilweise umgesetzt): mehrere Spiele im Backroom (Billard, Schach, später Dart), Interface in Raum, Gast und Spiel getrennt
 - [`_docs/chess-table.md`](_docs/chess-table.md) — Schachtisch mit zwei Holzstühlen und Stechuhr-Box zwischen Radio und Eingangstür (Möbel und Einzelspiel umgesetzt)
 - [`_docs/game-concept.md`](_docs/game-concept.md) — Spielkonzept: Zustand (Balken), Trinken, Rauchen, Geld; Ideen (Mehrspieler, Wette)
 - [`_docs/sound.md`](_docs/sound.md) — Klänge: Stoß, Kugeln, Bande, Rollen, Becher

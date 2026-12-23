@@ -1,4 +1,4 @@
-# Schachtisch (Plan)
+# Schachtisch
 
 > **Status: Möbel und Einzelspiel umgesetzt** (`chess-table.js`, `chess-game.js`, `chess-pieces.js`, Maße in `chess-table-constants.js`; Regeln: `chess.js`). Einsatz und Mehrspieler noch nicht; dort gibt es den Platz noch nicht.
 
@@ -14,23 +14,20 @@
 | Platte | quadratisch 90 × 90 cm, Höhe 75 cm, dick, dunkles Nussholz |
 | Fuß | schwarze Vierkantsäule auf flacher quadratischer Bodenplatte |
 | Stühle | einander gegenüber in Längsrichtung des Raums (bei `±z`), Sitzhöhe 45 cm |
-| Aufteilung | Mitte 50 × 50 cm frei (später das Brett), vor jedem Spieler rund 20 cm für Glas, Aschenbecher, Packung, Feuerzeug |
+| Aufteilung | Brett 48 × 48 cm in der Mitte, vor dem Spieler für Glas, Aschenbecher, Packung, Feuerzeug |
 | Box | Schach-Stechuhr auf der Platte, am Rand zur Billardseite, etwa 30 × 10 × 9 cm |
 | Kerze | wie auf den runden Tischen, am Rand gegenüber der Box |
 
-**Stechuhr-Box:** abgenutztes Metall und Eckschrauben wie die Münzbox am Billardtisch; vorne zwei runde Zifferblätter, dazwischen Münzschlitz und roter, leicht glühender Knopf; oben zwei Kipptasten. Die Front zeigt zum Billardtisch.
+**Stechuhr-Box:** abgenutztes Metall und Eckschrauben wie die Münzbox am Billardtisch; vorne zwei runde Zifferblätter, dazwischen Münzschlitz und roter, leicht glühender Knopf; oben zwei Kipptasten. Die Front zeigt zum Billardtisch. Die Zifferblätter zeigen die Restzeit (dicker Zeiger Minuten, dünner Sekunden), die Kipptaste steht oben auf der Seite, die am Zug ist.
 
 ## Schritte
 
-1. **Möbel (umgesetzt):** Tisch, Stühle und Box als eigenes Modul (`chess-table.js`, Maße in `chess-table-constants.js`). Die Box steht da, tut noch nichts, die Zeiger stehen.
-2. **Schachspiel** (Einzelspiel umgesetzt): Hinsetzen gehört zur Spielmechanik und kommt mit dem Spiel, nicht als eigener Schritt. Vorlage: `prototype/3d_schachspiel.html`.
-3. **Anmelden an der Box** (`F`): erst mit dem Schachspiel, weil die Datenbank dafür Plätze je Spiel braucht (Schritt 3 in [`games.md`](games.md)).
+1. **Möbel (umgesetzt).**
+2. **Einzelspiel (umgesetzt):** Vorlage war `prototype/3d_schachspiel.html`.
+3. **Mehrspieler (offen):** Anmelden an der Box (`F`), zwei Plätze, Züge und Uhr über die Datenbank (Schritt 3 in [`games.md`](games.md)).
+4. **Einsatz und Tischwette (offen):** wie beim Billard.
 
-Prüfen nach jedem Schritt: `npm run build`, im Browser Abstand zum runden Tisch und zum Billardtisch, Bildrate.
-
-## Offene Fragen
-
-- (keine)
+Prüfen nach jedem Schritt: `npm run build` und im Browser. Am Einzelspiel noch nicht geprüft: Handy, Bauernumwandlung, Rochade, Zeitablauf, Bildrate. Die schwarzen Figuren sind im Kerzenlicht schwer zu erkennen (bleibt vorerst so).
 
 ## Spielmechanik (entschieden; umgesetzt ist nur das Einzelspiel)
 
