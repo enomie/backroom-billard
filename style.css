@@ -379,6 +379,16 @@ html {
   text-align: center;
 }
 
+#btn-sing {
+  touch-action: none;
+  user-select: none;
+}
+
+#btn-sing.is-held {
+  filter: brightness(1.35);
+  box-shadow: 0 0 14px #ff2a1a;
+}
+
 .edge-dock--piano {
   top: 22%;
 }

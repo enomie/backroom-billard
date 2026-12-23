@@ -1,6 +1,6 @@
 # Mikrofonplatz für die Sängerin (Planung)
 
-> **Status: umgesetzt ist das Singen** (Mikrofon im Raum, Hinstellen, Ton live, `M` schaltet stumm, Lautstärke je Gast in den Einstellungen). Lokal mit zwei Browser-Tabs und einem Testton geprüft; **noch nie mit echtem Mikrofon oder über zwei Netze**. Offen: Pegelanzeige, Gerätewahl, roter Punkt, Radio leiser, Gleichlauf (Abschnitt 7).
+> **Status: umgesetzt ist das Singen** (Mikrofon im Raum, Hinstellen, Ton live nur bei gehaltener **Leertaste** oder gehaltenem Knopf (push to sing), roter Punkt am Sockel, Lautstärke je Gast in den Einstellungen). Lokal mit zwei Browser-Tabs und einem Testton geprüft; **noch nie mit echtem Mikrofon oder über zwei Netze**. Offen: Pegelanzeige, Gerätewahl, Radio leiser, Gleichlauf (Abschnitt 7).
 
 Vor dem Flügel steht ein Mikrofon. Wer sich daran stellt, wird **live** von allen im Multiplayer-Raum gehört, mit dem Ton **vom Mikrofon aus** (Richtung und Entfernung folgen der Kamera). Der Ton läuft per **WebRTC direkt** von Browser zu Browser (**ohne Relay**, entschieden); SpacetimeDB vermittelt nur.
 
@@ -30,7 +30,7 @@ Vorbild ist ein verchromtes **Vintage-Standmikrofon** (gerippter, abgerundeter K
 | Gelenk und Gabel | bis 1,47 |
 | Mikrofonkopf | 0,08 × 0,12 × 0,07, waagrechte Rippen, leicht zur Sängerin geneigt, Mitte bei 1,53 |
 
-Chrom wie bei den anderen Metallteilen (`METAL_REFLECTION_INTENSITY`), Licht der Wandleuchten über `receiveWallLampsDeep`. Damit man das Chrom in der dunklen Ecke sieht, reicht vermutlich die Kerze auf dem Flügel nicht; im Bild prüfen. Solange gesungen wird, leuchtet ein kleiner **roter Punkt** am Sockel (noch nicht gebaut).
+Chrom wie bei den anderen Metallteilen (`METAL_REFLECTION_INTENSITY`), Licht der Wandleuchten über `receiveWallLampsDeep`. Damit man das Chrom in der dunklen Ecke sieht, reicht vermutlich die Kerze auf dem Flügel nicht; im Bild prüfen. Solange gesungen wird, leuchtet ein kleiner **roter Punkt** am Sockel.
 
 ## 3. Bedienung
 
@@ -38,7 +38,7 @@ Chrom wie bei den anderen Metallteilen (`METAL_REFLECTION_INTENSITY`), Licht der
 - Die Kamera fliegt auf den Standplatz; Kopf drehen wie auf einem Sessel. **⌫** verlässt ihn.
 - Der Browser fragt **erst jetzt** nach dem Mikrofon. Abgelehnt oder kein Gerät: Meldung, Platz wird wieder frei.
 - Beim ersten Mal der Hinweis: **Kopfhörer aufsetzen** und „Alle im Raum hören dich“.
-- Am Platz: Pegelanzeige, Knopf **Stumm** (auch Taste `M`), Gerätewahl, falls mehrere Mikrofone da sind.
+- Am Platz: Pegelanzeige, **Push to sing** (Leertaste oder Knopf halten), Gerätewahl, falls mehrere Mikrofone da sind.
 - **Zuhörer:** Knopf im Einstellungs-Panel „Stimme“ mit Lautstärke und Stumm, gemerkt im Browser.
 - Nur eine Person; belegt: „Mikrofon besetzt (Anna)“. Wer am Billardtisch dran ist, kann nicht hin und muss weg, wenn der Zug beginnt (wie beim Flügel).
 - Die Sängerin hört sich **nicht** über den Raum.
@@ -99,5 +99,5 @@ Die Sängerin hört den Flügel um den Datenbank-Weg verspätet und singt darauf
 ## 9. Offen
 
 1. Test mit echtem Mikrofon und zwei Rechnern in verschiedenen Netzen, auch Safari und Handy.
-2. Pegelanzeige, Gerätewahl, roter Punkt, Radio leiser.
+2. Pegelanzeige, Gerätewahl, Radio leiser.
 3. Gleichlauf mit den Instrumenten messen und einstellen.

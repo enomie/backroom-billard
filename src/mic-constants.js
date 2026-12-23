@@ -29,6 +29,8 @@ export const MIC_ENTER_DISTANCE = 0.9;
 export const MIC_SIDE_TABLE = [-0.55, -0.1, 0.66, 0.23];
 export const MIC_SPOTS = { glass: [-0.06, 0.05], ashtray: [0.08, 0.04], pack: [-0.02, -0.08], lighter: [0.08, -0.08] };
 
+/** The red lamp on the socket while the singer is heard: radius, color. */
+export const MIC_LAMP = [0.012, 0xff2a1a];
 export const MIC_COLOR_CHROME = 0xd4d8dc;
 export const MIC_COLOR_GRILLE = 0x111114;
 

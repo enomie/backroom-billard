@@ -66,6 +66,11 @@ export function createMic(scene) {
   }
   add(new RoundedBoxGeometry(0.012, height, depth + 0.006, 3, 0.005), chrome, 0, 0, 0, head);
 
+  // the red lamp: somebody is heard right now
+  const [lampRadius, lampColor] = C.MIC_LAMP;
+  const lamp = add(new THREE.SphereGeometry(lampRadius, 16, 12), new THREE.MeshBasicMaterial({ color: lampColor }), 0, plateHeight + socketHeight + 0.045, 0);
+  lamp.visible = false;
+
   addSideTable(root, C.MIC_SIDE_TABLE);
   addContactShadow(root, 0, 0, 0.5);
   addContactShadow(root, C.MIC_SIDE_TABLE[0], C.MIC_SIDE_TABLE[1], 0.55);
@@ -73,6 +78,7 @@ export function createMic(scene) {
   scene.add(root);
 
   return {
+    setLive: (on) => (lamp.visible = on),
     /** The camera stands close enough to step up. */
     isNear: (camera) => Math.hypot(camera.position.x - C.MIC_X, camera.position.z - C.MIC_Z) < C.MIC_ENTER_DISTANCE,
   };

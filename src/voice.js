@@ -1,6 +1,7 @@
 /**
  * The voice of the singer, live: WebRTC, directly from the singer's browser to each listener. The database only passes on
- * the messages that set the connections up. It sounds from the microphone in the room. See _docs/microphone.md.
+ * the messages that set the connections up. It sounds from the microphone in the room. Push to sing: the track is only on
+ * while the singer holds the key or the button. See _docs/microphone.md.
  */
 import { getAudioContext, getMasterNode, createSoundPanner } from "./audio.js";
 import * as C from "./mic-constants.js";
@@ -18,7 +19,7 @@ const VOLUME_KEY = "voice-volume";
 export function createVoice(send, onNoMicrophone) {
   let at = null; // { session, singer, mine } while somebody stands at the microphone
   let capture = null; // my stream (I am the singer), as a promise
-  let muted = false;
+  let talking = false; // the singer holds the key
   const peers = new Map(); // guest → { pc, queue, ice, timer, stop }
   let retry = 0;
   let retries = 0;
@@ -66,7 +67,7 @@ export function createVoice(send, onNoMicrophone) {
       (stream) => {
         for (const track of stream.getAudioTracks()) {
           track.contentHint = "music";
-          track.enabled = !muted;
+          track.enabled = talking;
         }
         return stream;
       },
@@ -160,18 +161,19 @@ export function createVoice(send, onNoMicrophone) {
 
   let queue = Promise.resolve();
   return {
-    /** Who stands at the microphone: { session, singer, mine, muted }, or null. */
+    /** Who stands at the microphone: { session, singer, mine }, or null. */
     update(next) {
-      if (next?.mine) muted = next.muted;
-      if (next && at && next.session === at.session && next.singer === at.singer) {
-        capture?.then((stream) => stream?.getAudioTracks().forEach((track) => (track.enabled = !muted)));
-        return;
-      }
+      if (next && at && next.session === at.session && next.singer === at.singer) return;
       stopAll();
       at = next;
       retries = 0;
       if (at?.mine) startCapture();
       else hello();
+    },
+    /** The singer holds the key (heard) or lets go (silent). */
+    setTalking(on) {
+      talking = on;
+      capture?.then((stream) => stream?.getAudioTracks().forEach((track) => (track.enabled = talking)));
     },
     /** A message from another guest (of an older session: nothing). */
     signal({ from, session, kind, data }) {

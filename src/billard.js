@@ -267,7 +267,7 @@ let mic = null; // the microphone in front of the piano (mic.js)
 let micSitter = null; // multiplayer: the name of the guest who stands there (not me), or null
 let micSitterId = null; // and who he is
 let micMine = false; // the database says that I stand there
-let micMuted = false;
+let singing = false; // I hold the key at the microphone (push to sing)
 // the singer's voice: live from browser to browser, the database only helps to connect
 const voice = createVoice(
   (to, session, kind, data) => multiplayer.voiceSignal(to, session, kind, data),
@@ -1216,8 +1216,8 @@ function setupControls() {
         requestLeave(); // (Backspace gets up: it is no note, and Escape would also end the full screen)
       } else if (myPlace === DRUMS_PLACE) {
         if (cameraMove.active || (mpMode && !drumsMine) || !drums.keyDown(e.code, e.repeat)) return; // (the other keys keep working at the drums)
-      } else if (myPlace === MIC_PLACE && e.code === "KeyM") {
-        if (!e.repeat && micMine) multiplayer.setMicMuted(!micMuted);
+      } else if (myPlace === MIC_PLACE && e.code === "Space") {
+        if (!e.repeat) setSinging(true);
       } else if (myPlace === BASS_PLACE) {
         if (cameraMove.active || (mpMode && !bassMine) || !bass.keyDown(e.code, e.repeat)) return;
       } else if (isDart(myPlace)) {
@@ -1238,12 +1238,26 @@ function setupControls() {
     (e) => {
       if (!piano) return;
       if (e.code === "KeyE") dartGame.release();
+      if (e.code === "Space" && myPlace === MIC_PLACE) {
+        setSinging(false);
+        e.preventDefault(); // a focused button must not be pressed by it
+        e.stopPropagation();
+      }
       if (bass.keyUp(e.code)) e.stopPropagation();
       if (piano.keyUp(e.code) || myPlace === PIANO_PLACE) e.stopPropagation(); // at the piano the keys are not for the game
     },
     true
   );
   document.getElementById("btn-seat").addEventListener("click", toggleSeat);
+
+  // Push to sing: holding the button is the same as holding Space
+  const singButton = document.getElementById("btn-sing");
+  singButton.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    singButton.setPointerCapture(e.pointerId);
+    setSinging(true);
+  });
+  for (const type of ["pointerup", "pointercancel"]) singButton.addEventListener(type, () => setSinging(false));
 
   // Throw: holding the button is the same as holding E
   const throwButton = document.getElementById("btn-throw");
@@ -1305,6 +1319,7 @@ function setupControls() {
     if (e.code === "KeyR") drinkUp();
   });
   window.addEventListener("blur", () => {
+    setSinging(false);
     piano?.releaseAll();
     bass?.releaseAll();
     heldKeys.clear();
@@ -1434,6 +1449,7 @@ function setupControls() {
     onOpen: () => {
       // the field takes the keys: let go of what is held
       heldKeys.clear();
+      setSinging(false);
       smokeUp();
       drinkUp();
       piano?.releaseAll();
@@ -1681,6 +1697,7 @@ function sitDown(place) {
 /** Get up: the things go back to where the guest has them without a chair. */
 function leaveSeat() {
   if (!myPlace) return;
+  setSinging(false);
   piano.releaseAll();
   bass.releaseAll();
   if (mpMode) {
@@ -1697,9 +1714,22 @@ function leaveSeat() {
   setCamMode("free"); // (the free camera is where it was: it did not move while he sat)
 }
 
+/** Push to sing: the others hear me only while I hold Space or the button. */
+function setSinging(on) {
+  const next = on && myPlace === MIC_PLACE && micMine;
+  if (next === singing) return;
+  singing = next;
+  voice.setTalking(next);
+  multiplayer.setMicMuted(!next); // (the red lamp for the others)
+  mic.setLive(next);
+  document.getElementById("btn-sing").classList.toggle("is-held", next);
+}
+
 /** The seat button: shown close to a chair, stool or the piano (free camera) and while seated. */
 function renderSeatButton() {
   midiOctave?.setInstrument(myInstrument()); // the − / + buttons go with the seat
+  const singDock = document.getElementById("sing-dock");
+  if (singDock.hidden === (myPlace === MIC_PLACE)) singDock.hidden = myPlace !== MIC_PLACE;
   const near = myPlace ? null : nearestPlace();
   const dock = document.getElementById("seat-dock");
   const show = !!myPlace || (!!near && !nearCoinBox());
@@ -2817,10 +2847,12 @@ function onMultiplayerGame(e) {
     // who stands at the microphone; if the database took me away (my turn), I step down
     const wasMine = micMine;
     micMine = e.mine;
-    micMuted = e.muted;
-    voice.update(e.sitterId ? { session: e.session, singer: e.sitterId, mine: e.mine, muted: e.muted } : null);
-    if (e.mine && !wasMine) roomNote("mic.live");
-    else if (e.mine) roomNote(e.muted ? "mic.muted" : "mic.unmuted");
+    mic.setLive(e.mine ? singing : !!e.sitterId && !e.muted);
+    voice.update(e.sitterId ? { session: e.session, singer: e.sitterId, mine: e.mine } : null);
+    if (e.mine && !wasMine) {
+      roomNote("mic.live");
+      if (!singing) multiplayer.setMicMuted(true); // silent until the key is held
+    }
     micSitter = e.sitter !== null && !e.mine ? e.sitter : null;
     micSitterId = e.mine ? null : e.sitterId;
     if (!e.mine && (wasMine || micSitter !== null) && myPlace === MIC_PLACE) leaveSeat();
