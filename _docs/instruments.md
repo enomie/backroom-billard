@@ -26,13 +26,13 @@ Rechts neben dem Flügel (`src/bass.js`, Maße in `bass-constants.js`): Kontraba
 
 - **Hinsetzen:** wie am Schlagzeug (`F`, `⌫`). Der Hocker steht hinter dem Bass, der Kopf ist oben rechts neben dem Hals (aus Spielersicht) und schaut am Griffbrett entlang nach unten.
 - **Spielen:** je Saite eine Tastenreihe, jede Taste ein Halbton höher: `Z X C …` E-Saite, `A S D …` A-Saite, `Q W E …` D-Saite, `1 2 3 …` G-Saite. Oder die Saiten anklicken: in der unteren Hälfte (Zupfen) klingt die leere Saite, in der oberen wird es vom Sattel abwärts höher (bis zur Oktave). Halten = klingt, Loslassen = gedämpft. Die Saite schwingt.
-- **USB-MIDI:** wer am Bass sitzt, spielt ihn (Bereich E1 bis G4, außerhalb stumm). Start-Oktave −2, verstellbar mit − und +.
+- **USB-MIDI:** wer am Bass sitzt, spielt ihn (jede Taste klingt, auch unter E1 und über G4). Start-Oktave −2, verstellbar mit − und +.
 - **Mehrspieler:** wie am Flügel (Tabelle `bass`, `sit_bass`, `leave_bass`).
 
 ## USB-MIDI
 
 - **Nur am Sitzplatz:** MIDI spielt genau das Instrument, an dem man sitzt, sonst nichts.
-- **Oktave:** oben erscheinen − und + mit dem zuletzt gespielten Ton; die Einstellung wird je Instrument gespeichert (`midi-octave.js`; Start: Bass −2, Flügel und Schlagzeug 0).
+- **Oktave:** oben erscheinen − und + mit dem zuletzt gespielten Ton; die Einstellung wird je Instrument gespeichert (`midi-octave.js`, angewandt in `beat-studio/midiin.js`; Schlagzeug-Pads auf Kanal 10 bleiben unverschoben; nur das Fenster im Vordergrund spielt; Start: Bass −2, Flügel und Schlagzeug 0).
 
 Alle angeschlossenen Geräte verbinden sich **von selbst**, auch wenn man sie später einsteckt. Es gibt nichts auszuwählen.
 

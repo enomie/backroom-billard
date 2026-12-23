@@ -135,7 +135,6 @@ export function createBass(scene, onPlay) {
   const remote = new Map(); // note → id, what somebody else plays
 
   function down(source, note, velocity = 0.8) {
-    if (note < C.BASS_OPEN_NOTES[0] || note > C.BASS_TOP_NOTE) return;
     up(source);
     held.set(source, { note, id: sound.noteOn(note, velocity) });
     swing(note);
@@ -171,10 +170,8 @@ export function createBass(scene, onPlay) {
       return true;
     },
     keyUp: (code) => up(code),
-    /** A MIDI key (the note is already shifted): "played", or "low" / "high" if the bass does not reach it. */
+    /** A MIDI key: every note sounds, also beyond the four strings, so that − / + always do something. */
     midiDown(source, note, velocity) {
-      if (note < C.BASS_OPEN_NOTES[0]) return "low";
-      if (note > C.BASS_TOP_NOTE) return "high";
       down(source, note, velocity);
       return "played";
     },
