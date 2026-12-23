@@ -168,16 +168,16 @@ Getränk, Zigaretten, Zustandsbalken und Geld gehören dem jeweiligen Spieler (s
 
 Die Tabelle `place` hält, **wer** auf welchem Sessel oder Hocker sitzt (ein Gast je Platz, ein Platz je Gast; `sit_place`, `leave_place`). Wer am Billardtisch dran ist, wird aufgestanden; Verbindungsende gibt den Platz frei. Die Nummern (1 bis 27) stehen in `src/places.js` und im Modul (`PLACES`). Siehe [`seating.md`](seating.md).
 
-## Klavier im Mehrspieler (umgesetzt)
+## Klavier und Schlagzeug im Mehrspieler (umgesetzt)
 
-Am **Schlagzeug** gilt dasselbe wie am Flügel: ein Sitz (Tabelle `drums`, `sit_drums`, `leave_drums`), wer am Tisch dran ist, steht auf. Gespieltes (Tasten mit Anschlagstärke, Pedal, Schläge) geht über den Reducer `play` in die Ereignis-Tabelle `played`, die nichts speichert. Die anderen hören es mit der Verzögerung des Netzes: zum lockeren Zusammenspiel, nicht taktgenau. Wer später kommt, hört erst die nächsten Töne.
+Ein Pianist und ein Schlagzeuger können so **zusammen live spielen**, jeder mit Maus, Computertastatur oder eigenem MIDI-Gerät. Für das **Schlagzeug** gelten dieselben Regeln wie für den Flügel (Tabelle `drums`, `sit_drums`, `leave_drums`).
 
 Am Flügel sitzt **immer nur einer**; was er spielt, hören und sehen alle.
 
 - **Hocker belegen:** Die Tabelle `piano` (eine Zeile) hält, **wer** am Flügel sitzt. `F` oder der Knopf fragt die Datenbank (`sit_piano`); ist der Hocker belegt, wird abgelehnt, und der Knopf zeigt „Klavier besetzt (Anna)“ und tut nichts. Aufstehen (`⌫`, Knopf) gibt ihn frei (`leave_piano`). Verlässt der Gast den Raum oder ist 10 Sekunden stumm, wird der Hocker von selbst frei (wie beim Tisch).
-- **Töne senden:** Gesendet wird **nicht jede Note als eigene Zeile**, sondern der **Zustand der Tasten**: eine Zeile mit den 88 gedrückten Tasten als kleine Bitmaske (11 Byte), nur bei einer Änderung (`set_keys`). Die anderen vergleichen mit dem letzten Stand: neu gedrückt = Ton an, losgelassen = Ton ab. Das braucht **keinen Verlauf**, ein neu Hinzukommender bekommt gleich den Stand, und Akkorde gehen mit.
-- **Hören:** Der Spieler hört seine Töne sofort selbst (ohne Umweg). Bei den anderen klingen die Töne **aus dem Flügel** (Ort des Flügels, Lautstärke und Panorama nach Abstand und Richtung wie beim Radio), mit etwa 50 bis 100 ms Verzögerung. Gespielt wird mit demselben Klang (`piano-sound.js`).
-- **Sehen:** Bei allen senken sich die **Tasten**, die der Spieler drückt; sein **Kopf** (das Gesicht) schwebt am Hocker, weil dort seine Kamera ist.
+- **Töne senden:** Jede Taste (mit Anschlagstärke), das Haltepedal und jeder Trommelschlag geht über den Reducer `play` in die **Ereignis-Tabelle** `played`; sie speichert nichts. Nur wer am Instrument sitzt, darf senden. Wer später kommt, hört erst die nächsten Töne.
+- **Hören:** Der Spieler hört seine Töne sofort selbst (ohne Umweg). Bei den anderen klingen sie **vom Instrument** im Raum (Richtung und Entfernung folgen der Kamera), um die Netzverzögerung später (geschätzt 50 bis 100 ms, nicht gemessen): gut zum lockeren Zusammenspiel, nicht taktgenau.
+- **Sehen:** Bei allen senken sich die gespielten **Tasten** und wippen die getroffenen Trommeln und Becken; das Gesicht des Spielers schwebt am Sitz, weil dort seine Kamera ist.
 - **Wer dran ist, setzt sich nicht:** Wer am Tisch **gerade dran ist**, kann sich nicht an den Flügel setzen (`F` und Knopf tun nichts). Der andere Spieler (nicht dran) und alle Zuschauer dürfen **klimpern**, solange der Hocker frei ist. **Kommt ein Spieler dran, während er am Flügel sitzt, steht er sofort auf** und seine Kamera geht in die Spielerkamera („schwups zum Tisch“); der Hocker wird frei.
 - **Hocker belegt:** Jeder sieht, wer sitzt (der Knopf zeigt „Klavier besetzt (Anna)“); eine Zeitgrenze für Stille gibt es nicht (nur die 10 Sekunden ohne Verbindung). Mit der Maus oder der Tastatur spielt im Mehrspieler nur, wer sitzt.
 - **Lautstärke:** dieselbe Kurve wie beim Radio (voll bis 2,5 m, danach leiser).
@@ -253,7 +253,7 @@ Der Schütze rechnet selbst, also **könnte er schummeln** (falsche Häppchen sc
 
 ## Das Datenbank-Modul
 
-Das SpacetimeDB-Modul liegt in [`spacetime/`](../spacetime/README.md) (TypeScript, `spacetimedb` 2.14; prüft mit `npm run check`): die Tabellen und Aktionen (Konto, Gäste, Spiel, Kugeln, Stoß, Häppchen, Zielen, Einsatz, Gebote, Flügel, Rangliste) mit den hier festgelegten Regeln (Foul, schwarze 8, Spielerwechsel, Einsatz, Tischwette, 10-s-Frist). Die Datenbank auf Maincloud heißt **`backroom-billard-3000`** (Konto `liquid3logic`; Dashboard: <https://spacetimedb.com/backroom-billard-3000>). **Nach jeder Änderung des Moduls** wird es mit den Schritten in `spacetime/README.md` neu veröffentlicht und die Bindings (`src/module_bindings`) werden neu erzeugt (`spacetime generate`, Befehl dort).
+Das SpacetimeDB-Modul liegt in [`spacetime/`](../spacetime/README.md) (TypeScript, `spacetimedb` 2.14; prüft mit `npm run check`): die Tabellen und Aktionen (Konto, Gäste, Spiel, Kugeln, Stoß, Häppchen, Zielen, Einsatz, Gebote, Flügel, Schlagzeug, Rangliste) mit den hier festgelegten Regeln (Foul, schwarze 8, Spielerwechsel, Einsatz, Tischwette, 10-s-Frist). Die Datenbank auf Maincloud heißt **`backroom-billard-3000`** (Konto `liquid3logic`; Dashboard: <https://spacetimedb.com/backroom-billard-3000>). **Nach jeder Änderung des Moduls** wird es mit den Schritten in `spacetime/README.md` neu veröffentlicht und die Bindings (`src/module_bindings`) werden neu erzeugt (`spacetime generate`, Befehl dort).
 
 ## Offene Fragen
 

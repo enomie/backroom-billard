@@ -2,6 +2,7 @@
 export const PLAYED_PIANO = 0;
 export const PLAYED_PEDAL = 1;
 export const PLAYED_DRUM = 2;
+export const PLAYED_BASS = 3;
 
 /** The connection to the database (SpacetimeDB on Maincloud, see _docs/multiplayer.md and spacetime/README.md). */
 export const MULTIPLAYER_URI = "wss://maincloud.spacetimedb.com";

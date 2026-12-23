@@ -46,6 +46,7 @@ import EndShotReducer from "./end_shot_reducer";
 import EnterReducer from "./enter_reducer";
 import HeartbeatReducer from "./heartbeat_reducer";
 import JoinRoomReducer from "./join_room_reducer";
+import LeaveBassReducer from "./leave_bass_reducer";
 import LeaveDrumsReducer from "./leave_drums_reducer";
 import LeavePianoReducer from "./leave_piano_reducer";
 import LeavePlaceReducer from "./leave_place_reducer";
@@ -62,6 +63,7 @@ import SetPresenceReducer from "./set_presence_reducer";
 import SetRadioReducer from "./set_radio_reducer";
 import SetReadyReducer from "./set_ready_reducer";
 import SetStakeReducer from "./set_stake_reducer";
+import SitBassReducer from "./sit_bass_reducer";
 import SitDrumsReducer from "./sit_drums_reducer";
 import SitPianoReducer from "./sit_piano_reducer";
 import SitPlaceReducer from "./sit_place_reducer";
@@ -74,6 +76,7 @@ import WithdrawBidReducer from "./withdraw_bid_reducer";
 // Import all table schema definitions
 import AimRow from "./aim_table";
 import BallRow from "./ball_table";
+import BassRow from "./bass_table";
 import BidRow from "./bid_table";
 import ChatRow from "./chat_table";
 import ChessRow from "./chess_table";
@@ -122,6 +125,17 @@ const tablesSchema = __schema({
       { name: 'ball_id_key', constraint: 'unique', columns: ['id'] },
     ],
   }, BallRow),
+  bass: __table({
+    name: 'bass',
+    indexes: [
+      { accessor: 'id', name: 'bass_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+    ],
+    constraints: [
+      { name: 'bass_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, BassRow),
   bid: __table({
     name: 'bid',
     indexes: [
@@ -373,6 +387,7 @@ const reducersSchema = __reducers(
   __reducerSchema("enter", EnterReducer),
   __reducerSchema("heartbeat", HeartbeatReducer),
   __reducerSchema("join_room", JoinRoomReducer),
+  __reducerSchema("leave_bass", LeaveBassReducer),
   __reducerSchema("leave_drums", LeaveDrumsReducer),
   __reducerSchema("leave_piano", LeavePianoReducer),
   __reducerSchema("leave_place", LeavePlaceReducer),
@@ -389,6 +404,7 @@ const reducersSchema = __reducers(
   __reducerSchema("set_radio", SetRadioReducer),
   __reducerSchema("set_ready", SetReadyReducer),
   __reducerSchema("set_stake", SetStakeReducer),
+  __reducerSchema("sit_bass", SitBassReducer),
   __reducerSchema("sit_drums", SitDrumsReducer),
   __reducerSchema("sit_piano", SitPianoReducer),
   __reducerSchema("sit_place", SitPlaceReducer),

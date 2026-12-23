@@ -56,8 +56,8 @@ Zwei Tasten für alle Spiele, das Klavier und das Schlagzeug:
 
 | Taste | Bedeutung | Wo |
 |-------|-----------|----|
-| `F` | hinsetzen, mitspielen | vor der Münzbox, vor dem Klavier |
-| `⌫` (Rücktaste) | aufstehen | am Spiel, am Klavier |
+| `F` | hinsetzen, mitspielen | vor der Münzbox, vor Klavier oder Schlagzeug |
+| `⌫` (Rücktaste) | aufstehen | am Spiel, am Klavier, am Schlagzeug |
 
 - `F` kann nicht zum Verlassen dienen und kein anderer Buchstabe: am Klavier sind das Noten. `Esc` beendet das Vollbild und schließt nur noch Fenster.
 - Dazu gibt es links den Knopf **Aufstehen** (am Klavier **Klavier verlassen**).

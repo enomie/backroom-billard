@@ -1,6 +1,6 @@
 # Instrumente: Flügel, Jazz-Schlagzeug, USB-MIDI
 
-> **Status: umgesetzt.** USB-MIDI ist mit simulierten Nachrichten geprüft, nicht mit einem echten Gerät.
+> **Status: umgesetzt.** USB-MIDI ist mit simulierten Nachrichten geprüft, nicht mit einem echten Gerät. Das Zusammenspiel im Mehrspieler ist nur auf der Datenbank-Seite geprüft (zwei Test-Clients), noch nicht im Browser.
 
 ## Klang: der Synth von Beat Studio
 

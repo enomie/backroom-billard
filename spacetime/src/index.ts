@@ -27,6 +27,7 @@ const PLAYED_PIANO = 0; // note = midi number 21 to 108, velocity 0 = the key go
 const PLAYED_PEDAL = 1; // velocity 0 = up
 const PLAYED_DRUM = 2; // note = index in DRUMS_ROLES (src/drums-constants.js)
 const DRUM_ROLES = 9;
+const PLAYED_BASS = 3; // note = midi number 28 (E1) to 67, velocity 0 = the note ends
 const START_MONEY = 15_000; // a new account
 const MAX_MONEY = 100_000_000; // no account holds more than this
 /** What the bar sells ($). The same numbers stand in src/shop-constants.js (for the display): change both. */
@@ -318,7 +319,16 @@ const spacetimedb = schema({
     }
   ),
 
-  /** What is played on the two instruments, as it happens (an event table: nothing is kept). */
+  /** The double bass (row id 1): who plays it (only one). */
+  bass: table(
+    { public: true },
+    {
+      id: t.u8().primaryKey(),
+      sitter: t.identity().optional(),
+    }
+  ),
+
+  /** What is played on the three instruments, as it happens (an event table: nothing is kept). */
   played: table(
     { public: true, event: true },
     {
@@ -461,6 +471,15 @@ function freeDrums(ctx: Ctx, identity: Ctx['sender']) {
   if (drums.sitter?.toHexString() === identity.toHexString()) ctx.db.drums.id.update({ ...drums, sitter: undefined });
 }
 
+/** The double bass. Made on first use. */
+const theBass = (ctx: Ctx) => ctx.db.bass.id.find(1) ?? ctx.db.bass.insert({ id: 1, sitter: undefined });
+
+/** The guest gets up from the bass, if he sits there. */
+function freeBass(ctx: Ctx, identity: Ctx['sender']) {
+  const bass = theBass(ctx);
+  if (bass.sitter?.toHexString() === identity.toHexString()) ctx.db.bass.id.update({ ...bass, sitter: undefined });
+}
+
 /** The guest gets up from his chair or stool. */
 const freePlace = (ctx: Ctx, identity: Ctx['sender']) => ctx.db.place.sitter.delete(identity);
 
@@ -479,6 +498,8 @@ function standUpIfUp(ctx: Ctx) {
   if (player && game.state === GAME_PLAYING && player.seat === game.turnSeat) freePiano(ctx);
   const drummer = theDrums(ctx).sitter;
   if (drummer && game.state === GAME_PLAYING && ctx.db.player.identity.find(drummer)?.seat === game.turnSeat) freeDrums(ctx, drummer);
+  const bassist = theBass(ctx).sitter;
+  if (bassist && game.state === GAME_PLAYING && ctx.db.player.identity.find(bassist)?.seat === game.turnSeat) freeBass(ctx, bassist);
   if (game.state !== GAME_PLAYING) return;
   for (const p of [...ctx.db.player.iter()]) if (p.seat === game.turnSeat) freePlace(ctx, p.identity);
 }
@@ -494,6 +515,7 @@ export const sit_piano = spacetimedb.reducer((ctx) => {
   if (piano.sitter && sitter?.connected && piano.sitter.toHexString() !== ctx.sender.toHexString()) throw new SenderError('somebody sits at the piano');
   freePlace(ctx, ctx.sender);
   freeDrums(ctx, ctx.sender);
+  freeBass(ctx, ctx.sender);
   ctx.db.piano.id.update({ ...piano, sitter: ctx.sender, keys: new Uint8Array(PIANO_KEY_BYTES) });
 });
 
@@ -511,6 +533,7 @@ export const sit_place = spacetimedb.reducer({ id: t.u8() }, (ctx, { id }) => {
   const piano = thePiano(ctx);
   if (piano.sitter && piano.sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
   freeDrums(ctx, ctx.sender);
+  freeBass(ctx, ctx.sender);
   ctx.db.place.insert({ id, sitter: ctx.sender });
 });
 
@@ -537,20 +560,43 @@ export const sit_drums = spacetimedb.reducer((ctx) => {
   freePlace(ctx, ctx.sender);
   const piano = thePiano(ctx);
   if (piano.sitter && piano.sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
+  freeBass(ctx, ctx.sender);
   ctx.db.drums.id.update({ ...drums, sitter: ctx.sender });
 });
 
 /** Get up from the drums. */
 export const leave_drums = spacetimedb.reducer((ctx) => {
   freeDrums(ctx, ctx.sender);
+  freeBass(ctx, ctx.sender);
+});
+
+/** Sit down at the double bass: like the piano, only one and not the one who is up at the table. */
+export const sit_bass = spacetimedb.reducer((ctx) => {
+  if (limited(ctx)) return;
+  const player = me(ctx);
+  const game = theGame(ctx);
+  if (game.state === GAME_PLAYING && player.seat === game.turnSeat) throw new SenderError('you are up: the table');
+  const bass = theBass(ctx);
+  const sitter = bass.sitter && ctx.db.player.identity.find(bass.sitter);
+  if (sitter?.connected && bass.sitter!.toHexString() !== ctx.sender.toHexString()) throw new SenderError('somebody sits at the bass');
+  freePlace(ctx, ctx.sender);
+  const piano = thePiano(ctx);
+  if (piano.sitter && piano.sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
+  freeDrums(ctx, ctx.sender);
+  ctx.db.bass.id.update({ ...bass, sitter: ctx.sender });
+});
+
+/** Get up from the bass. */
+export const leave_bass = spacetimedb.reducer((ctx) => {
+  freeBass(ctx, ctx.sender);
 });
 
 /** A key, the pedal or a drum hit of the one who sits at that instrument; passed on to everybody. */
 export const play = spacetimedb.reducer({ kind: t.u8(), note: t.u8(), velocity: t.u8() }, (ctx, { kind, note, velocity }) => {
   if (limited(ctx)) return;
-  const instrument = kind === PLAYED_DRUM ? theDrums(ctx) : thePiano(ctx);
+  const instrument = kind === PLAYED_DRUM ? theDrums(ctx) : kind === PLAYED_BASS ? theBass(ctx) : thePiano(ctx);
   if (!instrument.sitter || instrument.sitter.toHexString() !== ctx.sender.toHexString()) throw new SenderError('not your instrument');
-  const known = kind === PLAYED_PIANO ? note >= 21 && note <= 108 : kind === PLAYED_PEDAL ? note === 0 : kind === PLAYED_DRUM && note < DRUM_ROLES;
+  const known = kind === PLAYED_PIANO ? note >= 21 && note <= 108 : kind === PLAYED_PEDAL ? note === 0 : kind === PLAYED_DRUM ? note < DRUM_ROLES : kind === PLAYED_BASS && note >= 28 && note <= 67;
   if (!known || velocity > 127) throw new SenderError('bad note');
   ctx.db.played.insert({ by: ctx.sender, kind, note, velocity });
 });
@@ -561,6 +607,7 @@ export const onDisconnect = spacetimedb.clientDisconnected((ctx) => {
   const sitter = thePiano(ctx).sitter;
   if (sitter && sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
   freeDrums(ctx, ctx.sender);
+  freeBass(ctx, ctx.sender);
   ctx.db.lobby.identity.delete(ctx.sender);
   ctx.db.chat.identity.delete(ctx.sender); // his message goes with him
   ctx.db.presence.identity.delete(ctx.sender); // the face goes away with the guest
@@ -789,6 +836,7 @@ function dropGuest(ctx: Ctx, identity: Parameters<typeof ctx.db.player.identity.
   const piano = thePiano(ctx);
   if (piano.sitter && piano.sitter.toHexString() === identity.toHexString()) freePiano(ctx);
   freeDrums(ctx, identity);
+  freeBass(ctx, identity);
 }
 
 /** While no game runs: the gone guests are taken out and the stake window follows who sits. Nobody is seated here: a guest asks for a seat (take_seat) or bids. */
@@ -1156,6 +1204,7 @@ export const chess_sit = spacetimedb.reducer((ctx) => {
   const piano = thePiano(ctx);
   if (piano.sitter && piano.sitter.toHexString() === ctx.sender.toHexString()) freePiano(ctx);
   freeDrums(ctx, ctx.sender);
+  freeBass(ctx, ctx.sender);
   const seated = row.white ? { ...row, black: ctx.sender } : { ...row, white: ctx.sender };
   ctx.db.chess.id.update(seated.white && seated.black ? newChess(ctx, seated) : { ...seated, state: CHESS_WAITING });
 });

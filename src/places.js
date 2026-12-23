@@ -19,6 +19,7 @@ import {
   PIANO_SEAT_BACK,
 } from "./piano-constants.js";
 import { DRUMS_X, DRUMS_Z, DRUMS_TURN, DRUMS_STOOL, DRUMS_SIDE_TABLE, DRUMS_SPOTS, DRUMS_EYE_HEIGHT } from "./drums-constants.js";
+import { BASS_X, BASS_Z, BASS_TURN, BASS_STOOL, BASS_SIDE_TABLE, BASS_SPOTS, BASS_EYE, BASS_EYE_HEIGHT } from "./bass-constants.js";
 import {
   PLACE_CHAIR_EYE_HEIGHT,
   PLACE_STOOL_EYE_HEIGHT,
@@ -116,6 +117,17 @@ function drumStool(id) {
   return place(id, local.at(sx, sz), [ex, DRUMS_EYE_HEIGHT, ez], [lx, 0.65, lz], height, spotsAt(DRUMS_SPOTS, (x, z) => local.at(tx + x, tz + z)));
 }
 export const DRUMS_PLACE = drumStool(102);
+
+/** The bassist's bar stool (its own table in the database, like the drums): he looks at the strings from the side of the neck. */
+function bassStool(id) {
+  const local = frame(BASS_X, BASS_Z, BASS_TURN);
+  const [sx, sz] = BASS_STOOL;
+  const [tx, tz, height] = BASS_SIDE_TABLE;
+  const [ex, ez] = local.at(...BASS_EYE);
+  const [lx, lz] = local.at(0, 0.15);
+  return place(id, local.at(sx, sz), [ex, BASS_EYE_HEIGHT, ez], [lx, 1.05, lz], height, spotsAt(BASS_SPOTS, (x, z) => local.at(tx + x, tz + z)));
+}
+export const BASS_PLACE = bassStool(103);
 
 /** A chair at the chess table (white on the +z side). The ids are outside the database's places: it keeps the chess chairs itself. */
 function chessChair(id, turn) {

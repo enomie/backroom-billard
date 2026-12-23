@@ -29,12 +29,12 @@ Beim Öffnen steht zuerst ein schlichter Startscreen auf `#1c1c1a`, zentriert: *
 | Kraft (1 bis 100, in Einerschritten, ohne %-Zeichen) | Mausrad, `W` / `S` oder Pfeil hoch/runter, vertikaler farbiger Slider rechts (auch per Touch) |
 | Stoß | Klick, `E` oder der SHOOT-Button unten in der Mitte |
 | Kamera wechseln (Spieler-Kamera ↔ freie Kamera; im Mehrspieler nur Spieler) | `C` oder der große Knopf „C · Player/Free Camera“ unten links |
-| Mehrspieler: vom Tisch aufstehen; Klavier verlassen | `⌫` (Rücktaste) oder der Knopf links |
+| Mehrspieler: vom Tisch aufstehen; Klavier oder Schlagzeug verlassen | `⌫` (Rücktaste) oder der Knopf links |
 | Mehrspieler: an der Münzbox mitspielen oder wetten | `F` oder der Knopf links, wenn man als Zuschauer davorsteht |
 | Freie Kamera (nur beobachten, Start: Seitenansicht auf Tisch und Lampen) | Maus **ziehen** (Taste halten und bewegen) schaut um, die Maus wird nicht gefangen (ein Klick auf Radio, Gesicht oder Flügel nimmt die Mausposition), `WASD` bewegen, `Leertaste` hoch, `Shift` runter; am Handy mit einem Finger: seitlich wischen dreht, nach oben näher ran, nach unten weiter weg; nicht unter Tischhöhe, 1 m Abstand zu Wänden und Decke |
 | Trinken: antippen = ein Schluck, halten = Schluck für Schluck (5 pro Getränk) | `R` oder der Knopf „Drink“ unten links |
 | Leeres Glas: Getränkekarte, Klick auf ein Getränk kauft es | Maus oder Touch |
-| Flügel und Schlagzeug: in der freien Kamera nah dran hinsetzen und spielen (auch per USB-MIDI, siehe [`_docs/instruments.md`](_docs/instruments.md)) | `F`, dann Maus, Tastatur oder MIDI-Gerät; `⌫` steht auf |
+| Flügel und Schlagzeug: in der freien Kamera nah dran hinsetzen und spielen (auch per USB-MIDI), im Mehrspieler auch zu zweit live, siehe [`_docs/instruments.md`](_docs/instruments.md) | `F`, dann Maus, Tastatur oder MIDI-Gerät; `⌫` steht auf |
 | Schach: in der freien Kamera nah am Schachtisch hinsetzen (allein zieht man beide Farben) | `F`, dann Figur und Feld anklicken; `⌫` steht auf |
 | Neu aufbauen | `N` oder „Re-rack“ in den Einstellungen (Zahnrad oben rechts) |
 | Ziehen an der Zigarette (halten = stärker) und ausatmen (loslassen) | `T` halten oder den Knopf „Smoke“ unten rechts gedrückt halten (Maus oder Touch) |

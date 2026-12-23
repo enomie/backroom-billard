@@ -38,6 +38,12 @@ export const Ball = __t.object("Ball", {
 });
 export type Ball = __Infer<typeof Ball>;
 
+export const Bass = __t.object("Bass", {
+  id: __t.u8(),
+  sitter: __t.option(__t.identity()),
+});
+export type Bass = __Infer<typeof Bass>;
+
 export const Bid = __t.object("Bid", {
   bidder: __t.identity(),
   amount: __t.u32(),

@@ -1,5 +1,6 @@
 import { pianoCandleSpot } from "./piano-constants.js";
 import { drumsCandleSpot } from "./drums-constants.js";
+import { bassCandleSpot } from "./bass-constants.js";
 import { chessCandleSpot } from "./chess-table-constants.js";
 
 /**
@@ -45,4 +46,4 @@ export const CANDLE_LIGHT_FADE = 0.4;
 export const CANDLE_LIGHT_REASSIGN = 0.5;
 
 /** Candles that do not stand on a round table: places { x, y, z } (grand piano, chess table). */
-export const CANDLE_EXTRA_SPOTS = [pianoCandleSpot(), chessCandleSpot(), drumsCandleSpot()];
+export const CANDLE_EXTRA_SPOTS = [pianoCandleSpot(), chessCandleSpot(), drumsCandleSpot(), bassCandleSpot()];
