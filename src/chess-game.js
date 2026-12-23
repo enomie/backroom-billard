@@ -7,6 +7,8 @@ import * as THREE from "three";
 import { Chess } from "chess.js";
 import { receiveWallLamps } from "./wall-lamp-light.js";
 import { pieceGeometries } from "./chess-pieces.js";
+import { clearLiquid, reflectGlass } from "./glass-material.js";
+import { ROOM_HEIGHT } from "./room-constants.js";
 import { t, onLanguageChange } from "./i18n/index.js";
 import * as C from "./chess-table-constants.js";
 
@@ -52,7 +54,8 @@ export function createChessGame(scene, showClock, online) {
   const marks = new THREE.Group();
   group.add(pieces, marks);
   const geometries = pieceGeometries();
-  const materials = { w: standard(C.CHESS_COLOR_WHITE_PIECE, 0.25), b: standard(C.CHESS_COLOR_BLACK_PIECE, 0.22, 0.3) };
+  const glass = (color) => Object.assign(clearLiquid(C.CHESS_PIECE_LOOKS[color], `chess-${color}`), { clearcoat: 1, clearcoatRoughness: 0.03 });
+  const materials = { w: glass("w"), b: glass("b") };
   const markMaterial = (color) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false });
   const selectedMaterial = markMaterial(C.CHESS_COLOR_SELECTED);
   const moveMaterial = markMaterial(C.CHESS_COLOR_MOVE);
@@ -134,6 +137,7 @@ export function createChessGame(scene, showClock, online) {
       const mesh = new THREE.Mesh(geometries[piece.type], materials[piece.color]);
       const [x, z] = squareXZ(piece.square);
       mesh.position.set(x, top, z);
+      mesh.renderOrder = 2; // after the marks on the board, which show through the glass
       if (piece.type === "n") mesh.rotation.y = piece.color === "w" ? -Math.PI / 2 : Math.PI / 2; // towards the other side
       mesh.userData.square = piece.square;
       pieces.add(mesh);
@@ -144,6 +148,7 @@ export function createChessGame(scene, showClock, online) {
     const mark = new THREE.Mesh(geometry, material);
     const [x, z] = squareXZ(square);
     mark.position.set(x, top + 0.0008, z);
+    mark.renderOrder = 1;
     marks.add(mark);
   }
 
@@ -284,6 +289,10 @@ export function createChessGame(scene, showClock, online) {
 
   return {
     setRemote,
+    /** Let the glass pieces reflect the room (call after the room reflection was captured). */
+    applyReflection(reflection) {
+      for (const material of Object.values(materials)) reflectGlass(material, reflection, { floorY: 0, ceilingY: ROOM_HEIGHT });
+    },
     /** A game against another guest runs. */
     running: () => remote?.state === 1,
     /** Ask before getting up from a running game. */

@@ -377,6 +377,7 @@ function init() {
   exhale = createExhale(scene);
   atmosphere = createAtmosphere(scene); // after the capture, so the balls do not reflect the haze
   glasses.applyReflection(ballReflection);
+  chess.applyReflection(ballReflection);
   wallet = createWallet((balance) => {
     myBalance = balance;
     renderMatch();

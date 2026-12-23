@@ -272,7 +272,7 @@ export function createDoor(scene) {
 
     // slanted push bar on the room side: the top end at the free edge, the lower end towards the hinge
     const barZ = T / 2 + C.DOOR_BAR_STANDOFF;
-    const topEnd = new THREE.Vector3(x(leafWidth - C.DOOR_STILE - 0.05), glassTop - C.DOOR_GLASS_HEIGHT + 0.12, barZ);
+    const topEnd = new THREE.Vector3(x(leafWidth - C.DOOR_STILE - 0.05), glassTop - C.DOOR_GLASS_HEIGHT - 0.05, barZ); // on the mid rail: nothing reaches into the glass
     const lowEnd = new THREE.Vector3(topEnd.x - dir * C.DOOR_BAR_RUN, topEnd.y - C.DOOR_BAR_RISE, barZ);
     const metal = [rod(lowEnd, topEnd, C.DOOR_BAR_RADIUS)];
     for (const end of [lowEnd, topEnd]) metal.push(rod(end, end.clone().setZ(T / 2), C.DOOR_BAR_RADIUS * 0.8));
