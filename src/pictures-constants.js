@@ -6,8 +6,10 @@ import { BAR_WALL_SIDE } from "./bar-constants.js";
 export const PICTURE_TOP = 2.4;
 /** Distance along the wall from the radio / the bar (z): halfway to the next wall lamp. */
 export const PICTURE_OFFSET_Z = 5;
-/** A little self-light (share of the image color), so the pictures stay readable in the dim room. */
-export const PICTURE_GLOW = 0.22;
+/** Soft shadow behind each frame: blur and offset downwards (m), and how dark it is. */
+export const PICTURE_SHADOW_BLUR = 0.07;
+export const PICTURE_SHADOW_DROP = 0.05;
+export const PICTURE_SHADOW_OPACITY = 0.6;
 
 /**
  * width, height: visible image; mat: passepartout around it (0 = none); frame: width of the frame and

@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { ROOM_WIDTH, WAINSCOT_THICKNESS, WAINSCOT_PROTRUSION } from "./room-constants.js";
-import { PICTURES, PICTURE_TOP, PICTURE_GLOW } from "./pictures-constants.js";
+import { PICTURES, PICTURE_TOP, PICTURE_SHADOW_BLUR, PICTURE_SHADOW_DROP, PICTURE_SHADOW_OPACITY } from "./pictures-constants.js";
 import { woodTexture, glossyWoodMaterial } from "./wood.js";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import klimt from "./pictures/klimt-prince.jpg";
@@ -41,9 +41,28 @@ function beads(width, height, radius, material) {
   return mesh;
 }
 
+/** The soft shadow a frame throws on the wall (the wall lamps cast no real shadows): darkest below, as they shine from above. */
+function shadow(width, height) {
+  const scale = 256; // canvas px per meter
+  const margin = PICTURE_SHADOW_BLUR * 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round((width + 2 * margin) * scale);
+  canvas.height = Math.round((height + 2 * margin) * scale);
+  const ctx = canvas.getContext("2d");
+  // only the blurred shadow of a rectangle drawn outside the canvas
+  ctx.shadowColor = "#000";
+  ctx.shadowBlur = PICTURE_SHADOW_BLUR * scale;
+  ctx.shadowOffsetX = canvas.width;
+  ctx.fillRect(margin * scale - canvas.width, margin * scale, width * scale, height * scale);
+  const material = new THREE.MeshBasicMaterial({ color: 0x000000, map: new THREE.CanvasTexture(canvas), transparent: true, opacity: PICTURE_SHADOW_OPACITY, depthWrite: false });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width + 2 * margin, height + 2 * margin), material);
+  mesh.position.set(0, -PICTURE_SHADOW_DROP, WAINSCOT_PROTRUSION - 0.001);
+  return mesh;
+}
+
 const FRAMES = {
   gold(width, height, border, depth) {
-    const gold = new THREE.MeshStandardMaterial({ color: 0xc79b48, metalness: 0.4, roughness: 0.32, emissive: 0x2a1c06 });
+    const gold = new THREE.MeshStandardMaterial({ color: 0xc79b48, metalness: 0.4, roughness: 0.32 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x24160a, roughness: 0.6 });
     const outer = beads(width - border * 0.45, height - border * 0.45, border * 0.11, gold);
     const inner = beads(width - border * 1.55, height - border * 1.55, border * 0.07, gold);
@@ -99,12 +118,12 @@ function createPicture({ image, side, z, width, height, mat, frame, depth, style
   map.anisotropy = 8;
   const canvas = new THREE.Mesh(
     new THREE.PlaneGeometry(width, height),
-    new THREE.MeshStandardMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: PICTURE_GLOW, roughness: 0.8 })
+    new THREE.MeshStandardMaterial({ map, roughness: 0.8 })
   );
   canvas.position.z = 0.008;
   face.add(canvas);
 
-  group.add(backing, face);
+  group.add(shadow(outerWidth, outerHeight), backing, face);
   return group;
 }
 
