@@ -15,6 +15,8 @@ export function createSettings(onRerack, getInfo, table) {
   const opener = document.getElementById("btn-settings");
   let open = false;
   let info = null;
+  // the same key legend as on the welcome screen (desktop only)
+  document.getElementById("settings-keys").append(document.querySelector(".welcome__keys").cloneNode(true));
   const leaveButton = document.getElementById("settings-leave");
   const ask = document.getElementById("settings-leave-ask");
 
