@@ -2,10 +2,10 @@
 
 > **Status: umgesetzt** (Flügel mit geschlossenem Deckel, volle Klaviatur, Hocker). Man kann mit Maus, Computertastatur und USB-MIDI darauf spielen.
 
-Ein Konzertflügel in schwarzem Lack an der kurzen Wand **gegenüber der Tür**, neben dem Neonschild (`src/piano.js`, Maße in `src/piano-constants.js`).
+Ein Salonflügel in schwarzem Lack an der kurzen Wand **gegenüber der Tür**, neben dem Neonschild (`src/piano.js`, Maße in `src/piano-constants.js`).
 
 - **Stellung:** In der **Mitte** der Wand (unter dem Neonschild), die Mitte des Flügels 4,1 m von der Wand, **um 45° gedreht** (`PIANO_TURN`): die Tastatur schaut schräg in den Raum, der Schwanz zur Wand.
-- **Maße:** 1,55 m breit, 2,75 m lang, Zarge von 0,62 bis 0,98 m, darauf der **geschlossene Deckel** (3 cm). Die Umrissform: gerade Bassseite links, runder Schwanz, lange Kurve der Diskantseite rechts.
+- **Maße:** 1,40 m breit, 1,85 m lang (vorne ragt die Klaviatur 19 cm heraus), Zarge von 0,62 bis 0,98 m, darauf der **geschlossene Deckel** (3 cm). Die Umrissform: gerade Bassseite links, runder Schwanz, rechts die S-Kurve der Diskantseite (Taille, dann Schulter).
 - **Klaviatur:** Die **volle Klaviatur** (A0 bis C8): 52 weiße Tasten (je 2,35 cm) und 36 schwarze in den Gruppen zu zwei und drei, zwischen zwei Wangen und unter einem Namensbrett mit Messingstreifen.
 - **Beine:** Drei verjüngte Beine, jedes auf einer 5 mm hohen Messingscheibe, dazu die Pedallyra (zwei Stützen und ein Pedalkasten) mit drei Messingpedalen.
 - **Kerze:** Auf dem Deckel steht **außermittig** (rechts der Mitte, `PIANO_CANDLE_LOCAL`) eine Kerze im Halter wie auf den Tischen (`candle.js`, Platz in `CANDLE_EXTRA_SPOTS`), mit Flamme, Schein und Licht für den Rauch.

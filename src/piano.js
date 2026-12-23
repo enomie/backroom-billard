@@ -50,18 +50,19 @@ import { createPianoSound } from "./piano-sound.js";
 import { addContactShadow } from "./contact-shadow.js";
 
 /**
- * The outline of a grand piano seen from above, as a shape in the XY plane whose y is the distance
+ * The outline of a salon grand seen from above, as a shape in the XY plane whose y is the distance
  * to the keyboard end turned around (y = −z): straight bass side on the left, the keyboard end
- * flat, the curved side on the right and the rounded tail.
+ * flat, the rounded tail, and on the treble side the S: in to the waist, out to the shoulder.
  */
 function caseShape(inflate = 0) {
   const w = PIANO_WIDTH / 2 + inflate;
   const l = PIANO_LENGTH / 2 + inflate;
   const s = new THREE.Shape();
   s.moveTo(-w, -l);
-  s.lineTo(-w, l - 0.45); // the straight bass side
-  s.bezierCurveTo(-w, l - 0.05, -w + 0.2, l, -w + 0.5, l); // the round tail
-  s.bezierCurveTo(w * 0.35, l, w, l * 0.5, w, 0.1 - l * 0.1); // the long curve of the treble side
+  s.lineTo(-w, l - 0.43); // the straight bass side
+  s.bezierCurveTo(-w, l - 0.16, -w + 0.17, l, -w + 0.42, l); // the round tail ...
+  s.bezierCurveTo(-w + 0.71, l, -w + 0.84, l - 0.17, -w + 0.86, l - 0.43); // ... and back down to the waist
+  s.bezierCurveTo(-w + 0.9, l - 0.89, w, l - 0.73, w, l - 1.19); // the shoulder of the treble side
   s.lineTo(w, -l);
   s.closePath();
   return s;
@@ -151,7 +152,7 @@ export function createPiano(scene, onPlay) {
   const legHeight = PIANO_RIM_BOTTOM - disc;
   const legGeo = new THREE.CylinderGeometry(PIANO_LEG_RADIUS_TOP, PIANO_LEG_RADIUS_FOOT, legHeight, 16);
   const footGeo = new THREE.CylinderGeometry(PIANO_LEG_RADIUS_FOOT * 1.3, PIANO_LEG_RADIUS_FOOT * 1.3, disc, 24);
-  const legs = [[-PIANO_WIDTH / 2 + 0.12, front - 0.12], [PIANO_WIDTH / 2 - 0.12, front - 0.12], [-0.05, -front + 0.3]];
+  const legs = [[-PIANO_WIDTH / 2 + 0.12, front - 0.12], [PIANO_WIDTH / 2 - 0.12, front - 0.12], [-0.28, -front + 0.3]];
   for (const [x, z] of legs) {
     const leg = new THREE.Mesh(legGeo, lacquer);
     leg.position.set(x, disc + legHeight / 2, z);
@@ -160,7 +161,7 @@ export function createPiano(scene, onPlay) {
     root.add(leg, foot);
   }
   // the pedal lyre under the keys: a head block, two posts down to the pedal box, three brass pedals reaching out of it
-  const lyreZ = front + 0.18;
+  const lyreZ = front + 0.1;
   const headBottom = PIANO_RIM_BOTTOM - 0.12;
   const boxBottom = 0.04;
   const boxTop = 0.11;

@@ -11,8 +11,8 @@ export const PIANO_WALL_DISTANCE = 4.1;
 export const PIANO_TURN = Math.PI / 4;
 
 /** The case: width, length (keyboard end to tail), bottom and top height of the rim, lid thickness. */
-export const PIANO_WIDTH = 1.55;
-export const PIANO_LENGTH = 2.75;
+export const PIANO_WIDTH = 1.4;
+export const PIANO_LENGTH = 1.85;
 export const PIANO_RIM_BOTTOM = 0.62;
 export const PIANO_RIM_TOP = 0.98;
 export const PIANO_LID_THICKNESS = 0.03;
@@ -28,7 +28,7 @@ export const PIANO_WHITE_KEY_LENGTH = 0.15;
 export const PIANO_BLACK_KEY_WIDTH = 0.0125;
 export const PIANO_BLACK_KEY_LENGTH = 0.095;
 export const PIANO_KEYS_TOP = 0.74; // height of the top of the white keys
-export const PIANO_KEYBED_DEPTH = 0.3; // how far the keyboard block reaches out of the case
+export const PIANO_KEYBED_DEPTH = 0.19; // how far the keyboard block reaches out of the case
 
 /** The stool: seat width, depth, height, thickness of the seat, radius of the legs (m). */
 export const PIANO_STOOL_WIDTH = 0.55;
