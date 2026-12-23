@@ -1,0 +1,7 @@
+# Wandbilder (Ambiente)
+
+Geplant: 3 Bilder mit 3 verschiedenen Rahmen an den Wänden (noch nicht umgesetzt).
+
+## Gemerkte Vorlagen
+
+- Egon Schiele, „Hockender weiblicher Akt“ (1918), Querformat 3200 × 2045, gemeinfrei laut Wikimedia Commons: <https://commons.wikimedia.org/wiki/File:Egon_schiele_hockender_weiblicher_akt114704%29.jpg>
