@@ -18,11 +18,20 @@ export const DART_TOP_DEPTH = 0.24;
 export const DART_FRONT_HEIGHT = 0.96;
 export const DART_DESK_HEIGHT = 1.14;
 export const DART_HEIGHT = 2.2;
+/** The board sits in a niche: thickness of the black back panel at the wall, of the side walls, height of the head with the sign. */
+export const DART_BACK_THICKNESS = 0.04;
+export const DART_SIDE_THICKNESS = 0.04;
+export const DART_HEAD_HEIGHT = 0.17;
+/** The neon tube under the head, at its front: radius, color and the glow around it. */
+export const DART_NEON_RADIUS = 0.009;
+export const DART_NEON_COLOR = 0xfff1d6;
+export const DART_NEON_GLOW = 0.55;
+
 /** Board: height of its middle, radius of the scoring area and of the disc with the numbers, its face from the wall. */
 export const BOARD_CENTER_HEIGHT = 1.73;
 export const BOARD_RADIUS = 0.215;
 export const BOARD_DISC_RADIUS = 0.27;
-export const BOARD_FACE_Z = DART_TOP_DEPTH + 0.012;
+export const BOARD_FACE_Z = DART_BACK_THICKNESS + 0.012;
 /** Numbers clockwise from the top, and the rings as shares of the scoring radius. */
 export const BOARD_NUMBERS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
 export const BOARD_BULLSEYE = 0.05;

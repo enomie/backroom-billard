@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import * as C from "./dart-constants.js";
 import { wainscotWoodMaterial } from "./wood.js";
+import { glowTexture } from "./glow.js";
 import { createDart } from "./dart-model.js";
 import { metalMaterial } from "./ball-reflection.js";
 import { addSideTable } from "./instrument-furniture.js";
@@ -87,6 +88,12 @@ function drawBoard(ctx, size) {
     ctx.lineTo(c + Math.sin(angle) * R, c - Math.cos(angle) * R);
     ctx.stroke();
   });
+  // the neon light comes from above: a little darker towards the bottom
+  const fall = ctx.createLinearGradient(0, 0, 0, size);
+  fall.addColorStop(0, "rgba(0,0,0,0)");
+  fall.addColorStop(1, "rgba(0,0,0,0.35)");
+  ctx.fillStyle = fall;
+  ctx.fillRect(0, 0, size, size);
 }
 
 /** A score display, dark: the unlit segments of three digits behind red glass. */
@@ -152,20 +159,42 @@ export function createDartMachine(scene) {
   };
   const box = (sx, sy, sz, material, x, y, z, parent) => add(new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material), x, y, z, parent);
 
-  const { DART_WIDTH: W, DART_DEPTH: D, DART_TOP_DEPTH: T, DART_FRONT_HEIGHT: F, DART_DESK_HEIGHT: K, DART_HEIGHT: H } = C;
+  const { DART_WIDTH: W, DART_DEPTH: D, DART_TOP_DEPTH: T, DART_FRONT_HEIGHT: F, DART_DESK_HEIGHT: K, DART_HEIGHT: H, DART_SIDE_THICKNESS: S } = C;
 
-  // the cabinet with its sloping desk and the upper part: one solid, its side view drawn in (z, y) and pushed through the width
-  const profile = new THREE.Shape([[0, 0], [D, 0], [D, F], [T, K], [T, H], [0, H]].map(([z, y]) => new THREE.Vector2(z, y)));
-  const cabinet = new THREE.ExtrudeGeometry(profile, { depth: W, bevelEnabled: false });
-  cabinet.rotateY(-Math.PI / 2); // the shape's x becomes z, the extrusion runs along −x
-  // (front, desk and top come with their uvs crosswise: swapped, the grain runs up them as it does on the sides)
-  const { start, count } = cabinet.groups[1];
-  const uv = cabinet.attributes.uv;
-  for (let i = start; i < start + count; i++) uv.setXY(i, uv.getY(i), uv.getX(i));
-  add(new THREE.Mesh(cabinet, wood), W / 2, 0, 0);
+  // a solid whose side view is drawn in (z, y) and pushed through a width, from `left` on
+  const solid = (points, width, left) => {
+    const geometry = new THREE.ExtrudeGeometry(new THREE.Shape(points.map(([z, y]) => new THREE.Vector2(z, y))), { depth: width, bevelEnabled: false });
+    geometry.rotateY(-Math.PI / 2); // the shape's x becomes z, the extrusion runs along −x
+    // (front, desk and top come with their uvs crosswise: swapped, the grain runs up them as it does on the sides)
+    const { start, count } = geometry.groups[1];
+    const uv = geometry.attributes.uv;
+    for (let i = start; i < start + count; i++) uv.setXY(i, uv.getY(i), uv.getX(i));
+    return add(new THREE.Mesh(geometry, wood), left + width, 0, 0);
+  };
+  // the side walls, each in one piece from the floor to the top, and the cabinet with its sloping desk between them
+  const sideProfile = [[0, 0], [D, 0], [D, F], [T, K], [T, H], [0, H]];
+  for (const left of [-W / 2, W / 2 - S]) solid(sideProfile, S, left);
+  const inner = W - 2 * S;
+  solid([[0, 0], [D, 0], [D, F], [T, K], [0, K]], inner, -inner / 2);
 
-  // the lit sign at the top
-  const signHeight = 0.17;
+  // above the desk a niche: the thin black back with the board, and the head with the lit sign
+  const signHeight = C.DART_HEAD_HEIGHT;
+  const headBottom = H - signHeight;
+  box(inner, headBottom - K, C.DART_BACK_THICKNESS, black, 0, (K + headBottom) / 2, C.DART_BACK_THICKNESS / 2);
+  box(inner, signHeight, T, wood, 0, H - signHeight / 2, T / 2);
+
+  // the neon tube under the head, at the front, and its glow
+  const tubeZ = T - 0.025;
+  const tubeY = headBottom - C.DART_NEON_RADIUS;
+  const tube = new THREE.CylinderGeometry(C.DART_NEON_RADIUS, C.DART_NEON_RADIUS, inner - 0.02, 16).rotateZ(Math.PI / 2);
+  add(new THREE.Mesh(tube, new THREE.MeshBasicMaterial({ color: C.DART_NEON_COLOR, toneMapped: false })), 0, tubeY, tubeZ);
+  const glow = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: glowTexture(), color: C.DART_NEON_COLOR, transparent: true, opacity: C.DART_NEON_GLOW, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
+  );
+  glow.scale.set(W * 1.1, 0.14, 1);
+  glow.raycast = () => {};
+  add(glow, 0, tubeY, tubeZ + 0.01);
+
   const sign = panel(W - 0.12, signHeight - 0.05, (ctx, w, h) => {
     ctx.fillStyle = "#e6c889";
     ctx.fillRect(0, 0, w, h);
@@ -174,7 +203,7 @@ export function createDartMachine(scene) {
   add(sign, 0, H - signHeight / 2, T + 0.002);
 
   // the board, in a brass ring
-  const board = panel(C.BOARD_DISC_RADIUS * 2, C.BOARD_DISC_RADIUS * 2, (ctx, size) => drawBoard(ctx, size), { pixels: 1900 });
+  const board = panel(C.BOARD_DISC_RADIUS * 2, C.BOARD_DISC_RADIUS * 2, (ctx, size) => drawBoard(ctx, size), { lit: true, pixels: 1900 }); // (lit by the neon tube: it shows in the dark)
   board.geometry.dispose();
   board.geometry = new THREE.CircleGeometry(C.BOARD_DISC_RADIUS, 64);
   add(board, 0, C.BOARD_CENTER_HEIGHT, C.BOARD_FACE_Z);
