@@ -1,6 +1,6 @@
 # Dart-Automat
 
-> **Status: Plan, noch nichts umgesetzt.** „Vorschlag“ heißt: noch nicht entschieden.
+> **Status: Schritt 1 (Möbel: Automat, Wurflinie, Tische, Kerzen) ist gebaut**, gespielt werden kann noch nicht (`src/dart-machine.js`, Maße in `src/dart-constants.js`). „Vorschlag“ heißt: noch nicht entschieden.
 
 Das dritte Spiel im Backroom, für **1 bis 4 Spieler** ([`games.md`](games.md)). Geworfen, getrunken und geraucht wird wie beim Billard und Schach: Wer betrunken, durstig oder nervös ist, trifft schlechter.
 
@@ -44,7 +44,8 @@ Vintage **60er**, schlicht und kantig, aus **unserem Mahagoni** (wie Vertäfelun
 | Front | **Münzklappe** mit rotem Knopf: Anmelden |
 
 - Metallteile (Münzklappe, Eckschrauben) abgenutzt wie bei der Münzbox und der Schach-Stechuhr.
-- Maße (Vorschlag): 70 cm breit, unten 50 cm tief, 2,15 m hoch; Werte in `src/dart-constants.js`.
+- Maße: 70 cm breit, unten 50 cm tief, 2,20 m hoch.
+- Die Punkte-Anzeigen stehen in zwei Reihen: Spieler 1 und 3 links, 2 und 4 rechts, wie die Tische.
 - **Wurflinie:** Messingleiste im Boden, **2,37 m** vor der Scheibe.
 
 ## Platz im Raum
@@ -88,7 +89,7 @@ Alle Texte über `src/i18n`.
 
 ## Schritte
 
-1. Automat, Wurflinie, Tische und Kerzen (nur Möbel).
+1. **(gebaut)** Automat, Wurflinie, Tische und Kerzen (nur Möbel, auf jedem Tisch schon der Aschenbecher).
 2. Einzelspiel: Zielen, Werfen, Punkte, Anzeigen, Trinken und Rauchen am Tisch.
 3. Mehrspieler für bis zu 4 Spieler (Datenbank-Modul).
 4. Einsatz.

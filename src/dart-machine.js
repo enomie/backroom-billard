@@ -1,0 +1,223 @@
+/**
+ * The dart machine (a plain mahogany cabinet in the style of the 1960s) with its brass throw line and
+ * two side tables. Looks only so far. Dimensions: dart-constants.js, see _docs/dart.md.
+ */
+import * as THREE from "three";
+import * as C from "./dart-constants.js";
+import { wainscotWoodMaterial } from "./wood.js";
+import { metalMaterial } from "./ball-reflection.js";
+import { addSideTable } from "./instrument-furniture.js";
+import { addContactShadow } from "./contact-shadow.js";
+import { receiveWallLampsDeep } from "./wall-lamp-light.js";
+
+const FONT = "Limelight, serif";
+
+/** A flat panel with a drawing on a canvas of `pixels` per meter; `lit` glows by itself. */
+function panel(width, height, draw, { lit = false, pixels = 1600 } = {}) {
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(width * pixels);
+  canvas.height = Math.round(height * pixels);
+  const ctx = canvas.getContext("2d");
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  const paint = () => {
+    draw(ctx, canvas.width, canvas.height);
+    map.needsUpdate = true;
+  };
+  paint();
+  document.fonts.load(`40px ${FONT}`).then(paint); // (again once the lettering's font is there)
+  const material = lit ? new THREE.MeshBasicMaterial({ map, color: 0xd8d0c0 }) : new THREE.MeshStandardMaterial({ map, roughness: 0.4 });
+  return new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+}
+
+function lettering(ctx, text, x, y, size, color) {
+  ctx.fillStyle = color;
+  ctx.font = `${size}px ${FONT}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x, y);
+}
+
+function drawBoard(ctx, size) {
+  const c = size / 2;
+  const R = (C.BOARD_RADIUS / C.BOARD_DISC_RADIUS) * c;
+  const step = (Math.PI * 2) / C.BOARD_NUMBERS.length;
+  const circle = (r, color) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(c, c, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  circle(c, "#14100d");
+  C.BOARD_NUMBERS.forEach((number, i) => {
+    const from = -Math.PI / 2 + (i - 0.5) * step;
+    const sector = (share, color) => {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(c, c);
+      ctx.arc(c, c, share * R, from, from + step);
+      ctx.fill();
+    };
+    const ring = i % 2 ? "#2f6b3c" : "#a4271f";
+    const field = i % 2 ? "#d9c9a3" : "#1c1815";
+    sector(C.BOARD_DOUBLE[1], ring);
+    sector(C.BOARD_DOUBLE[0], field);
+    sector(C.BOARD_TRIPLE[1], ring);
+    sector(C.BOARD_TRIPLE[0], field);
+    const angle = i * step;
+    const at = (R + c) / 2;
+    lettering(ctx, String(number), c + Math.sin(angle) * at, c - Math.cos(angle) * at, size * 0.06, "#e8dcc0");
+  });
+  circle(C.BOARD_BULL * R, "#2f6b3c");
+  circle(C.BOARD_BULLSEYE * R, "#a4271f");
+  // the wires
+  ctx.strokeStyle = "#b9b2a4";
+  ctx.lineWidth = size * 0.0025;
+  for (const share of [C.BOARD_BULLSEYE, C.BOARD_BULL, ...C.BOARD_TRIPLE, ...C.BOARD_DOUBLE]) {
+    ctx.beginPath();
+    ctx.arc(c, c, share * R, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  C.BOARD_NUMBERS.forEach((_, i) => {
+    const angle = (i + 0.5) * step;
+    ctx.beginPath();
+    ctx.moveTo(c + Math.sin(angle) * C.BOARD_BULL * R, c - Math.cos(angle) * C.BOARD_BULL * R);
+    ctx.lineTo(c + Math.sin(angle) * R, c - Math.cos(angle) * R);
+    ctx.stroke();
+  });
+}
+
+/** A score display, dark: the unlit segments of three digits behind red glass. */
+function drawDisplay(ctx, w, h) {
+  ctx.fillStyle = "#1a0503";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#4a100a";
+  ctx.lineWidth = h * 0.08;
+  const digit = w / 3.4;
+  const [dw, dh] = [digit * 0.55, h * 0.68];
+  for (let i = 0; i < 3; i++) {
+    const x = w / 2 + (i - 1) * digit - dw / 2;
+    const y = (h - dh) / 2;
+    ctx.strokeRect(x, y, dw, dh);
+    ctx.beginPath();
+    ctx.moveTo(x, h / 2);
+    ctx.lineTo(x + dw, h / 2);
+    ctx.stroke();
+  }
+}
+
+/** The painted front below the coin door: a cream field with lettering and two bundles of darts. */
+function drawFront(ctx, w, h) {
+  ctx.fillStyle = "#c7b083";
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#3b1a0c";
+  ctx.lineWidth = w * 0.02;
+  ctx.strokeRect(w * 0.035, w * 0.035, w * 0.93, h - w * 0.07);
+  lettering(ctx, "BACKROOM", w / 2, h * 0.17, w * 0.13, "#7a1d14");
+  lettering(ctx, "· DARTS ·", w / 2, h * 0.3, w * 0.09, "#1f3352");
+  const [cx, cy, r] = [w / 2, h * 0.67, Math.min(w * 0.27, h * 0.27)];
+  for (let i = 0; i < 16; i++) {
+    ctx.fillStyle = ["#7a1d14", "#c58a2b", "#1f3352", "#c58a2b"][i % 4];
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, i % 2 ? r * 0.75 : r, (i / 16) * Math.PI * 2, ((i + 1) / 16) * Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#c7b083";
+  ctx.beginPath();
+  ctx.arc(cx, cy, r * 0.22, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** @param {THREE.Scene} scene */
+export function createDartMachine(scene) {
+  const root = new THREE.Group();
+  root.name = "dart-machine";
+  root.position.set(C.DART_X, 0, C.DART_Z);
+  root.rotation.y = C.DART_TURN;
+
+  const wood = wainscotWoodMaterial();
+  wood.map.wrapS = wood.map.wrapT = THREE.RepeatWrapping; // (the cabinet's side profile has its uvs in meters)
+  const metal = metalMaterial({ color: 0x8d877c, roughness: 0.45 });
+  const brass = metalMaterial({ color: 0xb08d4a, roughness: 0.35 });
+  const black = new THREE.MeshStandardMaterial({ color: 0x0c0b0a, roughness: 0.55 });
+  const red = new THREE.MeshStandardMaterial({ color: 0x9a1a12, emissive: 0x9a1a12, emissiveIntensity: 0.35, roughness: 0.25 });
+  const lampOff = new THREE.MeshStandardMaterial({ color: 0x4a1008, roughness: 0.2 });
+  const add = (mesh, x, y, z, parent = root) => {
+    mesh.position.set(x, y, z);
+    parent.add(mesh);
+    return mesh;
+  };
+  const box = (sx, sy, sz, material, x, y, z, parent) => add(new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material), x, y, z, parent);
+
+  const { DART_WIDTH: W, DART_DEPTH: D, DART_TOP_DEPTH: T, DART_FRONT_HEIGHT: F, DART_DESK_HEIGHT: K, DART_HEIGHT: H, DART_HOOD_DEPTH: E, DART_SIDE_THICKNESS: S } = C;
+
+  // the lower cabinet with the sloping desk: one solid, its side view drawn in (z, y) and pushed through the width
+  const profile = new THREE.Shape([[0, 0], [D, 0], [D, F], [T, K], [0, K]].map(([z, y]) => new THREE.Vector2(z, y)));
+  const cabinet = new THREE.ExtrudeGeometry(profile, { depth: W, bevelEnabled: false });
+  cabinet.rotateY(-Math.PI / 2); // the shape's x becomes z, the extrusion runs along −x
+  add(new THREE.Mesh(cabinet, wood), W / 2, 0, 0);
+
+  // above it: back, side walls, and the roof with the lit sign
+  const signHeight = 0.17;
+  box(W, H - K, T, wood, 0, (K + H) / 2, T / 2);
+  for (const side of [-1, 1]) box(S, H - K, E - T, wood, side * (W / 2 - S / 2), (K + H) / 2, (T + E) / 2);
+  box(W - 2 * S, signHeight, E - T, wood, 0, H - signHeight / 2, (T + E) / 2);
+  const sign = panel(W - 0.12, signHeight - 0.05, (ctx, w, h) => {
+    ctx.fillStyle = "#e6c889";
+    ctx.fillRect(0, 0, w, h);
+    lettering(ctx, "DARTS", w / 2, h * 0.54, h * 0.72, "#7a1d14");
+  }, { lit: true });
+  add(sign, 0, H - signHeight / 2, E + 0.002);
+
+  // the board, in a brass ring
+  const board = panel(C.BOARD_DISC_RADIUS * 2, C.BOARD_DISC_RADIUS * 2, (ctx, size) => drawBoard(ctx, size), { pixels: 1900 });
+  board.geometry.dispose();
+  board.geometry = new THREE.CircleGeometry(C.BOARD_DISC_RADIUS, 64);
+  add(board, 0, C.BOARD_CENTER_HEIGHT, C.BOARD_FACE_Z);
+  add(new THREE.Mesh(new THREE.TorusGeometry(C.BOARD_DISC_RADIUS, 0.008, 12, 64), brass), 0, C.BOARD_CENTER_HEIGHT, C.BOARD_FACE_Z);
+
+  // the desk: four score displays, players 1 and 3 on the left, 2 and 4 on the right, each with its lamp
+  const desk = new THREE.Group();
+  desk.position.set(0, (F + K) / 2, (D + T) / 2);
+  desk.rotation.x = -Math.PI / 2 + Math.atan2(K - F, D - T); // local +z out of the desk, +y up the slope
+  root.add(desk);
+  const length = Math.hypot(K - F, D - T);
+  box(W - 0.08, length - 0.04, 0.008, black, 0, 0, 0.002, desk);
+  for (let player = 0; player < 4; player++) {
+    const x = player % 2 ? 0.15 : -0.15;
+    const y = player < 2 ? 0.07 : -0.065;
+    add(panel(0.16, 0.07, drawDisplay, { lit: true }), x + 0.025, y, 0.0075, desk);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.016, 20, 12), lampOff), x - 0.09, y, 0.006, desk);
+    const number = panel(0.035, 0.035, (ctx, w, h) => {
+      ctx.fillStyle = "#c7b083";
+      ctx.fillRect(0, 0, w, h);
+      lettering(ctx, String(player + 1), w / 2, h * 0.55, h * 0.8, "#1c1815");
+    });
+    add(number, x + 0.13, y, 0.0075, desk);
+  }
+
+  // the front: the coin door with its slot and red button (the sign-up later), the painted field below
+  box(0.22, 0.24, 0.012, metal, 0, 0.77, D + 0.006);
+  box(0.19, 0.21, 0.006, black, 0, 0.77, D + 0.013);
+  box(0.008, 0.045, 0.004, metal, -0.04, 0.81, D + 0.017);
+  const button = add(new THREE.Mesh(new THREE.SphereGeometry(0.022, 24, 12), red), 0.035, 0.74, D + 0.016);
+  button.scale.z = 0.5;
+  for (const side of [-1, 1]) {
+    for (const up of [-1, 1]) add(new THREE.Mesh(new THREE.SphereGeometry(0.005, 8, 6), metal), side * 0.095, 0.77 + up * 0.105, D + 0.012);
+  }
+  add(panel(W - 0.1, 0.5, drawFront, { pixels: 1000 }), 0, 0.36, D + 0.002);
+
+  // the throw line, the tables and the soft shadows
+  box(C.THROW_LINE_WIDTH, 0.006, C.THROW_LINE_DEPTH, brass, 0, 0.003, C.BOARD_FACE_Z + C.THROW_DISTANCE);
+  addContactShadow(root, 0, D / 2, W + 0.3, D + 0.3);
+  for (const table of C.DART_TABLES) {
+    addSideTable(root, table);
+    addContactShadow(root, table[0], table[1], 0.6);
+  }
+
+  receiveWallLampsDeep(root);
+  scene.add(root);
+  return root;
+}

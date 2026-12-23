@@ -62,6 +62,8 @@ import { createChatBox } from "./chat-box.js";
 import { createDrinkMenu } from "./drink-menu.js";
 import { createWallLamps } from "./wall-lamps.js";
 import { createPictures } from "./pictures.js";
+import { createDartMachine } from "./dart-machine.js";
+import { onDartTables, DART_ASHTRAY_LOCAL, DART_ASHTRAY_SCALE } from "./dart-constants.js";
 import { createRadio } from "./radio.js";
 import { createLightSwitch } from "./light-switch.js";
 import { createCoinBox } from "./coin-box.js";
@@ -459,6 +461,8 @@ function setupLightingAndRoom() {
   });
   candles = createCandles(scene);
   ashtrays = createAshtrays(scene, TABLE_RESERVED);
+  createDartMachine(scene);
+  for (const { x, y, z } of onDartTables(DART_ASHTRAY_LOCAL)) ashtrays.makePlaced(x, y, z, DART_ASHTRAY_SCALE);
   glasses = createGlasses(scene, [...candles.taken, ...ashtrays.taken, ...TABLE_RESERVED]);
   bottles = createBottles(scene, glasses.taken);
   cigarettes = createCigarettes(scene, ashtrays.slots);
