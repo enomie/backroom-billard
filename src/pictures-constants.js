@@ -11,6 +11,9 @@ export const PICTURE_SHADOW_BLUR = 0.07;
 export const PICTURE_SHADOW_DROP = 0.05;
 export const PICTURE_SHADOW_OPACITY = 0.6;
 
+/** The pictures glow faintly by themselves (all of them, not the frames), so they can be made out in the dark; 0 = none. */
+export const PICTURE_GLOW = 0.05;
+
 /**
  * width, height: visible image; mat: passepartout around it (0 = none); frame: width of the frame and
  * its depth; style: "gold" (ornate), "black" (narrow, Wiener Werkstätte), "walnut" (with a brass inlay).

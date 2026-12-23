@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { RADIO_WALL_SIDE, RADIO_WALL_Z } from "./radio-constants.js";
 import { ROOM_WIDTH, WAINSCOT_THICKNESS, WAINSCOT_PROTRUSION } from "./room-constants.js";
-import { PICTURES, PICTURE_TOP, PICTURE_SHADOW_BLUR, PICTURE_SHADOW_DROP, PICTURE_SHADOW_OPACITY, GALLERY, GALLERY_Z, GALLERY_Y, GALLERY_FRAME, GALLERY_DEPTH } from "./pictures-constants.js";
+import { PICTURES, PICTURE_TOP, PICTURE_SHADOW_BLUR, PICTURE_SHADOW_DROP, PICTURE_SHADOW_OPACITY, PICTURE_GLOW, GALLERY, GALLERY_Z, GALLERY_Y, GALLERY_FRAME, GALLERY_DEPTH } from "./pictures-constants.js";
 import { woodTexture, glossyWoodMaterial } from "./wood.js";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import klimt from "./pictures/klimt-prince.jpg";
@@ -38,6 +38,9 @@ function ring(width, height, border, depth, material, outline = rect) {
   geometry.translate(0, 0, bevel);
   return new THREE.Mesh(geometry, material);
 }
+
+/** The image itself, glowing faintly in its own colors. */
+const pictureMaterial = (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.8, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: PICTURE_GLOW });
 
 /** A row of small beads around a rectangle: the ornament of the gold frame. */
 function beads(width, height, radius, material) {
@@ -137,7 +140,7 @@ function createPicture({ image, side, z, width, height, mat, frame, depth, style
   map.anisotropy = 8;
   const canvas = new THREE.Mesh(
     new THREE.PlaneGeometry(width, height),
-    new THREE.MeshStandardMaterial({ map, roughness: 0.8 })
+    pictureMaterial(map)
   );
   canvas.position.z = 0.008;
   face.add(canvas);
@@ -180,7 +183,7 @@ function createPhoto({ image, right, up, width, aspect, tilt, style, oval }, loa
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 8;
   const geometry = oval ? new THREE.CircleGeometry(0.5, 48).scale(width, height, 1) : new THREE.PlaneGeometry(width, height);
-  const canvas = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map, roughness: 0.8 }));
+  const canvas = new THREE.Mesh(geometry, pictureMaterial(map));
   canvas.position.z = 0.004;
   face.add(canvas);
 
