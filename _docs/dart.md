@@ -117,7 +117,7 @@ Wie bei Billard und Schach ([`multiplayer.md`](multiplayer.md)): Die Datenbank f
 - An der Münzklappe `F`: man bekommt den **kleinsten freien Platz** (1 bis 4). Pfeilfarbe, Anzeige, Lampe und Tisch gehören zum Platz.
 - Wer am Billard- oder Schachtisch, auf einem Sessel oder an einem Instrument sitzt, steht dort erst auf.
 - Wer dran ist, steht an der Wurflinie. Die anderen stehen an **ihrem Tisch** (1 und 3 links, 2 und 4 rechts) und sehen zu; dort stehen ihr Glas und ihre Zigaretten.
-- **Allein** übt man wie im Einzelspiel (ohne Einsatz); die anderen sehen und hören die Würfe.
+- **Zu mehreren nur mit Einsatz** (entschieden). Wer allein sitzt, übt wie im Einzelspiel ohne Einsatz; die anderen sehen und hören die Würfe.
 
 ### Ablauf einer Runde
 
@@ -173,14 +173,13 @@ Es kommen nur Tabellen dazu, das Veröffentlichen löscht keine Daten. Veröffen
 
 1. **(gebaut)** Automat, Wurflinie, Tische und Kerzen (nur Möbel, auf jedem Tisch schon der Aschenbecher).
 2. **(gebaut)** Einzelspiel: Zielen, Werfen, Punkte, Anzeigen, Trinken und Rauchen am Tisch. Man stellt sich nah am Automaten mit `F` an die Linie; die Sachen stehen auf dem linken Tisch.
-3. Mehrspieler ohne Geld: hinsetzen, Reihenfolge, Würfe bei allen, abbrechen (mit zwei Browsern prüfen).
-4. Einsatz-Fenster und Topf.
+3. Mehrspieler: hinsetzen, Reihenfolge, Würfe bei allen, abbrechen (mit zwei Browsern prüfen). Noch nicht veröffentlicht, denn gespielt wird nur mit Einsatz.
+4. Einsatz-Fenster und Topf; danach veröffentlichen.
 
 Nach jedem Schritt: `npm run build` und im Browser prüfen, auch am Handy.
 
 ## Offene Fragen
 
-- Soll man auch **ohne Einsatz** zu mehreren spielen können?
 - Passen 1 Minute je Zug und höchstens 15 Runden?
 - Nur 301, oder gleich 501 zur Wahl?
 - LED-Ziffern, oder Nixie-Röhren (passen besser zu den 60ern)?
