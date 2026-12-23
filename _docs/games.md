@@ -52,7 +52,7 @@ Gilt auch im Einzelspiel. Drink und Smoke bleiben immer.
 
 ## Hinsetzen und Aufstehen (umgesetzt)
 
-Zwei Tasten für alle Spiele und das Klavier:
+Zwei Tasten für alle Spiele, das Klavier und das Schlagzeug:
 
 | Taste | Bedeutung | Wo |
 |-------|-----------|----|

@@ -1,6 +1,6 @@
 # Flügel
 
-> **Status: umgesetzt** (Flügel mit geschlossenem Deckel, volle Klaviatur, Hocker). Man kann mit der Maus darauf spielen.
+> **Status: umgesetzt** (Flügel mit geschlossenem Deckel, volle Klaviatur, Hocker). Man kann mit Maus, Computertastatur und USB-MIDI darauf spielen.
 
 Ein Konzertflügel in schwarzem Lack an der kurzen Wand **gegenüber der Tür**, neben dem Neonschild (`src/piano.js`, Maße in `src/piano-constants.js`).
 
@@ -25,4 +25,4 @@ Ein Konzertflügel in schwarzem Lack an der kurzen Wand **gegenüber der Tür**,
 ## Offene Punkte (Ideen)
 
 - Mehrere Finger mit der Maus (Akkord geht nur mit der Computertastatur), Gleiten mit gedrückter Maus, Anschlagstärke je nach Stelle auf der Taste, Handy (Touch).
-- Notenständer, Deckel öffnen, ein Halleffekt.
+- Notenständer, Deckel öffnen.

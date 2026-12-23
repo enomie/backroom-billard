@@ -1,6 +1,6 @@
 # Backroom Billard
 
-3D-Billard im Browser (Three.js + Rapier): First-Person-Queue zum Zielen, echter 9-Fuß-Tisch, Kugeln mit Schwerkraft, die selbst ins Loch fallen. Im Raum steht auch ein Schachtisch (allein oder zu zweit).
+3D-Billard im Browser (Three.js + Rapier): First-Person-Queue zum Zielen, echter 9-Fuß-Tisch, Kugeln mit Schwerkraft, die selbst ins Loch fallen. Im Raum stehen auch ein Schachtisch (allein oder zu zweit), ein Flügel und ein Jazz-Schlagzeug.
 
 **Hersteller:** Bad Habits Games · **Kontakt:** [bad.habits.games@proton.me](mailto:bad.habits.games@proton.me) (offizielle Adresse)
 
@@ -34,6 +34,7 @@ Beim Öffnen steht zuerst ein schlichter Startscreen auf `#1c1c1a`, zentriert: *
 | Freie Kamera (nur beobachten, Start: Seitenansicht auf Tisch und Lampen) | Maus **ziehen** (Taste halten und bewegen) schaut um, die Maus wird nicht gefangen (ein Klick auf Radio, Gesicht oder Flügel nimmt die Mausposition), `WASD` bewegen, `Leertaste` hoch, `Shift` runter; am Handy mit einem Finger: seitlich wischen dreht, nach oben näher ran, nach unten weiter weg; nicht unter Tischhöhe, 1 m Abstand zu Wänden und Decke |
 | Trinken: antippen = ein Schluck, halten = Schluck für Schluck (5 pro Getränk) | `R` oder der Knopf „Drink“ unten links |
 | Leeres Glas: Getränkekarte, Klick auf ein Getränk kauft es | Maus oder Touch |
+| Flügel und Schlagzeug: in der freien Kamera nah dran hinsetzen und spielen (auch per USB-MIDI, siehe [`_docs/instruments.md`](_docs/instruments.md)) | `F`, dann Maus, Tastatur oder MIDI-Gerät; `⌫` steht auf |
 | Schach: in der freien Kamera nah am Schachtisch hinsetzen (allein zieht man beide Farben) | `F`, dann Figur und Feld anklicken; `⌫` steht auf |
 | Neu aufbauen | `N` oder „Re-rack“ in den Einstellungen (Zahnrad oben rechts) |
 | Ziehen an der Zigarette (halten = stärker) und ausatmen (loslassen) | `T` halten oder den Knopf „Smoke“ unten rechts gedrückt halten (Maus oder Touch) |
@@ -132,8 +133,8 @@ Die Oberfläche ist Englisch (Standard) und Deutsch; in den Einstellungen (Symbo
 - [`_docs/shot-animation.md`](_docs/shot-animation.md) — Stoß-Animation mit Zurückziehen, Vorschnalzen und physischer Cue-Spitze
 - [`_docs/radio.md`](_docs/radio.md) — Radio auf dem Sideboard mit Display, Stream und Stereo-Lautsprechern
 - [`_docs/bar.md`](_docs/bar.md) — Bar gegenüber dem Radio (Hauptmodul mit Silbersockel, Holzblock, Marmorplatte, und drei Hocker; Rückbuffet mit Marmorwand, Regalen und Flaschen)
-- [`_docs/seating.md`](_docs/seating.md) — Sitzen auf Sesseln, Barhockern und am Flügel, eigene Sachen am Platz
-- [`_docs/piano.md`](_docs/piano.md) — Flügel (spielbar mit der Maus, generativer Klang) mit geschlossenem Deckel, voller Klaviatur und Hocker an der Neon-Wand
+- [`_docs/seating.md`](_docs/seating.md) — Sitzen auf Sesseln, Barhockern, am Flügel und am Schlagzeug, eigene Sachen am Platz
+- [`_docs/piano.md`](_docs/piano.md) — Flügel (spielbar mit Maus, Tastatur und USB-MIDI, Klang aus Beat Studio) mit geschlossenem Deckel, voller Klaviatur und Hocker an der Neon-Wand
 - [`_docs/glass-objects.md`](_docs/glass-objects.md) — Kerzenhalter, Aschenbecher, Gläser, Flaschen, Trinken und Getränkekarte
 - [`_docs/cigarettes.md`](_docs/cigarettes.md) — Zigaretten, Packung, Feuerzeug, Rauch, Rauchen mit `T`
 - [`_docs/look.md`](_docs/look.md) — Optik des 80er-Raums: Raum, Leuchten, Nebel, Möbel, Spiegelungen

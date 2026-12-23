@@ -170,6 +170,8 @@ Die Tabelle `place` hält, **wer** auf welchem Sessel oder Hocker sitzt (ein Gas
 
 ## Klavier im Mehrspieler (umgesetzt)
 
+Das **Schlagzeug** ist davon nicht betroffen: Es ist nur lokal, ohne Tabelle und ohne Übertragung ([`instruments.md`](instruments.md)).
+
 Am Flügel sitzt **immer nur einer**; was er spielt, hören und sehen alle.
 
 - **Hocker belegen:** Die Tabelle `piano` (eine Zeile) hält, **wer** am Flügel sitzt. `F` oder der Knopf fragt die Datenbank (`sit_piano`); ist der Hocker belegt, wird abgelehnt, und der Knopf zeigt „Klavier besetzt (Anna)“ und tut nichts. Aufstehen (`⌫`, Knopf) gibt ihn frei (`leave_piano`). Verlässt der Gast den Raum oder ist 10 Sekunden stumm, wird der Hocker von selbst frei (wie beim Tisch).
