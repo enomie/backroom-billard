@@ -19,5 +19,15 @@ export const MIC_HEAD = [0.08, 0.12, 0.07];
 export const MIC_HEAD_RIBS = 9;
 export const MIC_HEAD_LEAN = -0.2;
 
+/** Where the singer stands: this far behind the microphone (−z), the eye height, and the height she looks at 3 m ahead. */
+export const MIC_SINGER_BACK = 0.45;
+export const MIC_EYE_HEIGHT = 1.66;
+export const MIC_LOOK_HEIGHT = 1.5;
+/** The free camera this close to the microphone (m, along the floor) is offered to step up. Checked before the piano. */
+export const MIC_ENTER_DISTANCE = 0.9;
+/** The small round table at the singer's right for glass and cigarettes (offsets from the microphone): x, z, height, radius. */
+export const MIC_SIDE_TABLE = [-0.55, -0.1, 0.66, 0.23];
+export const MIC_SPOTS = { glass: [-0.06, 0.05], ashtray: [0.08, 0.04], pack: [-0.02, -0.08], lighter: [0.08, -0.08] };
+
 export const MIC_COLOR_CHROME = 0xd4d8dc;
 export const MIC_COLOR_GRILLE = 0x111114;

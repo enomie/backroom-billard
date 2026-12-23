@@ -59,7 +59,7 @@ import { applyDebugCamera } from "./debug-camera.js";
 import { createFullscreenButton } from "./fullscreen.js";
 import { createSeats } from "./seats.js";
 import { createPlaceKits } from "./place-kits.js";
-import { SEAT_PLACES, PIANO_PLACE, DRUMS_PLACE, BASS_PLACE, CHESS_PLACES, DART_LINES, DART_WAITS, TABLE_RESERVED } from "./places.js";
+import { SEAT_PLACES, PIANO_PLACE, DRUMS_PLACE, BASS_PLACE, MIC_PLACE, CHESS_PLACES, DART_LINES, DART_WAITS, TABLE_RESERVED } from "./places.js";
 import { PLACE_ASHTRAY_SCALE, PLACE_REACH, PLACE_LOOK_YAW, PLACE_LOOK_DOWN, PLACE_LOOK_UP, PLACE_LOOK_TOUCH } from "./places-constants.js";
 import { createChatBox } from "./chat-box.js";
 import { createDrinkMenu } from "./drink-menu.js";
@@ -262,6 +262,10 @@ let drumsSitter = null;
 let drumsSitterId = null;
 let midiOctave = null; // the − / + buttons for MIDI keyboards (midi-octave.js)
 let bass = null; // double bass, plucked with the mouse, the keys and MIDI (bass.js)
+let mic = null; // the microphone in front of the piano (mic.js)
+let micSitter = null; // multiplayer: the name of the guest who stands there (not me), or null
+let micSitterId = null; // and who he is
+let micMine = false; // the database says that I stand there
 let bassMine = false;
 let bassSitter = null;
 let bassSitterId = null;
@@ -457,7 +461,7 @@ function setupLightingAndRoom() {
   createDoor(scene); // the (dummy) door in the wall behind the player at the start
   createNeonSign(scene); // the neon sign on the wall opposite
   piano = createPiano(scene, (what, note, velocity) => pianoMine && multiplayer.play(what, note, velocity)); // the grand piano beside it (what I play goes to the others)
-  createMic(scene); // in front of the piano
+  mic = createMic(scene); // in front of the piano
   drums = createDrums(scene, (what, note, velocity) => drumsMine && multiplayer.play(what, note, velocity));
   bass = createBass(scene, (what, note, velocity) => bassMine && multiplayer.play(what, note, velocity));
   connectMidi();
@@ -471,7 +475,7 @@ function setupLightingAndRoom() {
   ashtrays = createAshtrays(scene, TABLE_RESERVED);
   dartGame = createDartGame(createDartMachine(scene), playerState, (pin) => multiplayer.dartThrow(pin));
   for (const { x, y, z } of onDartTables(DART_ASHTRAY_LOCAL)) ashtrays.makeFixed(x, y, z, DART_ASHTRAY_SCALE);
-  for (const { spots, y } of [PIANO_PLACE, DRUMS_PLACE, BASS_PLACE, ...CHESS_PLACES]) ashtrays.makeFixed(spots.ashtray[0], y, spots.ashtray[1], PLACE_ASHTRAY_SCALE);
+  for (const { spots, y } of [PIANO_PLACE, DRUMS_PLACE, BASS_PLACE, MIC_PLACE, ...CHESS_PLACES]) ashtrays.makeFixed(spots.ashtray[0], y, spots.ashtray[1], PLACE_ASHTRAY_SCALE);
   glasses = createGlasses(scene, [...candles.taken, ...ashtrays.taken, ...TABLE_RESERVED]);
   bottles = createBottles(scene, glasses.taken);
   cigarettes = createCigarettes(scene, ashtrays.slots);
@@ -1546,6 +1550,7 @@ const isTaken = (place) => {
   if (place === PIANO_PLACE) return !!pianoSitter;
   if (place === DRUMS_PLACE) return !!drumsSitter;
   if (place === BASS_PLACE) return !!bassSitter;
+  if (place === MIC_PLACE) return !!micSitter;
   const chair = CHESS_PLACES.indexOf(place);
   if (chair >= 0) return !!chessGuests[chair] && chessMine !== "wb"[chair];
   return takenRows.some((r) => !r.mine && r.place === place.id);
@@ -1566,6 +1571,7 @@ function nearestPlace() {
     if (chair) return chair;
   }
   if (best) return best;
+  if (mpMode && mic?.isNear(camera)) return MIC_PLACE; // (before the piano: its reach includes the microphone)
   const dartFront = dartWorld(0, DART_DEPTH);
   if (dartOpen() && Math.hypot(camera.position.x - dartFront.x, camera.position.z - dartFront.z) < DART_REACH) return DART_LINES[0];
   if (drums?.isNear(camera)) return DRUMS_PLACE;
@@ -1639,6 +1645,7 @@ function sitDown(place) {
     if (place === PIANO_PLACE) multiplayer.sitPiano();
     else if (place === DRUMS_PLACE) multiplayer.sitDrums();
     else if (place === BASS_PLACE) multiplayer.sitBass();
+    else if (place === MIC_PLACE) multiplayer.sitMic();
     else if (CHESS_PLACES.includes(place)) multiplayer.chessSit();
     else if (isDart(place)) multiplayer.dartSit();
     else multiplayer.sitPlace(place.id);
@@ -1659,6 +1666,7 @@ function leaveSeat() {
     if (myPlace === PIANO_PLACE) multiplayer.leavePiano();
     else if (myPlace === DRUMS_PLACE) multiplayer.leaveDrums();
     else if (myPlace === BASS_PLACE) multiplayer.leaveBass();
+    else if (myPlace === MIC_PLACE) multiplayer.leaveMic();
     else if (CHESS_PLACES.includes(myPlace)) multiplayer.chessLeave();
     else if (isDart(myPlace)) multiplayer.dartLeave();
     else multiplayer.leavePlace();
@@ -1679,12 +1687,13 @@ function renderSeatButton() {
   const cap = myPlace ? "⌫" : "F"; // F sits down, Backspace (or the button) gets up
   const capElement = document.getElementById("seat-cap");
   if (capElement.textContent !== cap) capElement.textContent = cap;
-  const sitter = near === PIANO_PLACE ? pianoSitter : near === DRUMS_PLACE ? drumsSitter : near === BASS_PLACE ? bassSitter : null;
+  const sitter = near === PIANO_PLACE ? pianoSitter : near === DRUMS_PLACE ? drumsSitter : near === BASS_PLACE ? bassSitter : near === MIC_PLACE ? micSitter : null;
   const taken = !!sitter;
   const atPiano = (myPlace ?? near) === PIANO_PLACE;
   const atDrums = (myPlace ?? near) === DRUMS_PLACE;
   const atBass = (myPlace ?? near) === BASS_PLACE;
-  const kind = atPiano ? "piano" : atDrums ? "drums" : atBass ? "bass" : null;
+  const atMic = (myPlace ?? near) === MIC_PLACE;
+  const kind = atPiano ? "piano" : atDrums ? "drums" : atBass ? "bass" : atMic ? "mic" : null;
   const atDart = isDart(myPlace ?? near);
   const game = atDart ? "dart" : kind;
   const label = taken ? t(`${kind}.taken`, { name: sitter }) : t(game ? `${game}.${myPlace ? "leave" : "play"}` : myPlace ? "seat.leave" : "seat.sit");
@@ -2665,6 +2674,7 @@ const REFUSED_TEXTS = [
   ["somebody sits at the piano", "refused.piano"],
   ["somebody sits at the drums", "refused.drums"],
   ["somebody sits at the bass", "refused.bass"],
+  ["somebody stands at the microphone", "refused.mic"],
   ["the place is taken", "refused.place"],
   ["the dart machine is full", "refused.dartFull"],
   ["you are up", "refused.up"],
@@ -2735,8 +2745,8 @@ function onMultiplayerGame(e) {
     leaveSeat();
     for (const guest of [...placeKits.keys()]) removePlaceKit(guest);
     takenRows = [];
-    pianoSitter = pianoSitterId = drumsSitter = drumsSitterId = bassSitter = bassSitterId = null;
-    pianoMine = drumsMine = bassMine = false;
+    pianoSitter = pianoSitterId = drumsSitter = drumsSitterId = bassSitter = bassSitterId = micSitter = micSitterId = null;
+    pianoMine = drumsMine = bassMine = micMine = false;
     dartNow = null;
     dartGame.setMatch(null);
     piano.releaseRemote();
@@ -2773,6 +2783,17 @@ function onMultiplayerGame(e) {
     drumsSitter = e.sitter && !e.mine ? e.sitter : null;
     drumsSitterId = e.mine ? null : e.sitterId;
     if (!e.mine && (wasMine || e.sitter) && myPlace === DRUMS_PLACE) leaveSeat();
+    syncRemotePlaces();
+    renderSeatButton();
+    return;
+  }
+  if (e.kind === "mic") {
+    // who stands at the microphone; if the database took me away (my turn), I step down
+    const wasMine = micMine;
+    micMine = e.mine;
+    micSitter = e.sitter !== null && !e.mine ? e.sitter : null;
+    micSitterId = e.mine ? null : e.sitterId;
+    if (!e.mine && (wasMine || micSitter !== null) && myPlace === MIC_PLACE) leaveSeat();
     syncRemotePlaces();
     renderSeatButton();
     return;
@@ -2823,7 +2844,7 @@ function onMultiplayerGame(e) {
   }
   if (e.kind === "places") {
     takenRows = e.rows;
-    if (myPlace && myPlace !== PIANO_PLACE && myPlace !== DRUMS_PLACE && myPlace !== BASS_PLACE && !isDart(myPlace) && isTaken(myPlace)) leaveSeat(); // somebody was faster
+    if (myPlace && myPlace !== PIANO_PLACE && myPlace !== DRUMS_PLACE && myPlace !== BASS_PLACE && myPlace !== MIC_PLACE && !isDart(myPlace) && isTaken(myPlace)) leaveSeat(); // somebody was faster
     syncRemotePlaces();
     renderSeatButton();
     return;
@@ -3130,6 +3151,7 @@ function syncRemotePlaces() {
   if (pianoSitterId) where.set(pianoSitterId, PIANO_PLACE);
   if (drumsSitterId) where.set(drumsSitterId, DRUMS_PLACE);
   if (bassSitterId) where.set(bassSitterId, BASS_PLACE);
+  if (micSitterId) where.set(micSitterId, MIC_PLACE);
   for (const [guest, at] of [...placeKits]) {
     if (guest === "me" || where.get(guest) === at.place) continue;
     removeRemoteHand(guest);

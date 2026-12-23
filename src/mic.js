@@ -1,10 +1,11 @@
-/** The vintage microphone in front of the grand piano. Sizes: mic-constants.js; see _docs/microphone.md. */
+/** The vintage microphone in front of the grand piano, with the singer's side table. Sizes: mic-constants.js; see _docs/microphone.md. */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { metalMaterial } from "./ball-reflection.js";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import { addContactShadow } from "./contact-shadow.js";
 import * as C from "./mic-constants.js";
+import { addSideTable } from "./instrument-furniture.js";
 
 export function createMic(scene) {
   const root = new THREE.Group();
@@ -65,7 +66,14 @@ export function createMic(scene) {
   }
   add(new RoundedBoxGeometry(0.012, height, depth + 0.006, 3, 0.005), chrome, 0, 0, 0, head);
 
+  addSideTable(root, C.MIC_SIDE_TABLE);
   addContactShadow(root, 0, 0, 0.5);
+  addContactShadow(root, C.MIC_SIDE_TABLE[0], C.MIC_SIDE_TABLE[1], 0.55);
   receiveWallLampsDeep(root);
   scene.add(root);
+
+  return {
+    /** The camera stands close enough to step up. */
+    isNear: (camera) => Math.hypot(camera.position.x - C.MIC_X, camera.position.z - C.MIC_Z) < C.MIC_ENTER_DISTANCE,
+  };
 }

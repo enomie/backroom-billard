@@ -1,6 +1,6 @@
 # Mikrofonplatz für die Sängerin (Planung)
 
-> **Status: Schritte 1 und 2 umgesetzt** (das Mikrofon steht im Raum, `src/mic.js`, Maße in `src/mic-constants.js`; der Datenbank-Teil ist geprüft und auf Maincloud veröffentlicht); alles andere ist geplant. Ziel: gleich die vollständige Fassung, kein Wegwerf-Test.
+> **Status: Schritte 1 bis 3 umgesetzt** (noch ohne Ton) (das Mikrofon steht im Raum, `src/mic.js`, Maße in `src/mic-constants.js`; der Datenbank-Teil ist geprüft und auf Maincloud veröffentlicht); alles andere ist geplant. Ziel: gleich die vollständige Fassung, kein Wegwerf-Test.
 
 Vor dem Flügel steht ein Mikrofon. Wer sich daran stellt, wird **live** von allen im Multiplayer-Raum gehört, mit dem Ton **vom Mikrofon aus** (Richtung und Entfernung folgen der Kamera). Der Ton läuft per **WebRTC** über einen externen **Relay-Server (TURN)**; SpacetimeDB vermittelt nur.
 
@@ -11,8 +11,9 @@ Raumkoordinaten (Tisch = 0, der Flügel steht bei x 0 / z −10,9, um 45° gedre
 | Was | Wert |
 |-----|------|
 | Mikrofonfuß | **x −0,8 / z −8,95** (vor der geraden Bassseite, etwa 1,3 m Abstand zum Flügel) |
-| Sängerin | x −0,8 / z −9,2, Blick zum Billardtisch (+z) |
-| Augenhöhe | 1,62 m |
+| Sängerin | x −0,8 / z −9,4, Blick zum Billardtisch (+z) |
+| Augenhöhe | 1,66 m |
+| Beistelltisch | rechts von ihr, für Glas und Zigaretten |
 
 Dort stehen keine Sessel, kein Schlagzeug, kein Bass, und die Tanzfläche endet weit davor (z −7,2). Die Sängerin und der Pianist sehen sich (etwa 2 m Abstand). Die Werte sind gerechnet und werden im Spiel nachjustiert.
 

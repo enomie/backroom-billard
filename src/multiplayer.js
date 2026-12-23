@@ -439,6 +439,11 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
           onGame({ kind: "bass", sitter: row.sitter ? (roster.get(hex(row.sitter))?.name ?? "") : null, sitterId: row.sitter ? hex(row.sitter) : null, mine: !!row.sitter && hex(row.sitter) === myId });
         conn.db.bass.onInsert((_ctx, row) => looked && tellBass(row));
         conn.db.bass.onUpdate((_ctx, _old, row) => looked && tellBass(row));
+        // the microphone: who stands there
+        const tellMic = (row) =>
+          onGame({ kind: "mic", sitter: row.sitter ? (roster.get(hex(row.sitter))?.name ?? "") : null, sitterId: row.sitter ? hex(row.sitter) : null, mine: !!row.sitter && hex(row.sitter) === myId });
+        conn.db.mic.onInsert((_ctx, row) => tellMic(row));
+        conn.db.mic.onUpdate((_ctx, _old, row) => tellMic(row));
         // what the others play (my own notes have sounded already)
         conn.db.played.onInsert((_ctx, row) => {
           if (looked && hex(row.by) !== myId) onGame({ kind: "played", what: row.kind, note: row.note, velocity: row.velocity / 127 });
@@ -558,6 +563,8 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
             if (bass) tellBass(bass);
             tellPlaces();
             tellChess();
+            // (a subscription of its own, and only now that the names are known)
+            conn.subscriptionBuilder().subscribe([tables.mic]);
             const turn = conn.db.turn.id.find(1);
             if (turn) tellClock(turn);
             const radio = conn.db.radio.id.find(1);
@@ -715,6 +722,13 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
     },
     leaveBass() {
       call(() => connection?.reducers.leaveBass());
+    },
+    /** Step up to the microphone (the database lets only one stand there). */
+    sitMic() {
+      call(() => connection?.reducers.sitMic());
+    },
+    leaveMic() {
+      call(() => connection?.reducers.leaveMic());
     },
     /** A key, the pedal or a drum hit of mine (velocity 0…1; 0 = let go), for the others. */
     play(what, note, velocity) {

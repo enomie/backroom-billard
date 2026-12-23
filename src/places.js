@@ -29,6 +29,7 @@ import {
   PLACE_PIANO_SPOTS,
   PLACE_SPOT_RADIUS,
 } from "./places-constants.js";
+import { MIC_X, MIC_Z, MIC_SINGER_BACK, MIC_EYE_HEIGHT, MIC_LOOK_HEIGHT, MIC_SIDE_TABLE, MIC_SPOTS } from "./mic-constants.js";
 import { dartWorld, BOARD_FACE_Z, THROW_DISTANCE, DART_TABLES, DART_SPOTS, DART_EYE_HEIGHT, DART_LOOK_HEIGHT, DART_WAIT_SPOT, DART_WAIT_LOOK_HEIGHT } from "./dart-constants.js";
 import { CHESS_TABLE_X, CHESS_TABLE_Z, CHESS_TABLE_HEIGHT, CHESS_CHAIR_DISTANCE, CHESS_EYE_HEIGHT, CHESS_SPOTS } from "./chess-table-constants.js";
 
@@ -131,6 +132,15 @@ function bassStool(id) {
   return place(id, local.at(sx, sz), [ex, eyeY, ez], [lx, lookY, lz], height, spotsAt(BASS_SPOTS, (x, z) => local.at(tx + x, tz + z)));
 }
 export const BASS_PLACE = bassStool(103);
+
+/** Where the singer stands at the microphone (its own table in the database, like the instruments). */
+function micStand(id) {
+  const [tx, tz, height] = MIC_SIDE_TABLE;
+  const z = MIC_Z - MIC_SINGER_BACK;
+  const spots = spotsAt(MIC_SPOTS, (x, dz) => [MIC_X + tx + x, MIC_Z + tz + dz]);
+  return place(id, [MIC_X, z], [MIC_X, MIC_EYE_HEIGHT, z], [MIC_X, MIC_LOOK_HEIGHT, z + 3], height, spots);
+}
+export const MIC_PLACE = micStand(104);
 
 /** A chair at the chess table (white on the +z side). The ids are outside the database's places: it keeps the chess chairs itself. */
 function chessChair(id, turn) {
