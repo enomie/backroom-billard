@@ -484,6 +484,64 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
             again: { w: row.whiteAgain, b: row.blackAgain },
           });
         };
+        // darts: the whole picture of the machine after each change, and every dart that is thrown
+        let dartQueued = false;
+        let dartHere = false; // the database knows darts (its tables came)
+        const tellDart = () => {
+          if (dartQueued || !dartHere) return;
+          dartQueued = true;
+          queueMicrotask(() => {
+            dartQueued = false;
+            const row = conn.db.dart.id.find(1);
+            const seats = [...conn.db.dartSeat.iter()].map((r) => ({
+              seat: r.seat,
+              guest: hex(r.guest),
+              mine: hex(r.guest) === myId,
+              name: roster.get(hex(r.guest))?.name ?? "",
+              rest: r.rest,
+              amount: Math.min(r.amount, roster.get(hex(r.guest))?.money ?? r.amount),
+              ready: r.ready,
+              playing: r.playing,
+            }));
+            onGame({
+              kind: "dart",
+              seats,
+              state: row?.state ?? 0,
+              turnSeat: row?.turnSeat ?? 0,
+              turnNo: row?.turnNo ?? 0,
+              turnPoints: row?.turnPoints ?? 0,
+              thrown: row?.thrown ?? 0,
+              round: row?.round ?? 0,
+              pot: row?.pot ?? 0,
+              winners: row?.winners ?? "",
+              turnStartedAt: row ? Number(row.turnStartedAt.microsSinceUnixEpoch / 1000n) : 0,
+            });
+          });
+        };
+        const onPin = (pin) => {
+          if (dartHere && !seatsMine(pin.seat)) onGame({ kind: "dartPin", pin: { seat: pin.seat, turnNo: pin.turnNo, x: pin.x, y: pin.y, z: pin.z, material: pin.material, points: pin.points, label: pin.label } });
+        };
+        const seatsMine = (seat) => {
+          const row = conn.db.dartSeat.seat.find(seat);
+          return !!row && hex(row.guest) === myId;
+        };
+        for (const table of [conn.db.dart, conn.db.dartSeat]) {
+          table.onInsert(tellDart);
+          table.onUpdate(tellDart);
+          table.onDelete?.(tellDart);
+        }
+        conn.db.dartPin.onInsert((_ctx, row) => onPin(row));
+        // (a subscription of its own: a database without these tables must not take the rest of the room with it)
+        conn
+          .subscriptionBuilder()
+          .onApplied(() => {
+            const turnNo = conn.db.dart.id.find(1)?.turnNo;
+            const pins = [...conn.db.dartPin.iter()].filter((p) => p.turnNo === turnNo).sort((a, b) => Number(a.id - b.id));
+            dartHere = true;
+            tellDart();
+            queueMicrotask(() => pins.forEach(onPin)); // (who comes later sees the darts that are in the board)
+          })
+          .subscribe([tables.dart, tables.dartSeat, tables.dartPin]);
         conn.db.chess.onInsert(() => looked && tellChess());
         conn.db.chess.onUpdate(() => looked && tellChess());
         conn.db.game.onInsert((_ctx, row) => onGameRow(row));
@@ -662,6 +720,23 @@ export function createMultiplayer(scene, onRoom, announce, onGame) {
     play(what, note, velocity) {
       const strength = velocity > 0 ? Math.max(1, Math.round(Math.min(1, velocity) * 127)) : 0;
       call(() => connection?.reducers.play({ kind: what, note, velocity: strength }));
+    },
+    /** Darts: step up to the machine (the database gives the lowest free seat), or leave it. */
+    dartSit() {
+      call(() => connection?.reducers.dartSit());
+    },
+    dartLeave() {
+      call(() => connection?.reducers.dartLeave());
+    },
+    dartStake(amount) {
+      call(() => connection?.reducers.dartStake({ amount }));
+    },
+    dartReady(ready) {
+      call(() => connection?.reducers.dartReady({ ready }));
+    },
+    /** A dart of mine: { turnNo, x, y, z, material, points, label }. */
+    dartThrow(pin) {
+      call(() => connection?.reducers.dartThrow(pin));
     },
     /** The stake window: my offer (the stake is the smaller of the two offers). */
     setStake(amount) {

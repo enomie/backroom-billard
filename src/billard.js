@@ -56,7 +56,7 @@ import { applyDebugCamera } from "./debug-camera.js";
 import { createFullscreenButton } from "./fullscreen.js";
 import { createSeats } from "./seats.js";
 import { createPlaceKits } from "./place-kits.js";
-import { SEAT_PLACES, PIANO_PLACE, DRUMS_PLACE, BASS_PLACE, CHESS_PLACES, DART_PLACE, TABLE_RESERVED } from "./places.js";
+import { SEAT_PLACES, PIANO_PLACE, DRUMS_PLACE, BASS_PLACE, CHESS_PLACES, DART_LINES, DART_WAITS, TABLE_RESERVED } from "./places.js";
 import { PLACE_REACH, PLACE_LOOK_YAW, PLACE_LOOK_DOWN, PLACE_LOOK_UP, PLACE_LOOK_TOUCH } from "./places-constants.js";
 import { createChatBox } from "./chat-box.js";
 import { createDrinkMenu } from "./drink-menu.js";
@@ -64,7 +64,7 @@ import { createWallLamps } from "./wall-lamps.js";
 import { createPictures } from "./pictures.js";
 import { createDartMachine } from "./dart-machine.js";
 import { createDartGame } from "./dart-game.js";
-import { onDartTables, dartWorld, DART_ASHTRAY_LOCAL, DART_ASHTRAY_SCALE, DART_DEPTH, DART_REACH } from "./dart-constants.js";
+import { onDartTables, dartWorld, DART_STATE, DART_ASHTRAY_LOCAL, DART_ASHTRAY_SCALE, DART_DEPTH, DART_REACH } from "./dart-constants.js";
 import { createRadio } from "./radio.js";
 import { createLightSwitch } from "./light-switch.js";
 import { createCoinBox } from "./coin-box.js";
@@ -268,6 +268,7 @@ let chessGuests = [null, null]; // multiplayer: who sits on the chess chairs [wh
 let chessMine = null; // and my colour there ("w", "b" or null)
 let myPlace = null; // where I sit (places.js), or null
 let dartGame = null; // darts at the machine (dart-game.js)
+let dartNow = null; // the machine of the multiplayer room (from the database; null: single player, or it knows no darts)
 let dartAshtray = null; // the ashtray on the left dart table: hidden while mine stands there
 let takenRows = []; // multiplayer: the chairs and stools that are taken: [{ place, guest, mine }]
 const placeKits = new Map(); // guest (hex, "me": myself) → { place, kit }: whose things stand where
@@ -464,7 +465,7 @@ function setupLightingAndRoom() {
   });
   candles = createCandles(scene);
   ashtrays = createAshtrays(scene, TABLE_RESERVED);
-  dartGame = createDartGame(createDartMachine(scene), playerState);
+  dartGame = createDartGame(createDartMachine(scene), playerState, (pin) => multiplayer.dartThrow(pin));
   [dartAshtray] = onDartTables(DART_ASHTRAY_LOCAL).map(({ x, y, z }) => ashtrays.makePlaced(x, y, z, DART_ASHTRAY_SCALE));
   glasses = createGlasses(scene, [...candles.taken, ...ashtrays.taken, ...TABLE_RESERVED]);
   bottles = createBottles(scene, glasses.taken);
@@ -491,9 +492,12 @@ function setupLightingAndRoom() {
   window.setInterval(updateTurnClock, 250);
   rankingPanel = createRankingPanel(() => multiplayer.refreshRanking(), () => ({ name: settingsName, country: matchMe.country }));
   document.getElementById("settings-ranking").addEventListener("click", () => rankingPanel.toggle());
+  document.getElementById("dart-ask-yes").addEventListener("click", leaveSeat);
+  document.getElementById("dart-ask-no").addEventListener("click", () => (document.getElementById("dart-ask").hidden = true));
   stakeWindow = createStakeWindow({
-    onStake: (amount) => multiplayer.setStake(amount),
-    onReady: (ready) => multiplayer.setReady(ready),
+    onStake: (amount) => (dartStaking() ? multiplayer.dartStake(amount) : multiplayer.setStake(amount)),
+    onReady: (ready) => (dartStaking() ? multiplayer.dartReady(ready) : multiplayer.setReady(ready)),
+    onLeave: () => leaveSeat(),
     onBid: (amount) => multiplayer.placeBid(amount),
     onWithdraw: () => multiplayer.withdrawBid(),
   });
@@ -1157,7 +1161,7 @@ function setupControls() {
       // Mouse look: only while dragging (button down)
       if (freeLookDragging) {
         freeClickDistance += Math.abs(e.movementX) + Math.abs(e.movementY);
-        if (myPlace === DART_PLACE) return dartGame.drag(e.movementX, e.movementY); // (at the machine the pointer moves the crosshair)
+        if (isDart(myPlace)) return dartGame.drag(e.movementX, e.movementY); // (at the machine the pointer moves the crosshair)
         look(-e.movementX * FREE_CAM_LOOK_SENSITIVITY, -e.movementY * FREE_CAM_LOOK_SENSITIVITY);
       }
       return;
@@ -1193,7 +1197,7 @@ function setupControls() {
         if (cameraMove.active || (mpMode && !drumsMine) || !drums.keyDown(e.code, e.repeat)) return; // (the other keys keep working at the drums)
       } else if (myPlace === BASS_PLACE) {
         if (cameraMove.active || (mpMode && !bassMine) || !bass.keyDown(e.code, e.repeat)) return;
-      } else if (myPlace === DART_PLACE) {
+      } else if (isDart(myPlace)) {
         if (e.code !== "KeyE" || cameraMove.active) return;
         if (!e.repeat) dartGame.hold();
       } else if (myPlace !== PIANO_PLACE) {
@@ -1322,7 +1326,7 @@ function setupControls() {
         if (Math.abs(dx) > 3 || Math.abs(dy) > 3) touchMoved = true;
         touchX = e.touches[0].clientX;
         touchY = e.touches[0].clientY;
-        if (myPlace === DART_PLACE) dartGame.drag(dx, dy);
+        if (isDart(myPlace)) dartGame.drag(dx, dy);
         else look(dx * PLACE_LOOK_TOUCH, dy * PLACE_LOOK_TOUCH); // (the picture follows the finger)
       } else if (camMode === "free" && e.touches.length === 1) {
         // Free camera: swipe sideways = turn, swipe up = closer, down = further away
@@ -1556,16 +1560,60 @@ function nearestPlace() {
     if (chair) return chair;
   }
   if (best) return best;
-  const dartFront = dartWorld(0, DART_DEPTH); // (single player only so far)
-  if (!mpMode && Math.hypot(camera.position.x - dartFront.x, camera.position.z - dartFront.z) < DART_REACH) return DART_PLACE;
+  const dartFront = dartWorld(0, DART_DEPTH);
+  if (dartOpen() && Math.hypot(camera.position.x - dartFront.x, camera.position.z - dartFront.z) < DART_REACH) return DART_LINES[0];
   if (drums?.isNear(camera)) return DRUMS_PLACE;
   if (bass?.isNear(camera)) return BASS_PLACE;
   return piano?.isNear(camera) ? PIANO_PLACE : null;
 }
 
+/* ---- Darts in the room ------------------------------------------------------------------------------------------------- */
+
+const isDart = (place) => DART_LINES.includes(place) || DART_WAITS.includes(place);
+const placeIndex = (place) => (DART_LINES.includes(place) ? DART_LINES : DART_WAITS).indexOf(place);
+const dartMine = () => dartNow?.seats.find((r) => r.mine);
+const dartStaking = () => dartNow?.state === DART_STATE.staking && !!dartMine();
+/** Can I step up? Alone always; in the room if the database knows darts, a seat is free and I am not at the billiard table. */
+const dartOpen = () => !mpMode || (!!dartNow && mySideNow === null && dartNow.seats.length < 4);
+
+/** The machine of the room changed: the game, my place, the stake window and the news. */
+function onDartRoom(e) {
+  const before = dartNow;
+  dartNow = e;
+  const mine = dartMine();
+  dartGame.setMatch({ ...e, mySeat: mine?.seat ?? 0, now: () => multiplayer.serverNow() });
+  if (before?.state === DART_STATE.playing) {
+    if (e.state !== DART_STATE.playing) {
+      if (e.winners) roomNote("dart.wins", e.winners);
+    } else for (const r of before.seats) if (r.playing && !e.seats.some((now) => now.seat === r.seat && now.playing)) roomNote("dart.out", r.name);
+  }
+  if (isDart(myPlace) && !mine && before?.seats.some((r) => r.mine)) leaveSeat(); // (the database took me away)
+  if (!before && mine && !myPlace) sitDown(DART_LINES[mine.seat - 1]); // (back after a reload, within 10 s)
+  syncRemotePlaces();
+  tellStakeWindow();
+  renderSeatButton();
+}
+
+/** At the machine: to the own place; in a game to the line when up, otherwise behind the own table (after the darts are out). */
+function walkDarts() {
+  if (!isDart(myPlace) || !mpMode) return;
+  const mine = dartMine();
+  if (!mine) return;
+  const waiting = dartNow.state === DART_STATE.playing && !(mine.playing && dartNow.turnSeat === mine.seat);
+  const place = (waiting ? DART_WAITS : DART_LINES)[mine.seat - 1];
+  if (place === myPlace || cameraMove.active || !dartGame.settled) return;
+  moveMyKit(() => (myPlace = place));
+  seatYaw = 0;
+  seatPitch = place.pitch;
+  cameraMove.from.copy(camera.position);
+  cameraMove.fromQuat.copy(camera.quaternion);
+  [cameraMove.t, cameraMove.seconds, cameraMove.active] = [0, PIANO_SEAT_SECONDS, true];
+}
+
 /** The player gets up by himself: a running chess game against another guest would be lost, so it is asked first. */
 function requestLeave() {
-  if (mpMode && CHESS_PLACES.includes(myPlace) && chess.running()) chess.askLeave(leaveSeat);
+  if (mpMode && isDart(myPlace) && dartNow?.state === DART_STATE.playing && dartMine()?.playing) document.getElementById("dart-ask").hidden = false;
+  else if (mpMode && CHESS_PLACES.includes(myPlace) && chess.running()) chess.askLeave(leaveSeat);
   else leaveSeat();
 }
 
@@ -1586,6 +1634,7 @@ function sitDown(place) {
     else if (place === DRUMS_PLACE) multiplayer.sitDrums();
     else if (place === BASS_PLACE) multiplayer.sitBass();
     else if (CHESS_PLACES.includes(place)) multiplayer.chessSit();
+    else if (isDart(place)) multiplayer.dartSit();
     else multiplayer.sitPlace(place.id);
   }
   heldKeys.clear();
@@ -1605,8 +1654,10 @@ function leaveSeat() {
     else if (myPlace === DRUMS_PLACE) multiplayer.leaveDrums();
     else if (myPlace === BASS_PLACE) multiplayer.leaveBass();
     else if (CHESS_PLACES.includes(myPlace)) multiplayer.chessLeave();
+    else if (isDart(myPlace)) multiplayer.dartLeave();
     else multiplayer.leavePlace();
   }
+  document.getElementById("dart-ask").hidden = true;
   moveMyKit(() => (myPlace = null));
   setCamMode("free"); // (the free camera is where it was: it did not move while he sat)
 }
@@ -1628,7 +1679,7 @@ function renderSeatButton() {
   const atDrums = (myPlace ?? near) === DRUMS_PLACE;
   const atBass = (myPlace ?? near) === BASS_PLACE;
   const kind = atPiano ? "piano" : atDrums ? "drums" : atBass ? "bass" : null;
-  const atDart = (myPlace ?? near) === DART_PLACE;
+  const atDart = isDart(myPlace ?? near);
   const game = atDart ? "dart" : kind;
   const label = taken ? t(`${kind}.taken`, { name: sitter }) : t(game ? `${game}.${myPlace ? "leave" : "play"}` : myPlace ? "seat.leave" : "seat.sit");
   const button = document.getElementById("btn-seat");
@@ -2346,8 +2397,9 @@ function gameLoop(currentTime) {
   if (camMode === "free" && !cameraMove.active) updateFreeCamera(Math.min(frameSeconds, 0.1)); // real frame time, so the speed does not depend on the physics cap
   updateCamera(frameSeconds);
   chess.update(frameSeconds, CHESS_PLACES.includes(myPlace));
-  dartAshtray.mesh.visible = myPlace !== DART_PLACE;
-  dartGame.update(frameSeconds, camera, myPlace === DART_PLACE);
+  dartAshtray.mesh.visible = !(isDart(myPlace) && placeIndex(myPlace) % 2 === 0); // (mine stands there)
+  walkDarts();
+  dartGame.update(frameSeconds, camera, isDart(myPlace), DART_LINES.includes(myPlace));
   if (myPlace && mpMode && mpGame.running && mpGame.myTurn) leaveSeat(); // my turn: the table comes first
   renderSeatButton();
   renderCoinBoxButton();
@@ -2608,6 +2660,7 @@ const REFUSED_TEXTS = [
   ["somebody sits at the drums", "refused.drums"],
   ["somebody sits at the bass", "refused.bass"],
   ["the place is taken", "refused.place"],
+  ["the dart machine is full", "refused.dartFull"],
   ["you are up", "refused.up"],
   ["only spectators bid", "refused.bid"],
   ["a bid is", "refused.amount"],
@@ -2658,6 +2711,7 @@ function onMultiplayerGame(e) {
   if (e.kind === "refused") {
     // the database said no: a short message for what the player can understand (the rest stays in the console)
     if (CHESS_PLACES.includes(myPlace) && !chessMine) leaveSeat();
+    if (isDart(myPlace) && !dartMine()) leaveSeat();
     const key = REFUSED_TEXTS.find(([part]) => e.message.includes(part))?.[1];
     if (key) wallet.say(key);
     return;
@@ -2677,6 +2731,8 @@ function onMultiplayerGame(e) {
     takenRows = [];
     pianoSitter = pianoSitterId = drumsSitter = drumsSitterId = bassSitter = bassSitterId = null;
     pianoMine = drumsMine = bassMine = false;
+    dartNow = null;
+    dartGame.setMatch(null);
     piano.releaseRemote();
     bass.releaseRemote();
     mpMode = false;
@@ -2751,9 +2807,17 @@ function onMultiplayerGame(e) {
     renderSeatButton();
     return;
   }
+  if (e.kind === "dart") {
+    onDartRoom(e);
+    return;
+  }
+  if (e.kind === "dartPin") {
+    dartGame.addPin(e.pin);
+    return;
+  }
   if (e.kind === "places") {
     takenRows = e.rows;
-    if (myPlace && myPlace !== PIANO_PLACE && myPlace !== DRUMS_PLACE && myPlace !== BASS_PLACE && isTaken(myPlace)) leaveSeat(); // somebody was faster
+    if (myPlace && myPlace !== PIANO_PLACE && myPlace !== DRUMS_PLACE && myPlace !== BASS_PLACE && !isDart(myPlace) && isTaken(myPlace)) leaveSeat(); // somebody was faster
     syncRemotePlaces();
     renderSeatButton();
     return;
@@ -3056,6 +3120,7 @@ function applyPlaceKit(guest) {
 function syncRemotePlaces() {
   const where = new Map(takenRows.filter((r) => !r.mine).map((r) => [r.guest, SEAT_PLACES.find((p) => p.id === r.place)]));
   chessGuests.forEach((guest, chair) => guest && chessMine !== "wb"[chair] && where.set(guest, CHESS_PLACES[chair]));
+  for (const r of dartNow?.seats ?? []) if (!r.mine) where.set(r.guest, DART_LINES[r.seat - 1]); // (their things stand at their table)
   if (pianoSitterId) where.set(pianoSitterId, PIANO_PLACE);
   if (drumsSitterId) where.set(drumsSitterId, DRUMS_PLACE);
   if (bassSitterId) where.set(bassSitterId, BASS_PLACE);
@@ -3121,6 +3186,12 @@ function applyKit(seat, kit) {
 /** What the stake window needs to know: my seat and money, the two at the table. */
 function tellStakeWindow() {
   if (!stakeWindow) return;
+  if (dartStaking()) {
+    const bySeat = [1, 2, 3, 4].map((seat) => dartNow.seats.find((r) => r.seat === seat));
+    stakeWindow.setMe({ seat: dartMine().seat, balance: myBalance, players: bySeat.map((r) => ({ name: r?.name ?? "" })), leave: true });
+    stakeWindow.setTable({ staking: true, offers: bySeat.map((r) => (r ? { amount: r.amount, ready: r.ready } : null)), stake: Math.min(...dartNow.seats.map((r) => r.amount)), bids: [] });
+    return;
+  }
   const seat = mySideNow === 1 ? 1 : mySideNow === 0 ? 2 : 0;
   stakeWindow.setMe({ seat, balance: myBalance, players: matchNames });
   stakeWindow.setTable(matchTable);

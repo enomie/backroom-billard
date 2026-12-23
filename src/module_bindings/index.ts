@@ -42,6 +42,11 @@ import ChessMoveReducer from "./chess_move_reducer";
 import ChessSitReducer from "./chess_sit_reducer";
 import ClearSayReducer from "./clear_say_reducer";
 import CreateAccountReducer from "./create_account_reducer";
+import DartLeaveReducer from "./dart_leave_reducer";
+import DartReadyReducer from "./dart_ready_reducer";
+import DartSitReducer from "./dart_sit_reducer";
+import DartStakeReducer from "./dart_stake_reducer";
+import DartThrowReducer from "./dart_throw_reducer";
 import EndShotReducer from "./end_shot_reducer";
 import EnterReducer from "./enter_reducer";
 import HeartbeatReducer from "./heartbeat_reducer";
@@ -81,6 +86,9 @@ import BassRow from "./bass_table";
 import BidRow from "./bid_table";
 import ChatRow from "./chat_table";
 import ChessRow from "./chess_table";
+import DartRow from "./dart_table";
+import DartPinRow from "./dart_pin_table";
+import DartSeatRow from "./dart_seat_table";
 import DrumsRow from "./drums_table";
 import GameRow from "./game_table";
 import HandRow from "./hand_table";
@@ -171,6 +179,39 @@ const tablesSchema = __schema({
       { name: 'chess_id_key', constraint: 'unique', columns: ['id'] },
     ],
   }, ChessRow),
+  dart: __table({
+    name: 'dart',
+    indexes: [
+      { accessor: 'id', name: 'dart_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+    ],
+    constraints: [
+      { name: 'dart_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, DartRow),
+  dartPin: __table({
+    name: 'dart_pin',
+    indexes: [
+      { accessor: 'id', name: 'dart_pin_id_idx_btree', algorithm: 'btree', columns: [
+        'id',
+      ] },
+    ],
+    constraints: [
+      { name: 'dart_pin_id_key', constraint: 'unique', columns: ['id'] },
+    ],
+  }, DartPinRow),
+  dartSeat: __table({
+    name: 'dart_seat',
+    indexes: [
+      { accessor: 'seat', name: 'dart_seat_seat_idx_btree', algorithm: 'btree', columns: [
+        'seat',
+      ] },
+    ],
+    constraints: [
+      { name: 'dart_seat_seat_key', constraint: 'unique', columns: ['seat'] },
+    ],
+  }, DartSeatRow),
   drums: __table({
     name: 'drums',
     indexes: [
@@ -396,6 +437,11 @@ const reducersSchema = __reducers(
   __reducerSchema("chess_sit", ChessSitReducer),
   __reducerSchema("clear_say", ClearSayReducer),
   __reducerSchema("create_account", CreateAccountReducer),
+  __reducerSchema("dart_leave", DartLeaveReducer),
+  __reducerSchema("dart_ready", DartReadyReducer),
+  __reducerSchema("dart_sit", DartSitReducer),
+  __reducerSchema("dart_stake", DartStakeReducer),
+  __reducerSchema("dart_throw", DartThrowReducer),
   __reducerSchema("end_shot", EndShotReducer),
   __reducerSchema("enter", EnterReducer),
   __reducerSchema("heartbeat", HeartbeatReducer),

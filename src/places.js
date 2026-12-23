@@ -29,7 +29,7 @@ import {
   PLACE_PIANO_SPOTS,
   PLACE_SPOT_RADIUS,
 } from "./places-constants.js";
-import { dartWorld, BOARD_FACE_Z, THROW_DISTANCE, DART_TABLES, DART_SPOTS, DART_EYE_HEIGHT, DART_LOOK_HEIGHT } from "./dart-constants.js";
+import { dartWorld, BOARD_FACE_Z, THROW_DISTANCE, DART_TABLES, DART_SPOTS, DART_EYE_HEIGHT, DART_LOOK_HEIGHT, DART_WAIT_SPOT, DART_WAIT_LOOK_HEIGHT } from "./dart-constants.js";
 import { CHESS_TABLE_X, CHESS_TABLE_Z, CHESS_TABLE_HEIGHT, CHESS_CHAIR_DISTANCE, CHESS_EYE_HEIGHT, CHESS_SPOTS } from "./chess-table-constants.js";
 
 /** A frame on the floor: origin, and the turn about the vertical axis; `at(x, z)` is that local point in the room. */
@@ -141,18 +141,24 @@ function chessChair(id, turn) {
 }
 export const CHESS_PLACES = [chessChair(100, 0), chessChair(101, Math.PI)]; // [white, black]
 
-/** The throw line of the dart machine: one stands there, the things are on the left table. Single player only (the database does not know it). */
-function throwLine(id) {
-  const stand = dartWorld(0, BOARD_FACE_Z + THROW_DISTANCE + 0.05);
-  const board = dartWorld(0, BOARD_FACE_Z);
-  const [tableX, tableZ, height] = DART_TABLES[0];
-  const spots = spotsAt(DART_SPOTS, (x, z) => {
+/**
+ * The places of a dart player (seats 1 to 4): at the throw line, or waiting behind his table (1 and 3 left, 2 and 4 right),
+ * where his things stand. The database keeps the seats itself (the ids are outside its places).
+ */
+function dartPlace(id, seat, waiting) {
+  const table = (seat - 1) % 2;
+  const [tableX, tableZ, height] = DART_TABLES[table];
+  const spots = spotsAt(DART_SPOTS[seat > 2 ? 1 : 0], (x, z) => {
     const at = dartWorld(tableX + x, tableZ + z);
     return [at.x, at.z];
   });
-  return place(id, [stand.x, stand.z], [stand.x, DART_EYE_HEIGHT, stand.z], [board.x, DART_LOOK_HEIGHT, board.z], height, spots);
+  const side = table ? 1 : -1;
+  const stand = waiting ? dartWorld(side * DART_WAIT_SPOT[0], DART_WAIT_SPOT[1]) : dartWorld(0, BOARD_FACE_Z + THROW_DISTANCE + 0.05);
+  const look = dartWorld(0, BOARD_FACE_Z);
+  return place(id, [stand.x, stand.z], [stand.x, DART_EYE_HEIGHT, stand.z], [look.x, waiting ? DART_WAIT_LOOK_HEIGHT : DART_LOOK_HEIGHT, look.z], height, spots);
 }
-export const DART_PLACE = throwLine(110);
+export const DART_LINES = [1, 2, 3, 4].map((seat) => dartPlace(109 + seat, seat, false));
+export const DART_WAITS = [1, 2, 3, 4].map((seat) => dartPlace(113 + seat, seat, true));
 
 /** The room the things of the chairs take on the round tables, so that the decoration keeps clear: [{ x, z, r }]. */
 export const TABLE_RESERVED = chairPlaces.flatMap((p) => Object.entries(p.spots).map(([name, [x, z]]) => ({ x, z, r: PLACE_SPOT_RADIUS[name] })));

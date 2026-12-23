@@ -28,6 +28,17 @@ const PLAYED_PEDAL = 1; // velocity 0 = up
 const PLAYED_DRUM = 2; // note = index in DRUMS_ROLES (src/drums-constants.js)
 const DRUM_ROLES = 10;
 const PLAYED_BASS = 3; // note = midi number 28 (E1) to 67, velocity 0 = the note ends
+const DART_WAITING = 0; // fewer than two at the machine: whoever is there practises
+const DART_STAKING = 1; // two or more: the stake is set, everybody presses Ready
+const DART_PLAYING = 2;
+const DART_SEATS = [1, 2, 3, 4];
+const DART_POINTS = 301; // (the same numbers as in src/dart-constants.js)
+const DART_ROUNDS = 15;
+const DART_PER_TURN = 3;
+const DART_TURN_MICROS = 60_000_000n; // a turn not finished within a minute is over
+const DART_MISSED_OUT = 2; // so many in a row: out of the game
+const DART_MATERIALS = ['board', 'wood', 'metal', 'floor'];
+const DART_LABEL = /^(0|25|50|[DT]?([1-9]|1[0-9]|20))$/;
 const START_MONEY = 15_000; // a new account
 const MAX_MONEY = 100_000_000; // no account holds more than this
 /** What the bar sells ($). The same numbers stand in src/shop-constants.js (for the display): change both. */
@@ -397,6 +408,55 @@ const spacetimedb = schema({
       turnStartedAt: t.timestamp(),
       whiteAgain: t.bool(), // wants another game
       blackAgain: t.bool(),
+    }
+  ),
+
+  /** The dart machine (row id 1): the running game. See _docs/dart.md. */
+  dart: table(
+    { public: true },
+    {
+      id: t.u8().primaryKey(),
+      state: t.u8(),
+      turnSeat: t.u8(), // 1 to 4, 0 = no game runs
+      turnNo: t.u32(), // counts every turn ever: the browsers tell the turns apart by it
+      thrown: t.u8(),
+      turnPoints: t.u16(),
+      round: t.u8(),
+      starter: t.u8(), // the seat that began the last (or running) game
+      stake: t.u32(), // what each put in
+      pot: t.u32(),
+      winners: t.string(), // of the last game: names, joined with " & "
+      turnStartedAt: t.timestamp(),
+    }
+  ),
+
+  /** Who stands at the dart machine (seat 1 to 4), with his offer and his points. */
+  dartSeat: table(
+    { public: true },
+    {
+      seat: t.u8().primaryKey(),
+      guest: t.identity(),
+      rest: t.u16(),
+      amount: t.u32(),
+      ready: t.bool(),
+      missed: t.u8(),
+      playing: t.bool(), // in the running game (who comes during it, or is put out, waits for the next one)
+    }
+  ),
+
+  /** The darts of the turn that was thrown last (cleared by the first dart of the next turn). */
+  dartPin: table(
+    { public: true },
+    {
+      id: t.u64().primaryKey().autoInc(),
+      turnNo: t.u32(),
+      seat: t.u8(),
+      x: t.number(),
+      y: t.number(),
+      z: t.number(),
+      material: t.string(),
+      points: t.u8(),
+      label: t.string(),
     }
   ),
 });
@@ -848,6 +908,7 @@ const isGone = (ctx: Ctx, p: { connected: boolean; lastSeen: { microsSinceUnixEp
 /** A guest leaves the room for good: all his rows go (his seat, bid, offer, keys held at the piano). */
 function dropGuest(ctx: Ctx, identity: Parameters<typeof ctx.db.player.identity.delete>[0]) {
   vacateChess(ctx, identity, 'left');
+  leaveDarts(ctx, identity);
   ctx.db.player.identity.delete(identity);
   ctx.db.bid.bidder.delete(identity);
   ctx.db.stake.identity.delete(identity);
@@ -868,7 +929,7 @@ function dropGuest(ctx: Ctx, identity: Parameters<typeof ctx.db.player.identity.
 function tidyTable(ctx: Ctx) {
   const game = theGame(ctx);
   if (game.state === GAME_PLAYING) return;
-  for (const p of [...ctx.db.player.iter()]) if (isGone(ctx, p) && !holdsChair(ctx, p)) dropGuest(ctx, p.identity);
+  for (const p of [...ctx.db.player.iter()]) if (isGone(ctx, p) && !holdsChair(ctx, p) && !holdsDarts(ctx, p)) dropGuest(ctx, p.identity);
   if (ctx.db.player.count() === 0n) ctx.db.radio.id.delete(1); // nobody is here any more: the radio is on again for the next one
   if (ctx.db.player.count() === 0n) ctx.db.lights.id.delete(1); // and the cleaning light off
   syncStaking(ctx); // (the winner of the last game stays in `game` until the next one begins: the clients need it for the end message)
@@ -955,6 +1016,7 @@ export const place_bid = spacetimedb.reducer({ amount: t.u32() }, (ctx, { amount
   const player = me(ctx);
   if (player.seat !== SPECTATOR) throw new SenderError('only spectators bid');
   if (chessColor(ctx, ctx.sender)) throw new SenderError('you sit at the chess table');
+  if (dartSeatOf(ctx, ctx.sender)) throw new SenderError('you stand at the dart machine');
   if (!validAmount(amount, player.money)) throw new SenderError(`a bid is a multiple of ${STAKE_STEP}, at least ${MIN_STAKE}, at most your money`);
   const old = ctx.db.bid.bidder.find(ctx.sender);
   if (old) ctx.db.bid.bidder.update({ ...old, amount }); // the time of the first bid stays (first come)
@@ -1102,7 +1164,8 @@ function finishGame(ctx: Ctx, winnerSeat: number, reason: string) {
 function sweep(ctx: Ctx) {
   const game = theGame(ctx);
   checkChess(ctx);
-  for (const p of [...ctx.db.player.iter()]) if (p.seat === SPECTATOR && isGone(ctx, p) && !holdsChair(ctx, p)) dropGuest(ctx, p.identity);
+  checkDarts(ctx);
+  for (const p of [...ctx.db.player.iter()]) if (p.seat === SPECTATOR && isGone(ctx, p) && !holdsChair(ctx, p) && !holdsDarts(ctx, p)) dropGuest(ctx, p.identity);
   if (game.state === GAME_PLAYING) {
     const silent = [...ctx.db.player.iter()].find((p) => p.seat !== SPECTATOR && ctx.timestamp.microsSinceUnixEpoch - p.lastSeen.microsSinceUnixEpoch > TIMEOUT_MICROS);
     if (silent) finishGame(ctx, silent.seat === 1 ? 2 : 1, 'timeout');
@@ -1146,6 +1209,7 @@ export const take_seat = spacetimedb.reducer((ctx) => {
   const player = me(ctx);
   if (player.seat !== SPECTATOR) return;
   if (chessColor(ctx, ctx.sender)) throw new SenderError('you sit at the chess table');
+  if (dartSeatOf(ctx, ctx.sender)) throw new SenderError('you stand at the dart machine');
   if (theGame(ctx).state === GAME_PLAYING) throw new SenderError('a game is running');
   const taken = new Set([...ctx.db.player.iter()].map((p) => p.seat));
   const seat = [1, 2].find((s) => !taken.has(s));
@@ -1278,3 +1342,177 @@ export const chess_again = spacetimedb.reducer((ctx) => {
   if (row.whiteAgain && row.blackAgain) row = newChess(ctx, row.winner === 2 ? row : { ...row, white: row.black, black: row.white });
   ctx.db.chess.id.update(row);
 });
+
+
+/* ---- Darts (see _docs/dart.md) ------------------------------------------------------------------------------------- */
+
+const theDart = (ctx: Ctx) =>
+  ctx.db.dart.id.find(1) ??
+  ctx.db.dart.insert({ id: 1, state: DART_WAITING, turnSeat: 0, turnNo: 0, thrown: 0, turnPoints: 0, round: 0, starter: 0, stake: 0, pot: 0, winners: '', turnStartedAt: ctx.timestamp });
+
+type DartRow = ReturnType<typeof theDart>;
+
+const dartSeats = (ctx: Ctx) => [...ctx.db.dartSeat.iter()].sort((a, b) => a.seat - b.seat);
+const dartSeatOf = (ctx: Ctx, identity: Ctx['sender']) => dartSeats(ctx).find((r) => r.guest.toHexString() === identity.toHexString()) ?? null;
+
+/** A silent dart player keeps his place for 10 s (he may come back). */
+const holdsDarts = (ctx: Ctx, p: { identity: Ctx['sender']; lastSeen: { microsSinceUnixEpoch: bigint } }) =>
+  dartSeatOf(ctx, p.identity) !== null && ctx.timestamp.microsSinceUnixEpoch - p.lastSeen.microsSinceUnixEpoch <= TIMEOUT_MICROS;
+
+function unreadyDarts(ctx: Ctx) {
+  for (const r of dartSeats(ctx)) if (r.ready) ctx.db.dartSeat.seat.update({ ...r, ready: false });
+}
+
+/** No game runs: two or more at the machine open the stake window, otherwise it waits (one practises). */
+function syncDartStaking(ctx: Ctx) {
+  const dart = theDart(ctx);
+  if (dart.state === DART_PLAYING) return;
+  const state = dartSeats(ctx).length < 2 ? DART_WAITING : DART_STAKING;
+  if (state !== dart.state) ctx.db.dart.id.update({ ...dart, state });
+  unreadyDarts(ctx); // (who comes or goes changes the pot: everybody says Ready again)
+}
+
+/** The game is over: the winners share the pot, everybody stays and the stake is set again. */
+function endDarts(ctx: Ctx, winners: ReturnType<typeof dartSeats>) {
+  const dart = theDart(ctx);
+  const names: string[] = [];
+  for (const w of winners) {
+    changeMoney(ctx, w.guest, Math.floor(dart.pot / winners.length));
+    names.push(ctx.db.player.identity.find(w.guest)?.name ?? '');
+  }
+  ctx.db.dart.id.update({ ...dart, state: DART_WAITING, turnSeat: 0, thrown: 0, turnPoints: 0, pot: 0, winners: names.join(' & ') });
+  for (const r of dartSeats(ctx)) ctx.db.dartSeat.seat.update({ ...r, ready: false, playing: false, missed: 0 });
+  syncDartStaking(ctx);
+}
+
+/** The turn of `dart.turnSeat` is over: the next one in the game is up; after the last round the smallest rest wins. */
+function nextDartTurn(ctx: Ctx) {
+  const dart = theDart(ctx);
+  const playing = dartSeats(ctx).filter((r) => r.playing);
+  if (playing.length < 2) return endDarts(ctx, playing);
+  const order = (seat: number) => (seat - dart.starter + DART_SEATS.length) % DART_SEATS.length;
+  const after = playing.filter((r) => order(r.seat) > order(dart.turnSeat)).sort((a, b) => order(a.seat) - order(b.seat))[0];
+  const next = after ?? [...playing].sort((a, b) => order(a.seat) - order(b.seat))[0];
+  const round = after ? dart.round : dart.round + 1;
+  if (round > DART_ROUNDS) {
+    const best = Math.min(...playing.map((r) => r.rest));
+    return endDarts(ctx, playing.filter((r) => r.rest === best));
+  }
+  ctx.db.dart.id.update({ ...dart, turnSeat: next.seat, turnNo: dart.turnNo + 1, thrown: 0, turnPoints: 0, round, turnStartedAt: ctx.timestamp });
+}
+
+/** A guest leaves the machine: free before a game; in a running one he is out and his stake stays in the pot. */
+function leaveDarts(ctx: Ctx, identity: Ctx['sender']) {
+  const row = dartSeatOf(ctx, identity);
+  if (!row) return;
+  ctx.db.dartSeat.seat.delete(row.seat);
+  if (!dartSeats(ctx).length) for (const pin of [...ctx.db.dartPin.iter()]) ctx.db.dartPin.id.delete(pin.id); // (the board is empty for the next one)
+  const dart = theDart(ctx);
+  if (dart.state !== DART_PLAYING) return syncDartStaking(ctx);
+  const playing = dartSeats(ctx).filter((r) => r.playing);
+  if (playing.length < 2) endDarts(ctx, playing);
+  else if (row.playing && row.seat === dart.turnSeat) nextDartTurn(ctx);
+}
+
+/** Silent for 10 s: gone from the machine. A turn that takes a minute is over; twice in a row puts the player out. */
+function checkDarts(ctx: Ctx) {
+  for (const row of dartSeats(ctx)) {
+    const player = ctx.db.player.identity.find(row.guest);
+    if (!player || ctx.timestamp.microsSinceUnixEpoch - player.lastSeen.microsSinceUnixEpoch > TIMEOUT_MICROS) leaveDarts(ctx, row.guest);
+  }
+  const dart = theDart(ctx);
+  if (dart.state !== DART_PLAYING || ctx.timestamp.microsSinceUnixEpoch - dart.turnStartedAt.microsSinceUnixEpoch <= DART_TURN_MICROS) return;
+  const row = ctx.db.dartSeat.seat.find(dart.turnSeat);
+  if (row) ctx.db.dartSeat.seat.update({ ...row, missed: row.missed + 1, playing: row.missed + 1 < DART_MISSED_OUT });
+  nextDartTurn(ctx);
+}
+
+/** Step up to the machine: the lowest free seat. */
+export const dart_sit = spacetimedb.reducer((ctx) => {
+  if (limited(ctx)) return;
+  const player = me(ctx);
+  if (dartSeatOf(ctx, ctx.sender)) return;
+  if (player.seat !== SPECTATOR) throw new SenderError('you sit at the billiard table');
+  if (chessColor(ctx, ctx.sender)) throw new SenderError('you sit at the chess table');
+  const taken = new Set(dartSeats(ctx).map((r) => r.seat));
+  const seat = DART_SEATS.find((n) => !taken.has(n));
+  if (seat === undefined) throw new SenderError('the dart machine is full');
+  ctx.db.dartSeat.insert({ seat, guest: ctx.sender, rest: DART_POINTS, amount: Math.min(MIN_STAKE, player.money), ready: false, missed: 0, playing: false });
+  syncDartStaking(ctx);
+});
+
+export const dart_leave = spacetimedb.reducer((ctx) => {
+  if (!limited(ctx)) leaveDarts(ctx, ctx.sender);
+});
+
+/** The own offer; the stake is the smallest of all. */
+export const dart_stake = spacetimedb.reducer({ amount: t.u32() }, (ctx, { amount }) => {
+  if (limited(ctx)) return;
+  const player = me(ctx);
+  const row = dartSeatOf(ctx, ctx.sender);
+  if (theDart(ctx).state !== DART_STAKING || !row) throw new SenderError('no stake window open for you');
+  if (!validAmount(amount, player.money)) throw new SenderError(`a stake is a multiple of ${STAKE_STEP}, at least ${MIN_STAKE}, at most your money`);
+  if (amount === row.amount) return;
+  const agreed = () => Math.min(...dartSeats(ctx).map((r) => r.amount));
+  const before = agreed();
+  ctx.db.dartSeat.seat.update({ ...row, amount, ready: false });
+  if (agreed() < before) unreadyDarts(ctx); // (a stake that falls is not what the others saw)
+});
+
+/** Ready: when all at the machine are, the game begins and the stakes are taken. */
+export const dart_ready = spacetimedb.reducer({ ready: t.bool() }, (ctx, { ready }) => {
+  if (limited(ctx)) return;
+  const row = dartSeatOf(ctx, ctx.sender);
+  const dart = theDart(ctx);
+  if (dart.state !== DART_STAKING || !row) throw new SenderError('no stake window open for you');
+  ctx.db.dartSeat.seat.update({ ...row, ready });
+  const rows = dartSeats(ctx);
+  if (rows.length < 2 || !rows.every((r) => r.ready)) return;
+  const money = (r: (typeof rows)[number]) => ctx.db.player.identity.find(r.guest)?.money ?? 0;
+  const stake = Math.min(...rows.map((r) => Math.min(r.amount, money(r))));
+  for (const r of rows) {
+    changeMoney(ctx, r.guest, -stake);
+    ctx.db.dartSeat.seat.update({ ...r, rest: DART_POINTS, ready: false, missed: 0, playing: true });
+  }
+  // the seat after the one who began the last game begins
+  const starter = (rows.find((r) => r.seat > dart.starter) ?? rows[0]).seat;
+  ctx.db.dart.id.update({ ...dart, state: DART_PLAYING, turnSeat: starter, turnNo: dart.turnNo + 1, thrown: 0, turnPoints: 0, round: 1, starter, stake, pot: stake * rows.length, winners: '', turnStartedAt: ctx.timestamp });
+});
+
+/**
+ * A dart: where it went, as the thrower's browser worked it out. Alone at the machine it is practice (only shown to the
+ * others); in a game only who is up may throw, and the points are counted here.
+ */
+export const dart_throw = spacetimedb.reducer(
+  { turnNo: t.u32(), x: t.number(), y: t.number(), z: t.number(), material: t.string(), points: t.u8(), label: t.string() },
+  (ctx, { turnNo, x, y, z, material, points, label }) => {
+    if (limited(ctx)) return;
+    me(ctx);
+    const row = dartSeatOf(ctx, ctx.sender);
+    if (!row) throw new SenderError('you do not stand at the dart machine');
+    const dart = theDart(ctx);
+    if (dart.state === DART_STAKING) throw new SenderError('set the stake first');
+    const value = Number(label.replace(/^[DT]/, '')) * (label.startsWith('D') ? 2 : label.startsWith('T') ? 3 : 1);
+    if (!sane(x, y, z) || !DART_MATERIALS.includes(material) || !DART_LABEL.test(label) || value !== points || (material !== 'board' && points !== 0)) throw new SenderError('bad throw');
+    const playing = dart.state === DART_PLAYING;
+    if (playing && (row.seat !== dart.turnSeat || turnNo !== dart.turnNo || dart.thrown >= DART_PER_TURN)) throw new SenderError('not your turn');
+    for (const pin of [...ctx.db.dartPin.iter()]) if (pin.turnNo !== turnNo || pin.seat !== row.seat) ctx.db.dartPin.id.delete(pin.id);
+    if (!playing && [...ctx.db.dartPin.iter()].length >= DART_PER_TURN) for (const pin of [...ctx.db.dartPin.iter()]) ctx.db.dartPin.id.delete(pin.id);
+    ctx.db.dartPin.insert({ id: 0n, turnNo, seat: row.seat, x, y, z, material, points, label });
+    if (!playing) return;
+
+    const turnPoints = dart.turnPoints + points;
+    const thrown = dart.thrown + 1;
+    ctx.db.dartSeat.seat.update({ ...row, missed: 0 });
+    ctx.db.dart.id.update({ ...dart, thrown, turnPoints });
+    if (turnPoints > row.rest) return nextDartTurn(ctx); // bust: the whole turn does not count
+    if (turnPoints === row.rest) {
+      ctx.db.dartSeat.seat.update({ ...row, rest: 0, missed: 0 });
+      return endDarts(ctx, [row]);
+    }
+    if (thrown === DART_PER_TURN) {
+      ctx.db.dartSeat.seat.update({ ...row, rest: row.rest - turnPoints, missed: 0 });
+      nextDartTurn(ctx);
+    }
+  }
+);

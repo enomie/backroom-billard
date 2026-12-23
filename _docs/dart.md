@@ -108,9 +108,9 @@ Jeder Aufprall hat seinen Ton: dumpf in der Scheibe, „tock“ im Holz, „klin
 
 Alle Texte über `src/i18n`.
 
-## Mehrspieler (Plan, noch nicht gebaut)
+## Mehrspieler (gebaut, Datenbank noch nicht veröffentlicht)
 
-Wie bei Billard und Schach ([`multiplayer.md`](multiplayer.md)): Die Datenbank führt Plätze, Reihenfolge, Punkte und Geld; die Browser zeigen nur an. Alles hier ist ein **Vorschlag**, bis Johann es bestätigt.
+Wie bei Billard und Schach ([`multiplayer.md`](multiplayer.md)): Die Datenbank führt Plätze, Reihenfolge, Punkte und Geld; die Browser zeigen nur an. Regeln: `spacetime/src/index.ts` (Abschnitt Darts). Solange die Datenbank die Dart-Tabellen nicht kennt, gibt es im Mehrspieler keinen Dartautomaten.
 
 ### Hinsetzen
 
@@ -173,13 +173,11 @@ Es kommen nur Tabellen dazu, das Veröffentlichen löscht keine Daten. Veröffen
 
 1. **(gebaut)** Automat, Wurflinie, Tische und Kerzen (nur Möbel, auf jedem Tisch schon der Aschenbecher).
 2. **(gebaut)** Einzelspiel: Zielen, Werfen, Punkte, Anzeigen, Trinken und Rauchen am Tisch. Man stellt sich nah am Automaten mit `F` an die Linie; die Sachen stehen auf dem linken Tisch.
-3. Mehrspieler: hinsetzen, Reihenfolge, Würfe bei allen, abbrechen (mit zwei Browsern prüfen). Noch nicht veröffentlicht, denn gespielt wird nur mit Einsatz.
-4. Einsatz-Fenster und Topf; danach veröffentlichen.
+3. **(gebaut)** Mehrspieler: hinsetzen, Reihenfolge, Würfe bei allen, abbrechen.
+4. **(gebaut)** Einsatz-Fenster und Topf. Offen: Datenbank veröffentlichen ([`../spacetime/README.md`](../spacetime/README.md)).
 
 Nach jedem Schritt: `npm run build` und im Browser prüfen, auch am Handy.
 
 ## Offene Fragen
 
-- Passen 1 Minute je Zug und höchstens 15 Runden?
-- Nur 301, oder gleich 501 zur Wahl?
 - LED-Ziffern, oder Nixie-Röhren (passen besser zu den 60ern)?

@@ -440,7 +440,7 @@
             <li data-i18n="help.piano">Piano (free camera, close to it: F sits you down, Backspace gets you up): the keys play it.</li>
             <li data-i18n="help.drums">Drums (free camera, close to them: F sits you down): Space, S, D, H, A, F, G, J, K, L or click them. USB MIDI keyboards and pads play the piano and the drums.</li>
             <li data-i18n="help.bass">Double bass (free camera, close to it: F sits you down): one keyboard row per string, or click the strings.</li>
-            <li data-i18n="help.dart">Darts (single player; free camera, close to the machine: F): drag to move the crosshair, hold E or Throw and let go. Green on the bar is the right strength.</li>
+            <li data-i18n="help.dart">Darts (free camera, close to the machine: F): drag to move the crosshair, hold E or Throw and let go. Green on the bar is the right strength. Alone you practise; up to four play for a stake.</li>
             <li data-i18n="help.coinbox">Multiplayer: go to the coin box on the table (F or the button) to join or to bet; Backspace gets you up from the table.</li>
             <li data-i18n="help.rerack">N: new rack.</li>
           </ul>
@@ -466,10 +466,17 @@
       <div id="dart-cross" aria-hidden="true" hidden></div>
       <div id="dart-hud" class="dart-hud" hidden>
         <p id="dart-status" class="dart-hud__status" aria-live="polite"></p>
+        <div id="dart-ask" class="dart-hud__ask interactive" hidden>
+          <span data-i18n="settings.leaveAsk">Leave the table now? You lose the game and your stake.</span>
+          <button id="dart-ask-yes" type="button" class="welcome__link welcome__link--danger" data-i18n="settings.leaveYes">Leave</button>
+          <button id="dart-ask-no" type="button" class="welcome__link" data-i18n="settings.leaveNo">Stay</button>
+        </div>
+        <div id="dart-throwing" class="dart-hud__throwing">
         <div class="dart-meter"><span class="dart-meter__zone"></span><span id="dart-mark" class="dart-meter__mark"></span></div>
         <button id="btn-throw" class="btn-key interactive" type="button">
           <span class="btn-key__cap">E</span><span class="btn-key__label" data-i18n="dart.throw">Throw</span>
         </button>
+        </div>
       </div>
 
       <div class="action-bar">

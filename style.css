@@ -2302,3 +2302,9 @@ body.at-chess #match {
   touch-action: none;
   user-select: none;
 }
+
+.dart-hud__status { white-space: pre-line; padding: 3px 10px; border-radius: 8px; background: rgba(10, 8, 6, 0.75); }
+.dart-hud__ask { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.dart-hud__ask[hidden] { display: none; }
+.dart-hud__throwing { display: contents; }
+.dart-hud__throwing[hidden] { display: none; }

@@ -84,16 +84,26 @@ export const DART_HOLDER_SPACING = 0.055;
 
 /* ---- Playing (see _docs/dart.md) ------------------------------------------------------------------------------------ */
 
-/** Points of a game; a single player practises. */
+/** Points of a game; a single player practises. The same rules as in spacetime/src/index.ts. */
 export const DART_GAME_POINTS = 301;
+export const DARTS_PER_TURN = 3;
+export const DART_ROUNDS = 15;
+export const DART_TURN_SECONDS = 60;
+export const DART_STATE = { waiting: 0, staking: 1, playing: 2 };
 /** Sit down (F) when the free camera is this close to the front of the machine (along the floor, m). */
 export const DART_REACH = 1.2;
 /** Seen from the throw line: eye height, the height looked at, field of view (degrees; narrower than in the room: the board is small). */
 export const DART_EYE_HEIGHT = 1.65;
 export const DART_LOOK_HEIGHT = 1.38;
 export const DART_FOV = 38;
-/** The things of the player at the left table, offsets from its middle. */
-export const DART_SPOTS = { glass: [0.1, 0.09], pack: [-0.11, 0.06], lighter: [0, 0.15], ashtray: DART_ASHTRAY_LOCAL };
+/** The two sets of things on a table, offsets from its middle: players 1 (left table) and 2 (right) use the first, 3 and 4 the second. */
+export const DART_SPOTS = [
+  { glass: [-0.16, 0.05], pack: [-0.09, 0.15], lighter: [-0.02, 0.2], ashtray: DART_ASHTRAY_LOCAL },
+  { glass: [0.16, 0.05], pack: [0.09, 0.15], lighter: [0.04, 0.21], ashtray: DART_ASHTRAY_LOCAL },
+];
+/** Waiting for the turn, one stands behind the own table: [beside the middle of the machine, from the wall], height looked at. */
+export const DART_WAIT_SPOT = [1.15, 1.3];
+export const DART_WAIT_LOOK_HEIGHT = 1.35;
 
 /** The crosshair stays inside this ellipse on the wall: height of its middle, half width, half height. */
 export const AIM_CENTER_HEIGHT = 1.5;

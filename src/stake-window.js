@@ -11,7 +11,7 @@ import { STAKE_MIN, STAKE_STEPS, STAKE_ROUND } from "./stake-constants.js";
 const money = (amount) => "$ " + amount.toLocaleString("en-US");
 
 /**
- * @param {{ onStake: (amount: number) => void, onReady: (ready: boolean) => void, onBid: (amount: number) => void, onWithdraw: () => void }} actions
+ * @param {{ onStake: (amount: number) => void, onReady: (ready: boolean) => void, onBid: (amount: number) => void, onWithdraw: () => void, onLeave: () => void }} actions
  */
 export function createStakeWindow(actions) {
   const panel = document.getElementById("stake");
@@ -66,6 +66,7 @@ export function createStakeWindow(actions) {
     else actions.onBid(draft);
   });
   close.addEventListener("click", () => {
+    if (me.leave) return actions.onLeave(); // (darts: the button gets up from the machine)
     betOpen = false;
     render();
   });
@@ -95,10 +96,11 @@ export function createStakeWindow(actions) {
     if (!show) return;
     const mine = players();
     title.textContent = t(mine ? "stake.title" : "bet.title");
-    note.textContent = t(mine ? "stake.note" : "bet.note");
-    close.hidden = mine;
+    note.textContent = t(mine ? (me.leave ? "dart.stakeNote" : "stake.note") : "bet.note"); // (`leave`: the darts)
+    close.hidden = mine && !me.leave;
+    close.textContent = t(me.leave ? "dart.leave" : "stake.close");
     if (mine) {
-      const seats = [1, 2];
+      const seats = me.players.map((_, i) => i + 1).filter((seat) => me.players[seat - 1].name); // (two at the billiard table, up to four at the darts)
       rows.replaceChildren(
         ...seats.map((seat) => {
           const offer = table.offers[seat - 1];
@@ -107,7 +109,7 @@ export function createStakeWindow(actions) {
       );
       agreed.textContent = t("stake.agreed", { amount: money(table.stake) });
       const ready = !!myOffer()?.ready;
-      const other = me.players[me.seat === 1 ? 1 : 0].name;
+      const other = seats.filter((seat) => seat !== me.seat && !table.offers[seat - 1]?.ready).map((seat) => me.players[seat - 1].name).join(", ");
       main.textContent = ready ? t("stake.waiting", { name: other }) : t("stake.ready");
       main.classList.toggle("is-ready", ready);
     } else {

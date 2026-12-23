@@ -31,6 +31,7 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `played` | (Ereignis-Tabelle, speichert nichts) was auf den Instrumenten gespielt wird: Taste, Pedal oder Schlag mit Stärke |
 | `place` | belegte Sessel und Barhocker: Nummer des Platzes und wer dort sitzt |
 | `chess` | der Schachtisch: wer auf den zwei Stühlen sitzt, die Züge, die Uhren, Ergebnis |
+| `dart`, `dartSeat`, `dartPin` | der Dartautomat: das Spiel, die bis zu vier Plätze mit Stand und Angebot, die Pfeile des Zugs (siehe `_docs/dart.md`) |
 | `stake` | das Einsatz-Fenster der zwei Spieler, live: Angebot und Bereit je Spieler (Einsatz = das kleinere Angebot) |
 | `bid` | die Tischwetten der Zuschauer (ein Gebot je Zuschauer) |
 
@@ -53,6 +54,7 @@ Läuft auf **Maincloud** (extern), die Datenbank heißt **`backroom-billard-3000
 | `sit_piano`, `leave_piano`, `sit_drums`, `leave_drums`, `sit_bass`, `leave_bass` | Instrumente: hinsetzen (nur einer je Instrument, nicht wer am Tisch dran ist; wer dran kommt, steht auf) und aufstehen; ohne Verbindung oder nach 10 s Stille wird der Sitz frei |
 | `play` | Taste, Pedal oder Schlag senden (nur wer dort sitzt) |
 | `chess_sit`, `chess_leave`, `chess_move`, `chess_again` | Schach: auf einen freien Stuhl setzen (zuerst Weiß), aufstehen (laufende Partie verloren), Zug (Regeln mit `chess.js`), nächste Partie (beide; der Verlierer bekommt Weiß) |
+| `dart_sit`, `dart_leave`, `dart_stake`, `dart_ready`, `dart_throw` | Darts: an den Automaten, weg, Angebot, Bereit, ein Pfeil (Punkte, Reihenfolge und Topf führt das Modul) |
 | `set_stake`, `set_ready` | Einsatz-Fenster: das eigene Angebot (gleiche Grenzen wie die Wette); Bereit. Wer sein eigenes Angebot ändert, muss neu „Bereit“ drücken; sinkt der gültige Einsatz, ist Bereit bei beiden zurückgesetzt (steigt er, bleibt es); sind beide bereit, beginnt das Spiel (der Verlierer stößt zuerst) |
 
 Regeln im Modul: Foul oder zu früh versenkte schwarze 8 verliert der Schütze, die schwarze 8 als letzte Kugel gewinnt; wer eine Kugel versenkt (und die weiße nicht), stößt nochmal, sonst der andere; der Einsatz (das kleinere der beiden Angebote, von jedem gezahlt) gehört dem Sieger, der beide Beträge bekommt (die Clients buchen das Geld, das Spiel hält es lokal); der Sieger bleibt, der Verlierer wird Zuschauer, sobald jemand geboten hat (der Höchstbietende, bei Gleichstand der erste, rückt nach), sonst bleiben beide.

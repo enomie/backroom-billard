@@ -74,6 +74,46 @@ export const Chess = __t.object("Chess", {
 });
 export type Chess = __Infer<typeof Chess>;
 
+export const Dart = __t.object("Dart", {
+  id: __t.u8(),
+  state: __t.u8(),
+  turnSeat: __t.u8(),
+  turnNo: __t.u32(),
+  thrown: __t.u8(),
+  turnPoints: __t.u16(),
+  round: __t.u8(),
+  starter: __t.u8(),
+  stake: __t.u32(),
+  pot: __t.u32(),
+  winners: __t.string(),
+  turnStartedAt: __t.timestamp(),
+});
+export type Dart = __Infer<typeof Dart>;
+
+export const DartPin = __t.object("DartPin", {
+  id: __t.u64(),
+  turnNo: __t.u32(),
+  seat: __t.u8(),
+  x: __t.f64(),
+  y: __t.f64(),
+  z: __t.f64(),
+  material: __t.string(),
+  points: __t.u8(),
+  label: __t.string(),
+});
+export type DartPin = __Infer<typeof DartPin>;
+
+export const DartSeat = __t.object("DartSeat", {
+  seat: __t.u8(),
+  guest: __t.identity(),
+  rest: __t.u16(),
+  amount: __t.u32(),
+  ready: __t.bool(),
+  missed: __t.u8(),
+  playing: __t.bool(),
+});
+export type DartSeat = __Infer<typeof DartSeat>;
+
 export const Drums = __t.object("Drums", {
   id: __t.u8(),
   sitter: __t.option(__t.identity()),
