@@ -54,3 +54,19 @@ export function dartWorld(x, z) {
 
 /** A thing on each of the two tables, at an offset from the table's middle. */
 export const onDartTables = ([dx, dz]) => DART_TABLES.map(([x, z, height]) => ({ ...dartWorld(x + dx, z + dz), y: height }));
+
+/** The darts: the glitter color of each player (1 gold, 2 red, 3 blue, 4 green). */
+export const DART_COLORS = [0xd9ab45, 0xd01f26, 0x1f63d6, 0x1e9e4a];
+/** Lengths along a dart from its point: steel tip, brass barrel, shaft; then the flight (starts inside the shaft). */
+export const DART_TIP = 0.035;
+export const DART_BARREL = 0.05;
+export const DART_SHAFT = 0.04;
+export const DART_FLIGHT = 0.047;
+export const DART_BARREL_RADIUS = 0.0038;
+/** Half the outline of a fin [out from the axis, along the dart]. */
+export const DART_FIN = [[0.002, 0], [0.021, 0.021], [0.02, 0.04], [0.013, DART_FLIGHT], [0, DART_FLIGHT]];
+
+/** Where the darts wait: a holder on each side of the cabinet for players 1 and 2 (upper) and 3 and 4 (lower). */
+export const DART_HOLDER_HEIGHTS = [1.48, 1.2];
+export const DART_HOLDER_Z = 0.13;
+export const DART_HOLDER_SPACING = 0.055;

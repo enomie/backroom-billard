@@ -48,6 +48,10 @@ Vintage **60er**, schlicht und kantig, aus **unserem Mahagoni** (wie Vertäfelun
 - Die Punkte-Anzeigen stehen in zwei Reihen: Spieler 1 und 3 links, 2 und 4 rechts, wie die Tische.
 - **Wurflinie:** Messingleiste im Boden, **2,37 m** vor der Scheibe.
 
+## Pfeile (gebaut)
+
+Stahlspitze, geriffelter Messinggriff, Schaft und **Glitzer-Flights** (`src/dart-model.js`): Jedes Korn steht anders, so funkeln sie beim Bewegen. Jeder Spieler hat 3 Pfeile seiner Farbe: **1 Gold, 2 Rot, 3 Blau, 4 Grün**. Wer nicht wirft, dessen Pfeile stecken in Messinghaltern an den Seiten des Automaten (links 1 und 3, rechts 2 und 4).
+
 ## Platz im Raum
 
 An der **Bar-Wand**, in der Mitte zwischen den zwei runden Tischen rechts und links davon (`z ≈ 7,8`).

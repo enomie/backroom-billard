@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import * as C from "./dart-constants.js";
 import { wainscotWoodMaterial } from "./wood.js";
+import { createDart } from "./dart-model.js";
 import { metalMaterial } from "./ball-reflection.js";
 import { addSideTable } from "./instrument-furniture.js";
 import { addContactShadow } from "./contact-shadow.js";
@@ -209,6 +210,18 @@ export function createDartMachine(scene) {
     for (const up of [-1, 1]) add(new THREE.Mesh(new THREE.SphereGeometry(0.005, 8, 6), metal), side * 0.095, 0.77 + up * 0.105, D + 0.012);
   }
   add(panel(W - 0.1, 0.5, drawFront, { pixels: 1000 }), 0, 0.36, D + 0.002);
+
+  // the darts wait in brass holders on the sides, point down, three of each player
+  for (let player = 0; player < 4; player++) {
+    const side = player % 2 ? 1 : -1;
+    const y = C.DART_HOLDER_HEIGHTS[player < 2 ? 0 : 1];
+    const x = side * (W / 2 + 0.014);
+    box(0.028, 0.018, C.DART_HOLDER_SPACING * 3, brass, x, y - 0.009, C.DART_HOLDER_Z);
+    for (let i = -1; i <= 1; i++) {
+      const dart = add(createDart(player), x, y - C.DART_TIP, C.DART_HOLDER_Z + i * C.DART_HOLDER_SPACING);
+      dart.rotation.y = Math.PI / 4 + i * 0.3;
+    }
+  }
 
   // the throw line, the tables and the soft shadows
   box(C.THROW_LINE_WIDTH, 0.006, C.THROW_LINE_DEPTH, brass, 0, 0.003, C.BOARD_FACE_Z + C.THROW_DISTANCE);
