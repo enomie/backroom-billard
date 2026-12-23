@@ -88,7 +88,7 @@ Jeder benutzt nur **sein** Kit (`seats.js`, [`trinken-rauchen.md`](trinken-rauch
 
 | Getroffen | Was passiert |
 |-----------|--------------|
-| Scheibe | steckt, zählt (selten prallt ein Pfeil am Draht ab) |
+| Scheibe | steckt, zählt; auf einem Draht gleitet die Spitze ins Feld daneben |
 | Holz (Automat, Vertäfelung) | steckt, 0 Punkte |
 | Messingring, Münzklappe, Mauer über der Vertäfelung | prallt ab und fällt zu Boden, 0 Punkte |
 | viel zu schwach geworfen | fällt vor dem Automaten zu Boden |

@@ -119,9 +119,8 @@ export const SHADOW_FALL = 1.25;
 export const SHADOW_OPACITY = 0.6;
 /** How deep the point goes in (m). */
 export const STICK_DEPTH = 0.01;
-/** A dart near a wire (m) bounces off with this chance. */
+/** A dart this close to a wire (m) slides off it into the field beside it. */
 export const WIRE_WIDTH = 0.0015;
-export const WIRE_CHANCE = 0.35;
 /** Pause after the last dart of a turn before the darts come back (s). */
 export const TURN_PAUSE = 1.8;
 /** Loudness of the dart sounds. */
