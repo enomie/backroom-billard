@@ -26,7 +26,7 @@ Rechts neben dem Flügel (`src/bass.js`, Maße in `bass-constants.js`): Kontraba
 
 - **Hinsetzen:** wie am Schlagzeug (`F`, `⌫`). Der Hocker steht hinter dem Bass, der Kopf ist oben rechts neben dem Hals (aus Spielersicht) und schaut am Griffbrett entlang nach unten.
 - **Spielen:** je Saite eine Tastenreihe, jede Taste ein Halbton höher: `Z X C …` E-Saite, `A S D …` A-Saite, `Q W E …` D-Saite, `1 2 3 …` G-Saite. Oder die Saiten anklicken: in der unteren Hälfte (Zupfen) klingt die leere Saite, in der oberen wird es vom Sattel abwärts höher (bis zur Oktave). Halten = klingt, Loslassen = gedämpft. Die Saite schwingt.
-- **USB-MIDI:** wer am Bass sitzt, spielt ihn, zwei Oktaven tiefer als die Taste (Taste E3 = leere E-Saite; Tasten darunter werden um Oktaven hochgeklappt; Bereich E1 bis G4).
+- **USB-MIDI:** wer am Bass sitzt, spielt ihn, drei Oktaven tiefer als die Taste (Taste E3 = E0, eine Oktave unter der leeren E-Saite; Tasten darunter werden um Oktaven hochgeklappt; Bereich E0 bis G4).
 - **Mehrspieler:** wie am Flügel (Tabelle `bass`, `sit_bass`, `leave_bass`).
 
 ## USB-MIDI

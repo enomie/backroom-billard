@@ -177,7 +177,7 @@ export default {
   "help.seat": "Sessel und Barhocker (freie Kamera, nah dran: F oder der Knopf setzt dich hin, Rücktaste oder der Knopf steht auf): zum Umschauen ziehen; R trinkt, T raucht.",
   "help.piano": "Klavier (freie Kamera, nahe dran: F oder der Knopf setzt dich hin, die Rücktaste oder der Knopf steht wieder auf): Die Tasten spielen es, Z S X D V … ab dem C4 und Q 2 W 3 E R … ab dem C5 (das C5 auch auf , L . ; /). Oder die Tasten anklicken. Zum Umschauen neben den Tasten ziehen.",
   "help.drums": "Schlagzeug (freie Kamera, nah daran: F oder der Knopf): Leertaste = Bassdrum, S Snare, D Hi-Hat, A Hi-Hat-Pedal, F und G Toms, J Ride, K Splash, L Besen. Oder die Trommeln anklicken. Ein USB-MIDI-Keyboard oder -Pad spielt sie auch.",
-  "help.bass": "Kontrabass (freie Kamera, nah daran: F oder der Knopf): je Saite eine Tastenreihe, Z X C … = E, A S D … = A, Q W E … = D, 1 2 3 … = G, jede Taste ein Halbton höher. Oder die Saiten anklicken: in der unteren Hälfte klingen sie leer, in der oberen wird der Ton vom Sattel abwärts höher. Ein USB-MIDI-Keyboard spielt ihn auch, zwei Oktaven tiefer.",
+  "help.bass": "Kontrabass (freie Kamera, nah daran: F oder der Knopf): je Saite eine Tastenreihe, Z X C … = E, A S D … = A, Q W E … = D, 1 2 3 … = G, jede Taste ein Halbton höher. Oder die Saiten anklicken: in der unteren Hälfte klingen sie leer, in der oberen wird der Ton vom Sattel abwärts höher. Ein USB-MIDI-Keyboard spielt ihn auch, drei Oktaven tiefer.",
   "chess.waiting": "Warte auf einen Gegner",
   "chess.gone": "{name} gewinnt: Gegner ist weg",
   "chess.again": "Warte auf den anderen",

@@ -24,6 +24,8 @@ export const BASS_STRING_Z = [0.19, 0.12]; // at the bridge, at the nut
 export const BASS_STRING_SPREAD = [0.034, 0.014]; // between two strings, at the bridge, at the nut
 /** Open strings as MIDI notes, from the viewer's left: E1 A1 D2 G2. */
 export const BASS_OPEN_NOTES = [28, 33, 38, 43];
+/** The lowest note (E0): only a MIDI keyboard reaches below the open E string. */
+export const BASS_LOW_NOTE = 16;
 /** The highest note that can be played (G4). */
 export const BASS_TOP_NOTE = 67;
 

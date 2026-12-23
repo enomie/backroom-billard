@@ -135,7 +135,7 @@ export function createBass(scene, onPlay) {
   const remote = new Map(); // note → id, what somebody else plays
 
   function down(source, note, velocity = 0.8) {
-    if (note < C.BASS_OPEN_NOTES[0] || note > C.BASS_TOP_NOTE) return;
+    if (note < C.BASS_LOW_NOTE || note > C.BASS_TOP_NOTE) return;
     up(source);
     held.set(source, { note, id: sound.noteOn(note, velocity) });
     swing(note);
@@ -171,10 +171,10 @@ export function createBass(scene, onPlay) {
       return true;
     },
     keyUp: (code) => up(code),
-    /** A MIDI key: two octaves lower, so that a small keyboard sits in the bass's range (the key E3 plays the open E string). Keys below that fold up by octaves. */
+    /** A MIDI key: three octaves lower (the key E3 plays E0). Keys below that fold up by octaves. */
     midiDown(source, note, velocity) {
-      let low = note - 24;
-      while (low < C.BASS_OPEN_NOTES[0]) low += 12;
+      let low = note - 36;
+      while (low < C.BASS_LOW_NOTE) low += 12;
       down(source, low, velocity);
     },
     midiUp: up,
