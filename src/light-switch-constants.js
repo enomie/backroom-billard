@@ -8,7 +8,7 @@ export const SWITCH_PLATE_HEIGHT = 0.17;
 /** Tilt of the lever from level (radians): up is on. */
 export const SWITCH_LEVER_TILT = 0.55;
 export const SWITCH_CLICK_DISTANCE = 6;
-export const SWITCH_SOUND_GAIN = 0.9;
+export const SWITCH_SOUND_GAIN = 0.25;
 
 /** The cleaning light: cold light from everywhere, tubes on the ceiling, thinner smoke. */
 export const CLEANING_SKY_COLOR = 0xeef4ff;
