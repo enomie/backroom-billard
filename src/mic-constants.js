@@ -2,8 +2,8 @@
  * The vintage microphone on its stand in front of the grand piano (meters). The singer stands behind it (−z) and faces
  * the billard table (+z). See _docs/microphone.md.
  */
-export const MIC_X = -0.45;
-export const MIC_Z = -9.3;
+export const MIC_X = -0.8;
+export const MIC_Z = -8.95;
 
 /** Base plate and the socket with its screw ring: radius, height. */
 export const MIC_BASE = [0.19, 0.015];

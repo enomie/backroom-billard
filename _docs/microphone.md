@@ -10,11 +10,11 @@ Raumkoordinaten (Tisch = 0, der Flügel steht bei x 0 / z −10,9, um 45° gedre
 
 | Was | Wert |
 |-----|------|
-| Mikrofonfuß | **x −0,45 / z −9,3** (vor der geraden Bassseite, etwa 0,8 m Abstand zum Flügel) |
-| Sängerin | x −0,45 / z −9,55, Blick zum Billardtisch (+z) |
+| Mikrofonfuß | **x −0,8 / z −8,95** (vor der geraden Bassseite, etwa 1,3 m Abstand zum Flügel) |
+| Sängerin | x −0,8 / z −9,2, Blick zum Billardtisch (+z) |
 | Augenhöhe | 1,62 m |
 
-Dort stehen keine Sessel, kein Schlagzeug, kein Bass, und die Tanzfläche endet weit davor (z −7,2). Die Sängerin und der Pianist sehen sich (etwa 1,5 m Abstand). Die Werte sind gerechnet und werden im Spiel nachjustiert.
+Dort stehen keine Sessel, kein Schlagzeug, kein Bass, und die Tanzfläche endet weit davor (z −7,2). Die Sängerin und der Pianist sehen sich (etwa 2 m Abstand). Die Werte sind gerechnet und werden im Spiel nachjustiert.
 
 ## 2. Aussehen
 
