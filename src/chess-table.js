@@ -1,6 +1,6 @@
 /**
  * The chess table: square walnut top on a black column, two wooden chairs with leather seats and a metal
- * chess-clock box with a coin slot. Furniture only for now. See _docs/chess-table.md.
+ * chess-clock box with a coin slot. The game on it: chess-game.js. See _docs/chess-table.md.
  */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
@@ -43,16 +43,16 @@ function chairGeometries() {
   return { wood: mergeGeometries(wood), leather };
 }
 
-/** A clock face with stopped hands. */
-function dialTexture(hourAngle, minuteAngle) {
+/** A dial: the long hand shows the minutes left (up = none), the thin one the seconds. */
+function createDial() {
   const size = 128;
   const c = document.createElement("canvas");
   c.width = c.height = size;
   const ctx = c.getContext("2d");
   const mid = size / 2;
-  ctx.fillStyle = "#e6dcc0";
-  ctx.fillRect(0, 0, size, size);
-  ctx.strokeStyle = "#1a120a";
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
   const line = (angle, from, to, width) => {
     ctx.lineWidth = width;
     ctx.beginPath();
@@ -60,13 +60,16 @@ function dialTexture(hourAngle, minuteAngle) {
     ctx.lineTo(mid + Math.sin(angle) * to, mid - Math.cos(angle) * to);
     ctx.stroke();
   };
-  for (let i = 0; i < 12; i++) line((i / 12) * Math.PI * 2, 48, 58, i % 3 === 0 ? 6 : 3);
-  line(hourAngle, 0, 30, 7);
-  line(minuteAngle, 0, 46, 4);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
+  const show = (seconds) => {
+    ctx.fillStyle = "#e6dcc0";
+    ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = "#1a120a";
+    for (let i = 0; i < 12; i++) line((i / 12) * Math.PI * 2, 48, 58, i % 3 === 0 ? 6 : 3);
+    line((seconds / 3600) * Math.PI * 2, 0, 40, 7);
+    line(((seconds % 60) / 60) * Math.PI * 2, 0, 50, 2);
+    tex.needsUpdate = true;
+  };
+  return { tex, show };
 }
 
 /** The clock box (local frame: origin on its bottom, front = +z). */
@@ -85,20 +88,29 @@ function createClock() {
     return mesh;
   };
   add(new RoundedBoxGeometry(w, h, C.CHESS_CLOCK_DEPTH, 3, 0.008), metal, 0, h / 2, 0);
-  for (const side of [-1, 1]) {
+  const dials = {};
+  const rockers = {};
+  for (const [color, side] of [["b", -1], ["w", 1]]) {
     const x = side * (w / 2 - r - 0.025);
-    const dial = new THREE.MeshStandardMaterial({ map: dialTexture(side * 1.9, side * 0.6), roughness: 0.3 });
+    const dial = new THREE.MeshStandardMaterial({ map: (dials[color] = createDial()).tex, roughness: 0.3 });
     add(new THREE.CircleGeometry(r, 32), dial, x, h / 2, face + 0.001);
     add(new THREE.TorusGeometry(r, 0.004, 8, 32), metal, x, h / 2, face + 0.001);
-    // the rocker on top: one side is down, as on a stopped game
-    add(new RoundedBoxGeometry(0.07, 0.016, 0.035, 2, 0.006), metal, x, h + (side < 0 ? 0.012 : 0.004), 0).rotation.z = side * 0.12;
+    // the rocker on top: up on the side whose time runs
+    rockers[color] = add(new RoundedBoxGeometry(0.07, 0.016, 0.035, 2, 0.006), metal, x, h, 0);
   }
   add(new THREE.BoxGeometry(0.04, 0.006, 0.002), dark, 0, h * 0.72, face + 0.001);
   const red = new THREE.MeshStandardMaterial({ color: COIN_BOX_COLOR_BUTTON, emissive: COIN_BOX_COLOR_BUTTON, emissiveIntensity: COIN_BOX_BUTTON_GLOW, roughness: 0.25 });
   add(new THREE.SphereGeometry(0.014, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2).scale(1, 1, 0.45), red, 0, h * 0.35, face);
   const screw = new THREE.CylinderGeometry(0.003, 0.003, 0.003, 10).rotateX(Math.PI / 2);
   for (const sx of [-1, 1]) for (const sy of [0.01, h - 0.01]) add(screw, metal, sx * (w / 2 - 0.01), sy, face + 0.001);
-  return clock;
+  /** The times left (s) and the side to move. */
+  const show = (remaining, turn) => {
+    for (const color of ["w", "b"]) {
+      dials[color].show(remaining[color]);
+      rockers[color].position.y = h + (color === turn ? 0.012 : 0.004);
+    }
+  };
+  return { clock, show };
 }
 
 /** @param {THREE.Scene} scene */
@@ -132,12 +144,12 @@ export function createChessTable(scene) {
     }
   }
 
-  const clock = createClock();
+  const { clock, show: showClock } = createClock();
   clock.position.set(-(C.CHESS_TABLE_SIZE / 2 - C.CHESS_CLOCK_EDGE_GAP - C.CHESS_CLOCK_DEPTH / 2), C.CHESS_TABLE_HEIGHT, 0);
   clock.rotation.y = -Math.PI / 2; // the front looks at the billiard table
   group.add(clock);
 
   receiveWallLampsDeep(group);
   scene.add(group);
-  return group;
+  return { showClock };
 }

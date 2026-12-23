@@ -1,6 +1,6 @@
 # Schachtisch (Plan)
 
-> **Status: Schritt 1 (Möbel) umgesetzt** (`src/chess-table.js`, `src/chess-table-constants.js`); Hinsetzen und Anmelden noch nicht. **Kein** Schachbrett und **kein** Schachspiel.
+> **Status: Möbel und Einzelspiel umgesetzt** (`chess-table.js`, `chess-game.js`, `chess-pieces.js`, Maße in `chess-table-constants.js`; Regeln: `chess.js`). Einsatz und Mehrspieler noch nicht; dort gibt es den Platz noch nicht.
 
 ## Entschieden
 
@@ -23,7 +23,7 @@
 ## Schritte
 
 1. **Möbel (umgesetzt):** Tisch, Stühle und Box als eigenes Modul (`chess-table.js`, Maße in `chess-table-constants.js`). Die Box steht da, tut noch nichts, die Zeiger stehen.
-2. **Schachspiel:** Hinsetzen gehört zur Spielmechanik und kommt mit dem Spiel, nicht als eigener Schritt. Vorlage: `prototype/3d_schachspiel.html`.
+2. **Schachspiel** (Einzelspiel umgesetzt): Hinsetzen gehört zur Spielmechanik und kommt mit dem Spiel, nicht als eigener Schritt. Vorlage: `prototype/3d_schachspiel.html`.
 3. **Anmelden an der Box** (`F`): erst mit dem Schachspiel, weil die Datenbank dafür Plätze je Spiel braucht (Schritt 3 in [`games.md`](games.md)).
 
 Prüfen nach jedem Schritt: `npm run build`, im Browser Abstand zum runden Tisch und zum Billardtisch, Bildrate.
@@ -32,7 +32,7 @@ Prüfen nach jedem Schritt: `npm run build`, im Browser Abstand zum runden Tisch
 
 - (keine)
 
-## Spielmechanik (entschieden, noch nicht umgesetzt)
+## Spielmechanik (entschieden; umgesetzt ist nur das Einzelspiel)
 
 Wie beim Billard ([`multiplayer.md`](multiplayer.md)), auf Schach übertragen.
 
@@ -51,3 +51,5 @@ Wie beim Billard ([`multiplayer.md`](multiplayer.md)), auf Schach übertragen.
 | Ziehen | Klick auf die Figur, dann auf das Feld; erlaubte Züge werden angezeigt |
 
 Im Mehrspieler braucht das SpacetimeDB-Modul Plätze, Einsatz, Züge und Uhr für Schach und muss danach neu veröffentlicht werden.
+
+**Einzelspiel:** In der freien Kamera nah an den Tisch gehen und `F`: man sitzt auf dem weißen Stuhl. Die Uhr läuft ab dem ersten Zug und steht, während niemand sitzt; die Stellung bleibt liegen (ein Neuladen setzt sie zurück).

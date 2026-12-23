@@ -20,6 +20,8 @@ import { captureRoomReflection } from "./ball-reflection.js";
 import { createRoom } from "./room.js";
 import { createFurniture } from "./furniture.js";
 import { createChessTable } from "./chess-table.js";
+import { createChessGame } from "./chess-game.js";
+import { CHESS_TABLE_X, CHESS_TABLE_Z } from "./chess-table-constants.js";
 import { createCandles } from "./candle.js";
 import { createAshtrays } from "./ashtray.js";
 import { createGlasses } from "./glasses.js";
@@ -47,7 +49,7 @@ import { debugFlag } from "./debug-flags.js";
 import { createFullscreenButton } from "./fullscreen.js";
 import { createSeats } from "./seats.js";
 import { createPlaceKits } from "./place-kits.js";
-import { SEAT_PLACES, PIANO_PLACE, TABLE_RESERVED } from "./places.js";
+import { SEAT_PLACES, PIANO_PLACE, CHESS_PLACE, TABLE_RESERVED } from "./places.js";
 import { PLACE_REACH, PLACE_LOOK_YAW, PLACE_LOOK_DOWN, PLACE_LOOK_UP, PLACE_LOOK_TOUCH } from "./places-constants.js";
 import { createChatBox } from "./chat-box.js";
 import { createDrinkMenu } from "./drink-menu.js";
@@ -239,6 +241,7 @@ let pianoMine = false; // multiplayer: the database says that I sit at the piano
 let pianoSitter = null; // multiplayer: the name of the guest who sits there (not me), or null
 let pianoSitterId = null; // and who he is
 let placeKitFactory = null; // the things at a chair or stool (place-kits.js)
+let chess = null; // the game on the chess table (chess-game.js)
 let myPlace = null; // where I sit (places.js), or null
 let takenRows = []; // multiplayer: the chairs and stools that are taken: [{ place, guest, mine }]
 const placeKits = new Map(); // guest (hex, "me": myself) → { place, kit }: whose things stand where
@@ -414,7 +417,7 @@ function setupLightingAndRoom() {
   createNeonSign(scene); // the neon sign on the wall opposite
   piano = createPiano(scene, (midis) => pianoMine && multiplayer.playKeys(midis)); // the grand piano beside it (the keys I hold go to the others)
   createFurniture(scene);
-  createChessTable(scene);
+  chess = createChessGame(scene, createChessTable(scene).showClock);
   candles = createCandles(scene);
   ashtrays = createAshtrays(scene, TABLE_RESERVED);
   glasses = createGlasses(scene, [...candles.taken, ...ashtrays.taken, ...TABLE_RESERVED]);
@@ -1067,6 +1070,10 @@ function setupControls() {
     const rect = renderer.domElement.getBoundingClientRect();
     return { x: ((e.clientX - rect.left) / rect.width) * 2 - 1, y: -(((e.clientY - rect.top) / rect.height) * 2 - 1) };
   }
+  /** A click on the chess board while seated there (true if the board was hit). */
+  function tryChessClick(e) {
+    return myPlace === CHESS_PLACE && !cameraMove.active && chess.click(camera, pointerNdc(e));
+  }
   /** A press on a piano key plays the note (true if a key was hit). */
   function tryPianoPress(e) {
     if (mpMode && !pianoMine) return false; // multiplayer: only the one who sits there plays
@@ -1075,7 +1082,7 @@ function setupControls() {
 
   window.addEventListener("mouseup", (e) => {
     piano?.release();
-    if (freeLookDragging && freeClickDistance < 5 && camMode !== "cue") tryRadioClick(e);
+    if (freeLookDragging && freeClickDistance < 5 && camMode !== "cue" && !tryChessClick(e)) tryRadioClick(e);
     freeLookDragging = false;
     if (isMouseDown && camMode === "cue") {
       if (totalDragDist < 5) tryRadioClick(e); // (clicked briefly: maybe the radio knob)
@@ -1256,7 +1263,7 @@ function setupControls() {
     if (camMode === "cue" && !touchMoved) {
       fireCueStrike();
     } else if (camMode !== "cue" && !touchMoved && !touchOnKey && e.changedTouches.length) {
-      tryRadioClick(e.changedTouches[0]); // a tap on the radio
+      if (!tryChessClick(e.changedTouches[0])) tryRadioClick(e.changedTouches[0]); // a tap on the board or the radio
     }
   });
 
@@ -1404,6 +1411,8 @@ function nearestPlace() {
     const distance = Math.hypot(camera.position.x - place.seat[0], camera.position.z - place.seat[1]);
     if (distance < bestDistance && !isTaken(place)) [best, bestDistance] = [place, distance];
   }
+  // the chess table (single player): whoever stands close to it gets white's chair
+  if (!mpMode && Math.hypot(camera.position.x - CHESS_TABLE_X, camera.position.z - CHESS_TABLE_Z) < bestDistance) return CHESS_PLACE;
   return best ?? (piano?.isNear(camera) ? PIANO_PLACE : null);
 }
 
@@ -2163,6 +2172,7 @@ function gameLoop(currentTime) {
   }
   if (camMode === "free" && !cameraMove.active) updateFreeCamera(Math.min(frameSeconds, 0.1)); // real frame time, so the speed does not depend on the physics cap
   updateCamera(frameSeconds);
+  chess.update(frameSeconds, myPlace === CHESS_PLACE);
   if (myPlace && mpMode && mpGame.running && mpGame.myTurn) leaveSeat(); // my turn: the table comes first
   renderSeatButton();
   renderCoinBoxButton();

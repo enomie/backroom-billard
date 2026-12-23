@@ -167,9 +167,6 @@ export const FREE_CAM_HEAD_DISTANCE = 0.55;
  */
 export const SPECTATOR_TABLE_DISTANCE = 0.3;
 export const COIN_BOX_REACH = 1.2;
-/** Multiplayer: a guest comes into the room this far (m) in front of the entrance door, eyes at this height (m), looking straight into the room. */
-export const DOOR_SPAWN_DISTANCE = 4;
-export const DOOR_SPAWN_EYE_HEIGHT = 1.7;
 /** Switching the camera (C) flies to the other view; the flight takes this long (s). */
 export const CAMERA_FLIGHT_SECONDS = 1.1;
 

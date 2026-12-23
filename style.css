@@ -2136,3 +2136,43 @@ body.no-shot [data-game="shot"] {
 .match__stake[hidden] {
   display: none;
 }
+
+/* Chess (seated at the chess table): in the place of the match panel */
+.chess {
+  position: absolute;
+  top: 6.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.chess[hidden],
+.chess__promotion[hidden],
+body.at-chess #match {
+  display: none;
+}
+.chess__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.chess__clock {
+  font-variant-numeric: tabular-nums;
+}
+.chess__clock.is-running {
+  color: var(--amber-300);
+}
+.chess__status {
+  min-width: 9rem;
+  text-align: center;
+  font-weight: 700;
+}
+.chess__promotion {
+  display: flex;
+  gap: 0.4rem;
+}

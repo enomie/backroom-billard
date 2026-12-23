@@ -31,3 +31,26 @@ export const CHESS_CLOCK_DIAL_RADIUS = 0.036;
 
 /** The candle stands at the edge opposite the clock box. */
 export const chessCandleSpot = () => ({ x: CHESS_TABLE_X + CHESS_TABLE_SIZE / 2 - 0.1, y: CHESS_TABLE_HEIGHT, z: CHESS_TABLE_Z });
+
+/** The board on the table (white sits on the +z side). */
+export const CHESS_SQUARE = 0.056;
+export const CHESS_BOARD_RIM = 0.015;
+export const CHESS_BOARD_HEIGHT = 0.015;
+/** The pieces are a bit taller than their model, so they read better from the chair. */
+export const CHESS_PIECE_STRETCH = 1.25;
+export const CHESS_COLOR_LIGHT = 0xdecbb4;
+export const CHESS_COLOR_DARK = 0x4f423a;
+export const CHESS_COLOR_WHITE_PIECE = 0xf5eedb;
+export const CHESS_COLOR_BLACK_PIECE = 0x1c1a1e;
+export const CHESS_COLOR_SELECTED = 0x38bdf8;
+export const CHESS_COLOR_MOVE = 0x4ade80;
+export const CHESS_COLOR_CAPTURE = 0xf43f5e;
+/** Seconds a piece takes to move, and how high it is lifted. */
+export const CHESS_MOVE_SECONDS = 0.35;
+export const CHESS_MOVE_ARC = 0.05;
+/** Thinking time of each player (s). */
+export const CHESS_CLOCK_SECONDS = 600;
+
+/** Eye height of the seated player, and the things he has beside the board [to his right, from the table center towards him]. */
+export const CHESS_EYE_HEIGHT = 1.42;
+export const CHESS_SPOTS = { glass: [0.24, 0.37], ashtray: [-0.17, 0.35], pack: [0.02, 0.37], lighter: [-0.07, 0.38] };
