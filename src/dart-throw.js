@@ -24,7 +24,7 @@ export function boardScore(dx, dy) {
 
 /**
  * Where a dart thrown at [x, y] ends: its depth from the wall, the material ("board", "wood", "metal") and the points.
- * Wood and the board hold the dart, metal (brass, the coin door, the tube, the glass of the desk, the bare wall) throws it off.
+ * Wood and the board hold the dart, metal (brass, the coin door, the glass of the desk, the bare wall) throws it off.
  */
 export function impactAt(x, y) {
   const hit = (z, material, score = { points: 0, label: "0" }) => ({ x, y, z, material, points: score.points, label: score.label });
@@ -38,7 +38,7 @@ export function impactAt(x, y) {
     }
     if (y < K) return hit(D - ((y - F) / (K - F)) * (D - T), "metal"); // the sloping desk
     if (Math.abs(x) >= inner || y >= headBottom) return hit(T, "wood");
-    if (y >= headBottom - C.DART_NEON_RADIUS * 2) return hit(T - 0.025, "metal");
+    if (y >= headBottom - C.DART_LIP_HEIGHT) return hit(T, "wood"); // the lip before the tube
     const dy = y - C.BOARD_CENTER_HEIGHT;
     const radius = Math.hypot(x, dy);
     if (Math.abs(radius - C.BOARD_DISC_RADIUS) <= 0.008) return hit(C.BOARD_FACE_Z, "metal"); // the brass ring

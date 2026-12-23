@@ -17,12 +17,14 @@ export const DART_DEPTH = 0.5;
 export const DART_TOP_DEPTH = 0.24;
 export const DART_FRONT_HEIGHT = 0.96;
 export const DART_DESK_HEIGHT = 1.14;
-export const DART_HEIGHT = 2.2;
+export const DART_HEIGHT = 2.3;
 /** The board sits in a niche: thickness of the black back panel at the wall, of the side walls, height of the head with the sign. */
 export const DART_BACK_THICKNESS = 0.04;
 export const DART_SIDE_THICKNESS = 0.04;
 export const DART_HEAD_HEIGHT = 0.17;
-/** The neon tube under the head, at its front: radius, color and the glow around it. */
+/** The neon tube under the head, hidden behind a wooden lip: height and thickness of the lip; radius, color and glow of the tube. */
+export const DART_LIP_HEIGHT = 0.04;
+export const DART_LIP_THICKNESS = 0.015;
 export const DART_NEON_RADIUS = 0.009;
 export const DART_NEON_COLOR = 0xfff1d6;
 export const DART_NEON_GLOW = 0.55;
@@ -112,6 +114,9 @@ export const POWER_SHORT = 0.25;
 export const FLIGHT_SECONDS = 0.42;
 export const FLIGHT_ARC = 0.12;
 export const FLIGHT_FROM = [0.12, 1.55, 0.3];
+/** The shadow of a dart in the board, cast by the tube above: how far it drops per meter in front of the board, how dark. */
+export const SHADOW_FALL = 1.25;
+export const SHADOW_OPACITY = 0.6;
 /** How deep the point goes in (m). */
 export const STICK_DEPTH = 0.01;
 /** A dart near a wire (m) bounces off with this chance. */

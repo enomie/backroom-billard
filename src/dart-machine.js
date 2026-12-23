@@ -193,8 +193,9 @@ export function createDartMachine(scene) {
   box(inner, headBottom - K, C.DART_BACK_THICKNESS, black, 0, (K + headBottom) / 2, C.DART_BACK_THICKNESS / 2);
   box(inner, signHeight, T, wood, 0, H - signHeight / 2, T / 2);
 
-  // the neon tube under the head, at the front, and its glow
-  const tubeZ = T - 0.025;
+  // the neon tube under the head and its glow, behind a lip of wood: it lights the board and is not seen from the front
+  box(inner, C.DART_LIP_HEIGHT, C.DART_LIP_THICKNESS, wood, 0, headBottom - C.DART_LIP_HEIGHT / 2, T - C.DART_LIP_THICKNESS / 2);
+  const tubeZ = T - C.DART_LIP_THICKNESS - C.DART_NEON_RADIUS - 0.008;
   const tubeY = headBottom - C.DART_NEON_RADIUS;
   const tube = new THREE.CylinderGeometry(C.DART_NEON_RADIUS, C.DART_NEON_RADIUS, inner - 0.02, 16).rotateZ(Math.PI / 2);
   add(new THREE.Mesh(tube, new THREE.MeshBasicMaterial({ color: C.DART_NEON_COLOR, toneMapped: false })), 0, tubeY, tubeZ);

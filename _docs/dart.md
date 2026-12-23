@@ -38,13 +38,13 @@ Vintage **60er**, schlicht und kantig, aus **unserem Mahagoni** (wie Vertäfelun
 
 | Teil (von oben) | Inhalt |
 |-----------------|--------|
-| Kopf | Schild „DARTS“, darunter vorne eine waagrechte **Neonröhre** |
+| Kopf | Schild „DARTS“, darunter eine waagrechte **Neonröhre**, von vorne hinter einer Holzblende versteckt |
 | Nische | **schwarze Rückwand** (4 cm, an der Mauer), darauf die Scheibe, Mitte auf **1,73 m**; sie ist selbstleuchtend, damit man sie auch im Dunkeln sieht |
 | Pult (schräg) | **4 Punkte-Anzeigen** (rote LED-Ziffern, 3 Stellen), darüber je eine **Lampe**: wer dran ist |
 | Front | **Münzklappe** mit rotem Knopf: Anmelden |
 
 - Metallteile (Münzklappe, Eckschrauben) abgenutzt wie bei der Münzbox und der Schach-Stechuhr.
-- Maße: 70 cm breit, unten 50 cm tief, oben 24 cm, 2,20 m hoch. Die Seiten und der Kopf schließen an der Hinterkante des Pults ab; die Seitenwände sind vom Boden bis oben aus einem Stück.
+- Maße: 70 cm breit, unten 50 cm tief, oben 24 cm, 2,30 m hoch. Die Seiten und der Kopf schließen an der Hinterkante des Pults ab; die Seitenwände sind vom Boden bis oben aus einem Stück.
 - Die Punkte-Anzeigen stehen in zwei Reihen: Spieler 1 und 3 links, 2 und 4 rechts, wie die Tische.
 - **Wurflinie:** Messingleiste im Boden, **2,37 m** vor der Scheibe.
 
@@ -80,6 +80,8 @@ Jeder benutzt nur **sein** Kit (`seats.js`, [`trinken-rauchen.md`](trinken-rauch
 
 **Werfen: halten und loslassen.** `E` oder **Throw** halten, ein Kraftbalken pendelt, loslassen wirft. In der grünen Zone stimmt die Höhe, zu schwach landet tiefer, zu stark höher.
 
+**Schatten:** Pfeile in der Scheibe werfen einen Schatten nach unten.
+
 **Flug:** etwa 0,4 s in flachem Bogen, die Spitze folgt der Bahn, das Ende wackelt leicht. Der Treffpunkt steht beim Loslassen fest, der Flug wird nur abgespielt (einfach für den Mehrspieler).
 
 **Aufprall nach Material:**
@@ -88,7 +90,7 @@ Jeder benutzt nur **sein** Kit (`seats.js`, [`trinken-rauchen.md`](trinken-rauch
 |-----------|--------------|
 | Scheibe | steckt, zählt (selten prallt ein Pfeil am Draht ab) |
 | Holz (Automat, Vertäfelung) | steckt, 0 Punkte |
-| Messingring, Münzklappe, Neonröhre, Mauer über der Vertäfelung | prallt ab und fällt zu Boden, 0 Punkte |
+| Messingring, Münzklappe, Mauer über der Vertäfelung | prallt ab und fällt zu Boden, 0 Punkte |
 | viel zu schwach geworfen | fällt vor dem Automaten zu Boden |
 
 Jeder Aufprall hat seinen Ton: dumpf in der Scheibe, „tock“ im Holz, „kling“ am Metall. Alle Geräusche sind **dezent** und kommen vom Automaten her (leiser mit der Entfernung). Im Mehrspieler **hören sie alle**, auch Zuschauer.

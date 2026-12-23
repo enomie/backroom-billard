@@ -24,6 +24,20 @@ export function createDartGame(machine, player) {
     machine.root.add(mesh);
     return mesh;
   });
+  // their shadows on the board: each dart again, black, flattened onto the board away from the light above
+  const shade = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: C.SHADOW_OPACITY, depthWrite: false, side: THREE.DoubleSide });
+  const shadows = darts.map(() => {
+    const shadow = createDart(0);
+    shadow.traverse((part) => {
+      if (part.isMesh) [part.material, part.frustumCulled] = [shade, false];
+    });
+    shadow.matrixAutoUpdate = false;
+    shadow.visible = false;
+    machine.root.add(shadow);
+    return shadow;
+  });
+  const k = C.SHADOW_FALL;
+  const ontoBoard = new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, -k, k * C.BOARD_FACE_Z, 0, 0, 0, C.BOARD_FACE_Z + 0.0008, 0, 0, 0, 1);
   const lineZ = C.BOARD_FACE_Z + C.THROW_DISTANCE;
   const aim = new THREE.Vector2(0, C.BOARD_CENTER_HEIGHT);
   const point = new THREE.Vector2(); // where the crosshair is now: the aim and its restlessness
@@ -67,7 +81,7 @@ export function createDartGame(machine, player) {
     if (outcome === "done") [rest, used] = [C.DART_GAME_POINTS, 0];
     else if (outcome !== "bust") rest -= turn;
     [thrown, turn, pause, outcome, message] = [0, 0, 0, null, ""];
-    for (const dart of darts) dart.visible = false;
+    for (const dart of [...darts, ...shadows]) dart.visible = false;
     falling = [];
     showRest();
   }
@@ -109,6 +123,12 @@ export function createDartGame(machine, player) {
       lie(dart, to);
     } else {
       pose(dart, to.clone().addScaledVector(way, C.STICK_DEPTH), way);
+      if (impact.z === C.BOARD_FACE_Z) {
+        const shadow = shadows[darts.indexOf(dart)];
+        dart.updateMatrix();
+        shadow.matrix.multiplyMatrices(ontoBoard, dart.matrix);
+        shadow.visible = true;
+      }
     }
     flight = null;
 
