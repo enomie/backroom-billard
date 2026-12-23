@@ -79,7 +79,7 @@ Dezente Leuchten an den Wänden (`src/wall-lamps.js`, Parameter `WALL_LAMP*` in 
 
 ## Wandbilder (umgesetzt)
 
-Drei gerahmte, gemeinfreie Bilder an den langen Wänden (`src/pictures.js`, Maße in `src/pictures-constants.js`, Dateien in `src/pictures/`, Quellen in `_docs/bilder.md`): links vom Radio Klimt (Altgold mit Perlstab), rechts davon Schiele (schmal schwarz mit Passepartout), rechts von der Bar Mucha (Nussholz mit Messingleiste). Gleiche Oberkante (2,4 m), etwa halb über der Vertäfelung.
+Drei gerahmte, gemeinfreie Bilder an den langen Wänden (`src/pictures.js`, Maße in `src/pictures-constants.js`, Dateien in `src/pictures/`, Quellen in `_docs/bilder.md`): links vom Radio Klimt (Altgold mit Perlstab), rechts davon Schiele (schmal schwarz mit Passepartout), rechts von der Bar Mucha (Nussholz mit Messingleiste). Gleiche Oberkante (2,4 m), etwa halb über der Vertäfelung. Zwischen Klimt und Radio hängt auf der Vertäfelung eine kleine Fotogalerie aus New Orleans: sieben Bilder, oval und rechteckig, leicht schief (`GALLERY`, Dateien in `src/pictures/gallery/`).
 
 ## Tür (umgesetzt, nur Attrappe)
 

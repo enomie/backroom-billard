@@ -474,7 +474,7 @@ function setupLightingAndRoom() {
   // Room: carpet floor, cream walls, wooden ceiling + smoke fog, and subtle wall lamps
   createRoom(scene);
   createWallLamps(scene);
-  createPictures(scene); // three framed pictures on the long walls
+  createPictures(scene); // framed pictures and the photo gallery on the long walls
   createDoor(scene); // the (dummy) door in the wall behind the player at the start
   createNeonSign(scene); // the neon sign on the wall opposite
   piano = createPiano(scene, (what, note, velocity) => pianoMine && multiplayer.play(what, note, velocity)); // the grand piano beside it (what I play goes to the others)

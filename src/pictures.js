@@ -1,25 +1,40 @@
 /**
  * The framed pictures on the walls (public-domain works, files in ./pictures).
- * Each one stands clear of the paneling's cap rail on a dark backing board.
+ * The large ones stand clear of the paneling's cap rail on a dark backing board; the small photographs of
+ * the gallery hang flat on the paneling.
  */
 import * as THREE from "three";
+import { RADIO_WALL_SIDE, RADIO_WALL_Z } from "./radio-constants.js";
 import { ROOM_WIDTH, WAINSCOT_THICKNESS, WAINSCOT_PROTRUSION } from "./room-constants.js";
-import { PICTURES, PICTURE_TOP, PICTURE_SHADOW_BLUR, PICTURE_SHADOW_DROP, PICTURE_SHADOW_OPACITY } from "./pictures-constants.js";
+import { PICTURES, PICTURE_TOP, PICTURE_SHADOW_BLUR, PICTURE_SHADOW_DROP, PICTURE_SHADOW_OPACITY, GALLERY, GALLERY_Z, GALLERY_Y, GALLERY_FRAME, GALLERY_DEPTH } from "./pictures-constants.js";
 import { woodTexture, glossyWoodMaterial } from "./wood.js";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
 import klimt from "./pictures/klimt-prince.jpg";
 import schiele from "./pictures/schiele-nude.jpg";
 import mucha from "./pictures/mucha-hyacinth.jpg";
 
-const IMAGES = { klimt, schiele, mucha };
+import basinStreet from "./pictures/gallery/basin-street.jpg";
+import frenchBalls from "./pictures/gallery/french-balls.jpg";
+import jackson from "./pictures/gallery/tony-jackson.jpg";
+import whisky from "./pictures/gallery/whisky.jpg";
+import morton from "./pictures/gallery/jelly-roll-morton.jpg";
+import mascot from "./pictures/gallery/mascot-robinson.jpg";
+import bolden from "./pictures/gallery/buddy-bolden.jpg";
 
-/** A rectangular ring (frame member) with a rounded profile; its back lies at z = 0. */
-function ring(width, height, border, depth, material) {
-  const rect = (path, w, h) => path.moveTo(-w / 2, -h / 2).lineTo(w / 2, -h / 2).lineTo(w / 2, h / 2).lineTo(-w / 2, h / 2).closePath();
+const IMAGES = { klimt, schiele, mucha, basinStreet, frenchBalls, jackson, whisky, morton, mascot, bolden };
+
+const rect = (path, w, h) => path.moveTo(-w / 2, -h / 2).lineTo(w / 2, -h / 2).lineTo(w / 2, h / 2).lineTo(-w / 2, h / 2).closePath();
+const ellipse = (path, w, h) => path.absellipse(0, 0, w / 2, h / 2, 0, Math.PI * 2);
+
+/** A rectangular or oval ring (frame member) with a rounded profile; its back lies at z = 0. */
+function ring(width, height, border, depth, material, outline = rect) {
   const bevel = Math.min(border, depth) * 0.3;
-  const shape = rect(new THREE.Shape(), width - 2 * bevel, height - 2 * bevel);
-  shape.holes.push(rect(new THREE.Path(), width - 2 * border + 2 * bevel, height - 2 * border + 2 * bevel));
-  const geometry = new THREE.ExtrudeGeometry(shape, { depth: depth - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3 });
+  const shape = new THREE.Shape();
+  outline(shape, width - 2 * bevel, height - 2 * bevel);
+  const hole = new THREE.Path();
+  outline(hole, width - 2 * border + 2 * bevel, height - 2 * border + 2 * bevel);
+  shape.holes.push(hole);
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: depth - 2 * bevel, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 48 });
   geometry.translate(0, 0, bevel);
   return new THREE.Mesh(geometry, material);
 }
@@ -42,7 +57,7 @@ function beads(width, height, radius, material) {
 }
 
 /** The soft shadow a frame throws on the wall (the wall lamps cast no real shadows): darkest below, as they shine from above. */
-function shadow(width, height) {
+function shadow(width, height, oval = false, out = WAINSCOT_PROTRUSION) {
   const scale = 256; // canvas px per meter
   const margin = PICTURE_SHADOW_BLUR * 2;
   const canvas = document.createElement("canvas");
@@ -53,10 +68,14 @@ function shadow(width, height) {
   ctx.shadowColor = "#000";
   ctx.shadowBlur = PICTURE_SHADOW_BLUR * scale;
   ctx.shadowOffsetX = canvas.width;
-  ctx.fillRect(margin * scale - canvas.width, margin * scale, width * scale, height * scale);
+  const [x, y, w, h] = [margin * scale - canvas.width, margin * scale, width * scale, height * scale];
+  ctx.beginPath();
+  if (oval) ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+  else ctx.rect(x, y, w, h);
+  ctx.fill();
   const material = new THREE.MeshBasicMaterial({ color: 0x000000, map: new THREE.CanvasTexture(canvas), transparent: true, opacity: PICTURE_SHADOW_OPACITY, depthWrite: false });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width + 2 * margin, height + 2 * margin), material);
-  mesh.position.set(0, -PICTURE_SHADOW_DROP, WAINSCOT_PROTRUSION - 0.001);
+  mesh.position.set(0, -PICTURE_SHADOW_DROP, out - 0.001);
   return mesh;
 }
 
@@ -127,11 +146,62 @@ function createPicture({ image, side, z, width, height, mat, frame, depth, style
   return group;
 }
 
+/** The oval variants of the frames: the same colors, one molding and an inlay. */
+const OVAL_FRAMES = {
+  gold: [0xc79b48, 0.4, 0.32],
+  black: [0x0c0b0a, 0, 0.45],
+  walnut: [0x4a2715, 0, 0.35],
+};
+
+function ovalFrame(width, height, border, depth, style) {
+  const [color, metalness, roughness] = OVAL_FRAMES[style];
+  const wood = new THREE.MeshStandardMaterial({ color, metalness, roughness });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xb08d4a, metalness: 0.5, roughness: 0.3 });
+  return [
+    ring(width, height, border * 0.82, depth, wood, ellipse),
+    ring(width - border * 1.6, height - border * 1.6, border * 0.2, depth * 0.7, brass, ellipse),
+  ];
+}
+
+/** An image with its frame, flat against the paneling. */
+function createPhoto({ image, right, up, width, aspect, tilt, style, oval }, loader) {
+  const height = width / aspect;
+  const outerWidth = width + 2 * GALLERY_FRAME;
+  const outerHeight = height + 2 * GALLERY_FRAME;
+  const group = new THREE.Group();
+  group.position.set(right, up, 0);
+  group.rotation.z = tilt;
+
+  const face = new THREE.Group();
+  face.position.z = WAINSCOT_THICKNESS;
+  face.add(...(oval ? ovalFrame(outerWidth, outerHeight, GALLERY_FRAME, GALLERY_DEPTH, style) : FRAMES[style](outerWidth, outerHeight, GALLERY_FRAME, GALLERY_DEPTH)));
+
+  const map = loader.load(IMAGES[image]);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 8;
+  const geometry = oval ? new THREE.CircleGeometry(0.5, 48).scale(width, height, 1) : new THREE.PlaneGeometry(width, height);
+  const canvas = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ map, roughness: 0.8 }));
+  canvas.position.z = 0.004;
+  face.add(canvas);
+
+  const cast = shadow(outerWidth, outerHeight, oval, WAINSCOT_THICKNESS + 0.002);
+  group.add(cast, face);
+  return group;
+}
+
+function createGallery(loader) {
+  const group = new THREE.Group();
+  group.position.set((RADIO_WALL_SIDE * ROOM_WIDTH) / 2, GALLERY_Y, RADIO_WALL_Z + GALLERY_Z);
+  group.rotation.y = (-RADIO_WALL_SIDE * Math.PI) / 2; // local +x is "right" seen from the room
+  group.add(...GALLERY.map((photo) => createPhoto(photo, loader)));
+  return group;
+}
+
 export function createPictures(scene) {
   const loader = new THREE.TextureLoader();
   const root = new THREE.Group();
   root.name = "pictures";
-  root.add(...PICTURES.map((picture) => createPicture(picture, loader)));
+  root.add(...PICTURES.map((picture) => createPicture(picture, loader)), createGallery(loader));
   receiveWallLampsDeep(root);
   scene.add(root);
 }
