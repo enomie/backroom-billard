@@ -108,25 +108,79 @@ Jeder Aufprall hat seinen Ton: dumpf in der Scheibe, „tock“ im Holz, „klin
 
 Alle Texte über `src/i18n`.
 
-## Mehrspieler
+## Mehrspieler (Plan, noch nicht gebaut)
 
-- Der Werfer rechnet den Treffpunkt selbst und schickt ihn; alle anderen sehen den Pfeil fliegen. **Punkte, Reihenfolge und Sieger führt die Datenbank.**
-- **Einsatz (Vorschlag):** wie beim Billard gilt der kleinste Betrag, und alle drücken Ready; der Sieger bekommt alles. **Keine Tischwette** in der ersten Version: Nach dem Spiel bleiben alle sitzen, Zuschauer nehmen freie Plätze.
-- **Start (Vorschlag):** Ab 2 Spielern öffnet sich das Einsatz-Fenster; wer danach kommt, spielt die nächste Runde mit.
-- **Frist (Vorschlag):** 1 Minute je Zug, danach verfällt der Zug. Zweimal nacheinander: ausgeschieden.
-- **Aufstehen oder 10 s ohne Verbindung:** ausgeschieden, der Einsatz bleibt im Topf. Die anderen spielen weiter; bleibt einer übrig, gewinnt er.
+Wie bei Billard und Schach ([`multiplayer.md`](multiplayer.md)): Die Datenbank führt Plätze, Reihenfolge, Punkte und Geld; die Browser zeigen nur an. Alles hier ist ein **Vorschlag**, bis Johann es bestätigt.
+
+### Hinsetzen
+
+- An der Münzklappe `F`: man bekommt den **kleinsten freien Platz** (1 bis 4). Pfeilfarbe, Anzeige, Lampe und Tisch gehören zum Platz.
+- Wer am Billard- oder Schachtisch, auf einem Sessel oder an einem Instrument sitzt, steht dort erst auf.
+- Wer dran ist, steht an der Wurflinie. Die anderen stehen an **ihrem Tisch** (1 und 3 links, 2 und 4 rechts) und sehen zu; dort stehen ihr Glas und ihre Zigaretten.
+- **Allein** übt man wie im Einzelspiel (ohne Einsatz); die anderen sehen und hören die Würfe.
+
+### Ablauf einer Runde
+
+| Schritt | Was passiert |
+|---------|--------------|
+| 1. Warten | ein Spieler übt |
+| 2. Einsatz | ab dem zweiten Spieler öffnet sich das Einsatz-Fenster; es gilt der **kleinste** Betrag (mindestens 100). Kommt einer dazu oder geht einer, müssen alle neu **Ready** drücken |
+| 3. Start | alle am Automaten sind Ready (mindestens 2): Einsatz wird abgezogen, alle stehen auf 301 |
+| 4. Zug | der Spieler wirft bis zu 3 Pfeile; danach (oder beim Überwerfen) ist der nächste Platz dran |
+| 5. Ende | wer zuerst genau 0 hat, bekommt den ganzen Topf; nach 15 Runden gewinnt der kleinste Rest (Gleichstand: Topf teilen) |
+| 6. Nochmal | alle bleiben stehen, wieder Einsatz-Fenster; es beginnt der Platz nach dem letzten Beginner |
+
+- Wer **während** einer Runde kommt, nimmt einen freien Platz und spielt ab der nächsten mit.
+- Keine Tischwette: Zuschauer nehmen freie Plätze.
+
+### Ein Wurf
+
+1. Der Werfer zielt nur bei sich; die anderen sehen **kein Fadenkreuz**.
+2. Beim Loslassen rechnet sein Browser den Treffpunkt und schickt ihn (Ort, Material, Punkte).
+3. Die Datenbank prüft, ob er dran ist und ob die Punkte möglich sind, zählt und speichert die Pfeile des Zugs.
+4. Alle anderen sehen denselben Flug, **hören den Aufprall** und sehen den Schatten; die LED-Anzeigen zählen mit.
+
+### Abbrechen
+
+| Lage | Folge |
+|------|-------|
+| `⌫` allein oder im Einsatz-Fenster | Platz ist frei, nichts bezahlt |
+| `⌫` in laufender Runde | erst Rückfrage „Du verlierst deinen Einsatz“; dann ausgeschieden, der Einsatz bleibt im Topf |
+| Verbindung weg | 10 Sekunden Zeit zum Zurückkommen (Stand und steckende Pfeile sind noch da), dann ausgeschieden |
+| Zug nicht zu Ende geworfen | nach **1 Minute** verfällt der Rest des Zugs (geworfene Pfeile zählen); zweimal nacheinander: ausgeschieden |
+| Nur noch einer übrig | er gewinnt den Topf |
+
+Scheidet der aus, der gerade dran ist, kommt sofort der nächste. Freie Plätze bleiben bis zum Ende der Runde ohne Zug.
+
+### Anzeige
+
+- Oben für alle: bis zu 4 Namen mit Rest, wer dran ist (mit Countdown), Einsatz.
+- Am Automaten: die vier LED-Anzeigen und die Lampe des Spielers, der dran ist.
+- Meldungen: „Anna ist dran“, „Überworfen“, „Ben ist ausgeschieden“, „Anna gewinnt“.
+
+### Datenbank
+
+| Neu | Inhalt |
+|-----|--------|
+| Tabelle `dart` | Zustand (warten, Einsatz, läuft, vorbei), wer dran ist, Runde, Topf, Sieger |
+| Tabelle `dart_seat` | je Platz: Gast, Rest, Angebot, Ready, verpasste Züge, ausgeschieden |
+| Tabelle `dart_pin` | die Pfeile des laufenden Zugs (für Spätkommende und nach Neuladen) |
+| Reducer | `dart_sit`, `dart_leave`, `dart_stake`, `dart_ready`, `dart_throw`; `check_timeouts` räumt auch hier auf |
+
+Es kommen nur Tabellen dazu, das Veröffentlichen löscht keine Daten. Veröffentlicht wird erst nach Rücksprache.
 
 ## Schritte
 
 1. **(gebaut)** Automat, Wurflinie, Tische und Kerzen (nur Möbel, auf jedem Tisch schon der Aschenbecher).
 2. **(gebaut)** Einzelspiel: Zielen, Werfen, Punkte, Anzeigen, Trinken und Rauchen am Tisch. Man stellt sich nah am Automaten mit `F` an die Linie; die Sachen stehen auf dem linken Tisch.
-3. Mehrspieler für bis zu 4 Spieler (Datenbank-Modul).
-4. Einsatz.
+3. Mehrspieler ohne Geld: hinsetzen, Reihenfolge, Würfe bei allen, abbrechen (mit zwei Browsern prüfen).
+4. Einsatz-Fenster und Topf.
 
 Nach jedem Schritt: `npm run build` und im Browser prüfen, auch am Handy.
 
 ## Offene Fragen
 
+- Soll man auch **ohne Einsatz** zu mehreren spielen können?
+- Passen 1 Minute je Zug und höchstens 15 Runden?
 - Nur 301, oder gleich 501 zur Wahl?
 - LED-Ziffern, oder Nixie-Röhren (passen besser zu den 60ern)?
-- Was macht ein einzelner Spieler in der Übung mit den drei anderen Plätzen: alle Sätze bis auf seinen leer?
