@@ -31,3 +31,23 @@ Prüfen nach jedem Schritt: `npm run build`, im Browser Abstand zum runden Tisch
 ## Offene Fragen
 
 - (keine)
+
+## Spielmechanik (entschieden, noch nicht umgesetzt)
+
+Wie beim Billard ([`multiplayer.md`](multiplayer.md)), auf Schach übertragen.
+
+| Teil | Am Schachtisch |
+|------|----------------|
+| Anmelden | an der Stechuhr-Box mit `F`; man setzt sich dabei auf den Stuhl. Aufstehen mit `⌫` |
+| Plätze | 2 (Weiß und Schwarz), alle anderen sind Zuschauer |
+| Einsatz und Tischwette | wie beim Billard, der Sieger bleibt |
+| Remis | jeder bekommt seinen Einsatz zurück |
+| Farben | erste Partie: Weiß hat, wer sich zuerst angemeldet hat; danach der Verlierer; nach Remis werden die Farben getauscht |
+| Bedenkzeit | 10 Minuten je Spieler; die Stechuhr läuft wirklich, wessen Zeit abläuft, verliert. Sie ersetzt die 3-Minuten-Frist pro Zug |
+| Aufstehen, Verbindung weg | wie beim Billard: verloren (Verbindung: nach 10 Sekunden) |
+| Einzelspiel | man zieht beide Farben selbst |
+| Regeln | volle Schachregeln (Matt, Patt, Rochade, En passant, Wahl bei der Umwandlung, übrige Remisregeln) |
+| Blick | nur vom eigenen Stuhl, keine Draufsicht |
+| Ziehen | Klick auf die Figur, dann auf das Feld; erlaubte Züge werden angezeigt |
+
+Im Mehrspieler braucht das SpacetimeDB-Modul Plätze, Einsatz, Züge und Uhr für Schach und muss danach neu veröffentlicht werden.
