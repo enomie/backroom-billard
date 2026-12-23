@@ -77,6 +77,10 @@ Dezente Leuchten an den Wänden (`src/wall-lamps.js`, Parameter `WALL_LAMP*` in 
 - **Höhe:** Schirmunterkante 2,0 m über dem Boden (`WALL_LAMP_HEIGHT`).
 - **Licht:** je ein weicher, warmer Kegel nach unten ohne Schatten (Reichweite 7 m, `WALL_LAMP_LIGHT_*`); er wirft einen sanften Lichtkegel auf Wand und Boden. Die Lampen sind **keine Three.js-Lichter**: Neun Lichter mehr würden für jedes Pixel jedes Materials gerechnet (auf einer Grafikkarte etwa 37 ms pro Bild). Stattdessen berechnet `wall-lamp-light.js` ihr Licht mit denselben Formeln (Kegel, Weichzeichnung, Abfall, Beleuchtungsmodell) in den wenigen Materialien, die sie erreichen kann: Wände, Vertäfelung, Teppich, die Lampen selbst, das Radio und die Sessel an der Wand. Alle anderen Materialien zahlen nichts. Ein Bildvergleich vorher/nachher ergab keinen Unterschied. Neue Dinge, die unter einer Wandlampe stehen, brauchen `receiveWallLamps(material)`.
 
+## Wandbilder (umgesetzt)
+
+Drei gerahmte, gemeinfreie Bilder an den langen Wänden (`src/pictures.js`, Maße in `src/pictures-constants.js`, Dateien in `src/pictures/`, Quellen in `_docs/bilder.md`): links vom Radio Klimt (Altgold mit Perlstab), rechts davon Schiele (schmal schwarz mit Passepartout), rechts von der Bar Mucha (Nussholz mit Messingleiste). Gleiche Oberkante (2,4 m), etwa halb über der Vertäfelung.
+
 ## Tür (umgesetzt, nur Attrappe)
 
 Code: `src/door.js`, Werte in `door-constants.js`. Aus Rücksicht auf die Bildrate gibt es **kein Foyer** dahinter; die Tür ist eine Attrappe.

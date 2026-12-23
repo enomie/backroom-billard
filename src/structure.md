@@ -173,6 +173,9 @@ src/
 ├── piano-constants.js
 ├── piano-sound.js
 ├── piano.js
+├── pictures-constants.js
+├── pictures.js
+├── pictures/
 ├── place-kits.js
 ├── places-constants.js
 ├── places.js
