@@ -46,7 +46,7 @@ Nach Schritt 1 und 2 spielt sich Billard wie heute. Prüfen: Einzelspiel, Mehrsp
 | Am Tisch, Queue-Kamera, selbst dran oder beim Üben | **an** | an | an |
 | Am Tisch, freie Kamera | aus | an | an |
 | Gegner ist dran | aus | an | aus |
-| Am Klavier | aus | aus | aus |
+| Sitzt woanders (Klavier, Sessel, Hocker) | aus | aus | aus |
 
 Gilt auch im Einzelspiel. Drink und Smoke bleiben immer.
 

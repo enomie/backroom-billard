@@ -1556,11 +1556,11 @@ function useCoinBox() {
 }
 
 /**
- * The interface of the game is there only during play (see _docs/games.md): "no-game" (a spectator, or at the piano) takes all of it
+ * The interface of the game is there only during play (see _docs/games.md): "no-game" (a spectator, or sitting somewhere else) takes all of it
  * away, "no-shot" (also the free camera or the other one's turn) the controls of the shot.
  */
 function renderGameInterface() {
-  const playing = canPlay() && camMode !== "piano";
+  const playing = canPlay() && camMode !== "seat"; // (seated on a chair, a stool or at the piano)
   const watching = mpGame.running && !mpGame.myTurn; // the other one is up
   document.body.classList.toggle("no-game", !playing);
   document.body.classList.toggle("no-shot", !playing || camMode !== "cue" || watching);
