@@ -49,10 +49,14 @@ export const PACK_LID_HEIGHT = 0.028;
 export const PACK_CARDBOARD = 0.0006;
 /** How far the open lid is swung back (rad). */
 export const PACK_LID_OPEN_ANGLE = 1.95;
-/** The two pack designs: dark (black/red/gold) and light (white/blue). `card` = cardboard color, the rest is the front art. */
+/**
+ * The pack designs: dark (black/red/gold), light (white/blue) and Smart Export. `card` = cardboard color, `subtitle` = the name on
+ * the bar's menu, the rest is the front art (`art: "smart"` has its own, see cigarette-pack.js). The index is what the database keeps.
+ */
 export const PACK_DESIGNS = [
   { card: 0x15110e, background: "#17120f", band: "#8c1a22", line: "#d4a84a", text: "#e0b85a", bandText: "#e0b85a", title: "BACKROOM", subtitle: "Premium Blend" },
   { card: 0xf1efe9, background: "#f3f1ea", band: "#1f4e9c", line: "#1f4e9c", text: "#1f3f78", bandText: "#f3f1ea", title: "BACKROOM", subtitle: "Light Blend" },
+  { card: 0xeeece6, art: "smart", subtitle: "Smart Export" },
 ];
 
 /** On the round tables: share of tables with a pack, share of the packs that are open. */

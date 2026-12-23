@@ -1,7 +1,7 @@
 /**
  * Flip-top cigarette pack with 20 cigarettes (7 – 6 – 7, filters up), closed or with the lid
- * swung open. Lies on some of the round tables and on the billard table's frame. The brand is
- * made up. See _docs/cigarettes.md.
+ * swung open. Lies on some of the round tables and on the billard table's frame. See
+ * _docs/cigarettes.md.
  */
 import * as THREE from "three";
 import { receiveWallLampsDeep } from "./wall-lamp-light.js";
@@ -51,12 +51,78 @@ function random(seed) {
   };
 }
 
-/** Front art for a design: colored card, a band with the name, lines. Invented brand. */
+/** Smart Export: white top with the tax strip, a black field with script name, stripes and the Europe seal, the warning below. */
+function drawSmart(ctx, w, h) {
+  const black = "#1d1d1b";
+  const gold = "#b79a55";
+  const white = "#f4f2ec";
+  const box = (color, x, y, bw, bh) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, bw, bh);
+  };
+  const text = (value, font, color, x, y) => {
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y);
+  };
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  box(white, 0, 0, w, h);
+  box(black, 0, 64, w, 208);
+  // tax strip over the top
+  box("#c8ad7c", 66, 0, 100, 54);
+  ["ZUM VERKAUF", "IN ÖSTERREICH", "BESTIMMT"].forEach((line, i) => text(line, "bold 11px sans-serif", black, w / 2, 14 + i * 13));
+  text("Smart", "italic 58px 'Snell Roundhand', 'Segoe Script', cursive", white, w / 2, 96);
+  [gold, white, white, white, gold].forEach((color, i) => box(color, 0, 128 + i * 25, w, 4));
+  // the seal: Europe in gold on white, the motto around it
+  const [x, y] = [w / 2, 182];
+  const disc = (r, color) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  };
+  disc(48, black);
+  disc(31, white);
+  ctx.fillStyle = gold;
+  ctx.beginPath();
+  [[-22, 14], [-20, 4], [-10, 3], [-13, -6], [-4, -9], [-6, -18], [4, -28], [12, -24], [8, -14], [15, -16], [27, -13], [28, 8], [17, 15], [13, 8], [9, 20], [4, 9], [-3, 7], [-9, 17]]
+    .forEach(([dx, dy]) => ctx.lineTo(x + dx, y + dy));
+  ctx.fill();
+  const around = (value, from, to, radius, flip) => {
+    [...value].forEach((letter, i) => {
+      const a = from + ((to - from) * i) / (value.length - 1);
+      ctx.save();
+      ctx.translate(x + Math.cos(a) * radius, y + Math.sin(a) * radius);
+      ctx.rotate(a + (flip ? -Math.PI / 2 : Math.PI / 2));
+      text(letter, "bold 9px sans-serif", white, 0, 0);
+      ctx.restore();
+    });
+  };
+  around("SEMPER ET UBIQUE", Math.PI * 1.12, Math.PI * 1.88, 40, false);
+  around("IMMER UND ÜBERALL", Math.PI * 0.88, Math.PI * 0.12, 40, true);
+  text("E X P O R T", "17px sans-serif", white, w / 2, 252);
+  box(black, 0, 272, w, h - 272);
+  box(white, 10, 278, w - 20, 64);
+  ["Rauchen kann", "tödlich sein."].forEach((line, i) => text(line, "bold 25px sans-serif", black, w / 2, 297 + i * 28));
+}
+
+/** Front art for a design: colored card, a band with the name, lines. */
 function frontTexture(design) {
   const c = document.createElement("canvas");
   c.width = 232;
   c.height = 352;
   const ctx = c.getContext("2d");
+  const finish = () => {
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  };
+  if (design.art === "smart") {
+    drawSmart(ctx, c.width, c.height);
+    return finish();
+  }
   ctx.fillStyle = design.background;
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.fillStyle = design.band;
@@ -79,10 +145,7 @@ function frontTexture(design) {
   ctx.fillText(design.subtitle, c.width / 2, 100);
   ctx.font = "bold 22px serif";
   ctx.fillText("No. 20", c.width / 2, 300);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  return tex;
+  return finish();
 }
 
 /** A slice of the front art as its own texture (the lid and the body each show their part). */
@@ -254,7 +317,7 @@ export function createCigarettePacks(scene, taken) {
   // Billard table: one pack per player on the left frame, lying across it (open or closed and with the two designs in random order, chosen anew on every load)
   const frameX = -(PLAY_W / 2 + CUSHION_PROFILE_WIDTH + RAIL_WOOD_DEPTH / 2);
   const frameTop = TABLE_H + CUSHION_NOSE_TO_BED + 0.01;
-  const order = Math.random() < 0.5 ? [0, 1] : [1, 0]; // the two players smoke different brands
+  const order = Math.random() < 0.5 ? [0, 1] : [1, 0]; // the two players smoke different ones
   /** A pack whose cigarettes can be taken out: lying with its middle at (x, z) on a surface at y, the top pointing along `yaw`. */
   const makeState = (design, x, y, z, yaw) => {
     const pack = buildPack(Math.random() < PACK_OPEN_SHARE, design, true);
