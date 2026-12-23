@@ -19,6 +19,7 @@ import { createCeilingLamps } from "./ceiling-lamps.js";
 import { captureRoomReflection } from "./ball-reflection.js";
 import { createRoom } from "./room.js";
 import { createFurniture } from "./furniture.js";
+import { createChessTable } from "./chess-table.js";
 import { createCandles } from "./candle.js";
 import { createAshtrays } from "./ashtray.js";
 import { createGlasses } from "./glasses.js";
@@ -388,7 +389,7 @@ function init() {
 }
 
 /** Groups of the scene whose objects stand still for the whole game. */
-const STATIC_GROUPS = new Set(["room", "furniture", "bottles", "ashtrays", "wall-lamps", "ceiling-lamps", "atmosphere", "cigarette-packs"]);
+const STATIC_GROUPS = new Set(["room", "furniture", "bottles", "ashtrays", "wall-lamps", "ceiling-lamps", "atmosphere", "cigarette-packs", "chess-table"]);
 
 /** Jump the cue camera to the cue ball (start, new rack). */
 function snapFpsCamera() {
@@ -411,6 +412,7 @@ function setupLightingAndRoom() {
   createNeonSign(scene); // the neon sign on the wall opposite
   piano = createPiano(scene, (midis) => pianoMine && multiplayer.playKeys(midis)); // the grand piano beside it (the keys I hold go to the others)
   createFurniture(scene);
+  createChessTable(scene);
   candles = createCandles(scene);
   ashtrays = createAshtrays(scene, TABLE_RESERVED);
   glasses = createGlasses(scene, [...candles.taken, ...ashtrays.taken, ...TABLE_RESERVED]);
