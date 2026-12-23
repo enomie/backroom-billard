@@ -91,7 +91,7 @@ Jeder benutzt nur **sein** Kit (`seats.js`, [`trinken-rauchen.md`](trinken-rauch
 | Messingring, Münzklappe, Neonröhre, Mauer über der Vertäfelung | prallt ab und fällt zu Boden, 0 Punkte |
 | viel zu schwach geworfen | fällt vor dem Automaten zu Boden |
 
-Jeder Aufprall hat seinen Ton: dumpf in der Scheibe, „tock“ im Holz, „kling“ am Metall.
+Jeder Aufprall hat seinen Ton: dumpf in der Scheibe, „tock“ im Holz, „kling“ am Metall. Alle Geräusche sind **dezent** und kommen vom Automaten her (leiser mit der Entfernung). Im Mehrspieler **hören sie alle**, auch Zuschauer.
 
 **Anzeige:** übrige Pfeile, Punkte dieses Zugs, Rest von 301.
 
