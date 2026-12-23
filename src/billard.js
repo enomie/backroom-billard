@@ -1508,6 +1508,19 @@ function useCoinBox() {
   else stakeWindow.openBet();
 }
 
+/**
+ * The interface of the game is there only during play (see _docs/games.md): "no-game" (a spectator, or at the piano) takes all of it
+ * away, "no-shot" (also the free camera or the other one's turn) the controls of the shot.
+ */
+function renderGameInterface() {
+  const playing = canPlay() && camMode !== "piano";
+  const watching = mpGame.running && !mpGame.myTurn; // the other one is up
+  document.body.classList.toggle("no-game", !playing);
+  document.body.classList.toggle("no-shot", !playing || camMode !== "cue" || watching);
+  const cameraDock = document.getElementById("camera-dock");
+  if (cameraDock.hidden !== (!playing || watching)) cameraDock.hidden = !playing || watching;
+}
+
 /** May this guest get up from the table (multiplayer, seated)? */
 const canStandUp = () => mpMode && mySideNow !== null && camMode !== "piano";
 
@@ -2093,6 +2106,7 @@ function gameLoop(currentTime) {
   updateCamera(frameSeconds);
   renderPianoButton();
   renderCoinBoxButton();
+  renderGameInterface();
   const standUpDock = document.getElementById("standup-dock");
   if (standUpDock.hidden === canStandUp()) standUpDock.hidden = !canStandUp();
   if (mpWantCamera) {
@@ -2394,7 +2408,6 @@ function onMultiplayerGame(e) {
     radio.setToggleHandler(null); // the radio is his own again
     chatBox.setEnabled(false);
     matchMode = "single";
-    document.body.classList.remove("is-spectator");
     mpGame.running = false;
     mpGame.myTurn = false;
     mpWantCamera = null;
@@ -2660,7 +2673,6 @@ function applySeats(taken, mySide) {
   const satDown = mySideNow === null && mySide !== null;
   mySideNow = mySide;
   if (!mpMode) return;
-  document.body.classList.toggle("is-spectator", !canPlay()); // (without a seat the interface of the game is away)
   if (!canPlay()) {
     if (camMode === "cue") setCamMode("free");
     confineFreeCamera(); // (who got up next to the table steps back)
