@@ -41,6 +41,7 @@ import {
   GIN_TONIC_LEVEL,
   LIME_RADIUS,
   LIME_THICKNESS,
+  LIME_GLOW,
   SNIFTER,
   FLUTE,
   COCKTAIL_GLASS,
@@ -364,8 +365,10 @@ export function createGlasses(scene, taken) {
     cocktail: clearLiquid(LIQUID_LOOKS.cocktail, "cocktail", liquidTime),
     ice: clearLiquid(LIQUID_LOOKS.ice, "ice", liquidTime),
   };
-  const limeFace = new THREE.MeshStandardMaterial({ map: limeTexture(), roughness: 0.5 });
-  const limeRind = new THREE.MeshStandardMaterial({ color: 0x3f6e16, roughness: 0.6 });
+  // a thin slice lets the light through: it glows a little by itself, or its side away from the lamps would be a black disc
+  const limeMap = limeTexture();
+  const limeFace = new THREE.MeshStandardMaterial({ map: limeMap, emissive: 0xffffff, emissiveMap: limeMap, emissiveIntensity: LIME_GLOW, roughness: 0.5 });
+  const limeRind = new THREE.MeshStandardMaterial({ color: 0x3f6e16, emissive: 0x3f6e16, emissiveIntensity: LIME_GLOW, roughness: 0.6 });
   const cherryMat = new THREE.MeshPhysicalMaterial({ color: CHERRY_COLOR, roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 });
   const pickMat = new THREE.MeshStandardMaterial({ color: 0x9a7a48, roughness: 0.7 });
 

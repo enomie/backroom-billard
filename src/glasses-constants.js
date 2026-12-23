@@ -47,6 +47,7 @@ export const HIGHBALL_GLASS_BASE = 0.014;
 export const GIN_TONIC_LEVEL = 0.122;
 export const LIME_RADIUS = 0.021;
 export const LIME_THICKNESS = 0.006;
+export const LIME_GLOW = 0.12; // share of its own colors the slice shows without any light
 
 /**
  * Glasses on a stem (cognac snifter, champagne flute, cocktail glass): total height, stem height
